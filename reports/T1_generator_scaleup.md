@@ -135,18 +135,23 @@ ANWM's 110 clips decode, have 16 frames, and every frame is exactly zero: mean p
 std 0.0, temporal delta 0.0, in the per-clip manifests and in the PNGs themselves. Three checks
 establish that this is not a T01 regression:
 
-1. **X01's ANWM clips are black too.** `awmv-x-results:/x01/anwm/C/x01_arc_10_S1/frames/05.png`
-   is all zeros, and X01's own per-clip manifests record `frame_std: 0.0` and
-   `temporal_delta: 0.0` for every ANWM clip. X1 read them with the frozen reader and reported
+1. **X01's ANWM clips are black too — all 26 of them.** `awmv-x-results:/x01/anwm/C/x01_arc_10_S1/frames/05.png`
+   is all zeros, and all 26 per-clip manifests under `results/x01/runs/anwm/C/` record
+   `frame_std: 0.0` and `temporal_delta: 0.0`. X1 read them with the frozen reader and reported
    gain 0.01 with R² 0.05 — a near-zero slope and near-zero explained variance, which is what a
    black clip gives.
 2. **H01's ANWM clips are not black.** On `awmv-h-anwm-results:/clips/`, the same checkpoint
    through the same rollout code (`remote/h01_anwm.py` is byte-identical to `remote/x01_anwm.py`
    in the rollout) gives `frame_std` 0.27-0.33 and temporal deltas of 0.17.
-3. **The start state is not the cause.** Four diagnostic clips on the T01 `arc_10` path
-   (`results/t01/anwm/diag/`, 2 trajectories x 2 start times: 3KA7 at 39 s and 20 s, 30EMX at
-   39 s and 20 s) all produce black frames; context coverage moves (0.074, 0.044) but the output
-   stays zero.
+3. **The start state is not the cause, and the conditioning is nearly empty.** Four diagnostic
+   clips on the T01 `arc_10` path (`results/t01/anwm/diag/`, 2 trajectories x 2 start times: 3KA7
+   at 39 s and 20 s, 30EMX at 39 s and 20 s) are all black. H01's clip on the *same* trajectory
+   and the *same* start time (3KA7, 39 s) has a context prior-coverage of 0.618 (min 0.461),
+   while every T01 clip has 0.038-0.074 — the X01/T01 spec construction
+   (`pose_from_position_yaw` on the commanded positions and yaw) leaves the context window
+   almost entirely uncovered, and the rollout degenerates to zeros. That is the defect: the
+   generator was conditioned on an empty view. The exact frame/scale mismatch is left
+   undiagnosed rather than patched blind.
 
 So the blackness belongs to the X01 path-instantiation/rollout combination (the T01 specs inherit
 its `start_traj`/`start_time` and its `pose_from_position_yaw` construction), not to ANWM. The

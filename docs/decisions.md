@@ -1122,7 +1122,10 @@ Every row below was read from the project's own repo/HF card on 2026-11-10. "ver
   start trajectories x two start times) are black as well, so the cause is the X01
   path-instantiation/rollout combination and not the generator. X01's ANWM gain of 0.01 with
   R^2 0.05 is what a black clip gives; no ANWM evidence is claimed from T01 and the X01 number is
-  reported as void rather than reinterpreted. Root cause not diagnosed here.
+  reported as void rather than reinterpreted. The mechanism is visible in the logs: H01's clip on
+  the same trajectory and start time (3KA7, 39 s) has context prior-coverage 0.618, every T01
+  clip 0.038-0.074, so the X01/T01 spec construction leaves the context window almost empty and
+  the rollout degenerates to zeros. The exact frame/scale mismatch is left undiagnosed.
 - [T] **The replacement-generator attempt is logged as not produced, not retried.**
   HunyuanWorld-Voyager (ungated weights, metric camera-trajectory conditioning) accepted our
   trajectory at the conditioning interface but never ran a denoising step in the window: missing
