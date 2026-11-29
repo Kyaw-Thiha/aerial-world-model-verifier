@@ -325,7 +325,8 @@ C5 (partial) is report-only as pre-registered. No variant passes; the stop rule 
 - Code `src/verdict/rate_drift.py`, `experiments/s1_drift_robust_b.py`,
   `experiments/s1_secondary.py`, `experiments/s_checks.py`; tests `tests/test_rate_drift.py`.
 - Results `results/s/s1/{per_clip.csv,windows.csv,segments.csv,uzh_45_diagnosis.json,secondary.json,summary.json}`
-  at commit `a23515d`; rebuild with the three commands in `docs/S_STATE.md` (about 4 minutes).
+  at commits `a23515d` (main pass) and `91173e9` (secondary/noiseless mount control); rebuild
+  with the three commands in `docs/S_STATE.md` (about 4 minutes).
 - Inputs: the shared read-only `data/` tree (`data/n05/{gt,scores,poses/sim200/{scale1,scale1_rep2}}`,
   `data/n01/poses/uzh`, `data/uzh/<seq>/{truth.npz,meta.json}`, `data/raw/tii`,
   `data/raw/dpvo`, `data/n04/poses/gen/fov90`) and, read-only, `awmv-h3/results/h04/paths/paths.npz`.
