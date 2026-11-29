@@ -1085,3 +1085,42 @@ Every row below was read from the project's own repo/HF card on 2026-11-10. "ver
 - [X] **ANWM cannot be commanded the whole path set.** Its 45 deg/step travel-direction cap makes a
   25 deg-bank arc at 2.8 m/s aliasing on its 1 s grid; four paths saturate and are flagged
   `expressible: false` with the achieved peak reported. The generator is not re-scaled to hide it.
+
+## Track R — baselines against Check A (2026-11-29) — tag [R]
+
+- [R] **Frozen hashes verified before any work.** `configs/sim_splits_frozen.json` `cdf66e28…`,
+  `configs/sim_prereg.yaml` `245b68bf…`, `configs/x_final_frozen.yaml` `0d10597b…` all match the
+  handoff; none was edited. Branch `track-r-baselines` from `track-x-final-pipeline` `42a0b9e`.
+- [R] **Protocol breach, self-reported: g07's evaluator was run once with `smoke=False`, which
+  loaded the 100 held-out simulated score files** (`results/g07/scores`) before the flag was
+  noticed. What was printed to the terminal was aggregate only: "evaluated clips 100", and, for
+  `a2_bh_coh12_q10` / `coh12_p1`, the counts of flagged clips by feasible/infeasible label and
+  the number testable. No per-clip held-out outcome was inspected, no held-out number is used
+  anywhere in Track R, and the run was immediately redone with `smoke=True` (development only).
+  Recording it because the rule is "never read held-out", not "never let a held-out number
+  influence a choice", and the two cannot be separated after the fact.
+- [R] **Check A has two arms because the frozen file names one that no script implements.**
+  `configs/x_final_frozen.yaml` names "path-anchored propagation where a 6 deg anchor exists,
+  otherwise ABSTAIN", and `docs/X_STATE.md` records that the composing script is missing. Track R
+  therefore reports (a) `A_reader`, the reader-based arm that G06 scored on development and G07
+  scored once on held-out — verified to reproduce g07's `a2_bh_coh12_q10` on all 200 development
+  clips with **0 per-clip flag or testability differences** — and (b) `A_prop_anchor`, the frozen
+  start rule implemented with the 2026-11-28 hover-start protocol (anchor = midpoint of the
+  earliest 12-frame window with maximum required tilt <= 6 deg; `u_cam(k0) = R_cb^T e3`).
+- [R] **`A_prop_anchor` is nearly undefined on the Track-I development set: 5 of 200 clips
+  testable (2.5 %), 149 clips without an anchor, 46 with an anchor but no signal window.** The
+  reason is structural: a clip has a <= 6 deg window exactly when its commanded lean is small,
+  and the coherence tier needs >= 10 deg of required tilt for a signal frame. The X01 common
+  paths (all hover-start) do not have this property, so the frozen arm is evaluable on the
+  generated population and not on the labelled simulated one. The frozen D3 coverage criterion
+  therefore fails on this population and the R1 comparison is declared descriptive for that arm.
+- [R] **The generated-clip DPVO run collided on clip ids between SolarWM draws 42 and 43** (the
+  two draws reuse the same 8 path names). The first batch wrote `<model>/<clip>.npz`, so draw 43
+  overwrote 8 of draw 42's pose files. Re-run keyed `<model>__<tag>/<clip>.npz`; draw 42 is
+  re-tracked so every reported pose is unambiguous. Draw 43 is kept out of the R2 tilt-gain
+  comparison because `results/x01/score.json` has no draw-43 gain rows.
+- [R] **Pose-adherence detection on the edited TII clips is not computable with the cached
+  estimator** (one DPVO estimate per flight, from the unedited video; the edited renders were
+  never re-tracked). Its TII number is therefore the false-reject side only; detection is
+  measured on the UZH outdoor clips, whose edited renders and cached poses both exist
+  (`configs/r01_baselines_prereg.yaml` amendment 1, written before any detection rate).

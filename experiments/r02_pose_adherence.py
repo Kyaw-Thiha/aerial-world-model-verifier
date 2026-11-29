@@ -39,7 +39,7 @@ DEV_FLIGHTS = ["flight-01a-ellipse", "flight-04a-ellipse", "flight-13a-trackRATM
                "flight-01p-ellipse", "flight-07p-lemniscate", "flight-16p-trackRATM"]
 
 X01_PATHS = ROOT / "results/x01/paths.npz"
-GEN_POSES = ROOT / "data/r/gen_poses"         # pulled from awmv-r-data:/r/poses/gen
+GEN_POSES = ROOT / "data/r/r_volume/poses/gen2"  # pulled from awmv-r-data:/r/poses/gen2
 GEN_CLIPS = ROOT / "data/r/x01_clips"         # pulled from awmv-x-results:/x01
 
 
@@ -167,6 +167,38 @@ def run_sim():
           f"{sum(1 for r in rows if r.get('error'))}")
 
 
+def run_sim_oracle():
+    """B1 with a perfect estimator: the rendered camera attitude and position are the estimate.
+
+    This is the ceiling of the baseline, not a deployment result: it answers whether the
+    published AUC@30 = AUC(min(RRA, RTA)) aggregation can see an attitude defect when the
+    estimator makes no error at all.
+    """
+    man = {r["clip_id"]: r for r in csv.DictReader(open(MANIFEST))}
+    mounts = {r["clip_id"]: r for r in csv.DictReader(open(N05_CLIPS))}
+    rows = []
+    for cid in sorted(c for c, r in man.items() if r["split"] == "dev"):
+        gt = np.load(GT / f"{cid}.npz")
+        tg = np.asarray(gt["t"], float)
+        pos = np.asarray(gt["pos"], float)
+        R_rend = np.asarray(gt["R_bw_cam"], float)     # rendered camera->world
+        R_cmd = np.asarray(gt["R_bw"], float)          # commanded camera->world
+        m = int(round(tg[-1] * 30.0)) + 1
+        t = np.arange(m) / 30.0
+        c = np.column_stack([np.interp(t, tg, pos[:, k]) for k in range(3)])
+        idx = np.clip((t * 30.0).round().astype(int), 0, len(R_cmd) - 1)
+        rec = pose_metrics(c, c, R_rend[idx], R_cmd[idx])
+        ref = man[cid]
+        rec.update({"population": "sim_oracle", "clip_id": cid, "family": ref["family"],
+                    "seed": ref["scene_seed"], "mount": mounts[cid]["mount"],
+                    "condition": mounts[cid]["condition"],
+                    "defect_family": ref["defect_family"],
+                    "interval_fraction": mounts[cid]["interval_fraction"]})
+        rows.append(rec)
+    write_csv(OUT / "pose_sim_oracle.csv", rows)
+    print(f"sim_oracle: {len(rows)} clips")
+
+
 # ------------------------------------------------------------------ real
 def run_real():
     import yaml  # noqa: F401  (kept local; no config read needed)
@@ -216,46 +248,87 @@ def run_real():
     print(f"real: {len(rows)} clips, errors {sum(1 for r in rows if r.get('error'))}")
 
 
-# ------------------------------------------------------------------ generated
-def run_gen():
-    paths = np.load(X01_PATHS)
+# ------------------------------------------------------------------ UZH edited clips
+UZH_CLIPS = ROOT / "data/clips_v3"
+UZH_POSES = ROOT / "data/n01/poses/uzh_edits"
+UZH_SEQS = ["outdoor_forward_1", "outdoor_forward_3", "outdoor_forward_5"]
+
+
+def run_uzh():
     rows = []
-    for model in ("solarwm", "sana", "anwm"):
-        for clipdir in sorted((GEN_CLIPS).glob(f"{model}*/*")):
-            pass
-    # clip folders are pulled as data/r/x01_clips/<model>/<tag>/<clip>
-    for mp4 in sorted(GEN_CLIPS.glob("*/*/*")):
-        if not mp4.is_dir():
-            continue
-        model = mp4.parts[-3]
-        clip = mp4.name
-        path = clip.split("__")[0] if "__" in clip else clip
-        if model == "anwm":
-            path = clip.replace("x01_", "").rsplit("_S", 1)[0]
-            if clip.count("__S") == 1:
-                path = clip.replace("x01_", "").split("__S")[0]
+    for seq in UZH_SEQS:
+        for f in sorted((UZH_CLIPS / seq).glob("*.npz")):
+            clip = f.stem
+            cond = clip.split("_", 3)[-1] if clip.endswith("_real") else clip.rsplit("_", 2)[-2] + "_" + clip.rsplit("_", 1)[-1]
+            # robust condition parse: the clip id is <seq>_<k>_<condition>
+            cond = clip[len(seq) + 1:].split("_", 1)[1]
+            d = np.load(f)
+            pz = UZH_POSES / f"{clip}.npz"
+            if not pz.exists():
+                rows.append({"population": "uzh", "sequence": seq, "clip_id": clip,
+                             "condition": cond, "error": "no_pose"})
+                continue
+            c2w = np.load(pz)["c2w"]
+            n = min(len(c2w), len(d["pos"]))
+            rec = pose_metrics(c2w[:n, :3, 3], np.asarray(d["pos"], float)[:n],
+                               c2w[:n, :3, :3], c2w[:n, :3, :3])   # rotations unused
+            rec.update({"population": "uzh", "sequence": seq, "clip_id": clip,
+                        "condition": cond})
+            rec.pop("auc30_rot", None); rec.pop("auc30", None); rec.pop("auc15", None)
+            rec.pop("rot_med_deg", None); rec.pop("rot_mean_deg", None); rec.pop("cos_sim", None)
+            rows.append(rec)
+    write_csv(OUT / "pose_uzh.csv", rows)
+    print(f"uzh: {len(rows)} clips, errors {sum(1 for r in rows if r.get('error'))}")
+
+
+# ------------------------------------------------------------------ generated
+def _gen_path(model: str, clip: str) -> str:
+    c = clip.replace("x01_", "") if model == "anwm" else clip
+    if "__S" in c:
+        return c.split("__S")[0]
+    if model == "anwm":
+        return c.rsplit("_S", 1)[0]
+    return c
+
+
+def run_gen():
+    from src.generation.attitude import body_rotation
+    from src.perception.frames import camera_to_body_pitched
+
+    paths = np.load(X01_PATHS)
+    R_bc = camera_to_body_pitched(0.0)
+    rows = []
+    for pz in sorted(GEN_POSES.glob("*/*.npz")):
+        model_tag = pz.parent.name              # <model>__<tag>
+        model, tag = model_tag.split("__")
+        clip = pz.stem
+        path = _gen_path(model, clip)
         key = f"{model}__{path}__pos"
         if key not in paths.files:
+            rows.append({"population": "gen", "model": model, "tag": tag,
+                         "clip_id": clip, "path": path, "error": "no_command"})
             continue
         pos = np.asarray(paths[key], float)
         yaw = np.asarray(paths[f"{model}__{path}__yaw"], float)
         roll = np.asarray(paths[f"{model}__{path}__roll"], float)
         pitch = np.asarray(paths[f"{model}__{path}__pitch"], float)
-        from src.generation import body_rotation  # type: ignore
-        R_cmd = body_rotation(yaw, pitch, roll)
-        pz = GEN_POSES / model / f"{clip}.npz"
-        if not pz.exists():
-            rows.append({"population": "gen", "model": model, "clip_id": clip,
-                         "path": path, "error": "no_pose"})
-            continue
+        if model == "anwm" and len(yaw) != len(pos):
+            n = min(len(yaw), len(pos))
+            yaw, roll, pitch, pos = yaw[:n], roll[:n], pitch[:n], pos[:n]
+        R_cmd = body_rotation(yaw, pitch, roll) @ R_bc[None]
         d = np.load(pz)
         c2w = np.asarray(d["c2w"], float)
         n = min(len(c2w), len(pos))
+        if n < 8:
+            rows.append({"population": "gen", "model": model, "tag": tag,
+                         "clip_id": clip, "path": path, "error": "too_few_frames"})
+            continue
         rec = pose_metrics(c2w[:n, :3, 3], pos[:n], c2w[:n, :3, :3], R_cmd[:n])
-        rec.update({"population": "gen", "model": model, "clip_id": clip, "path": path})
+        rec.update({"population": "gen", "model": model, "tag": tag, "clip_id": clip,
+                    "path": path, "n_pose": len(c2w), "n_cmd": len(pos)})
         rows.append(rec)
     write_csv(OUT / "pose_gen.csv", rows)
-    print(f"gen: {len(rows)} clips")
+    print(f"gen: {len(rows)} clips, errors {sum(1 for r in rows if r.get('error'))}")
 
 
 def write_csv(path, rows):
@@ -279,8 +352,12 @@ def main():
     OUT.mkdir(parents=True, exist_ok=True)
     if a.which == "sim":
         run_sim()
+    elif a.which == "sim_oracle":
+        run_sim_oracle()
     elif a.which == "real":
         run_real()
+    elif a.which == "uzh":
+        run_uzh()
     else:
         run_gen()
     return 0
