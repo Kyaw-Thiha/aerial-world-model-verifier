@@ -1,0 +1,216 @@
+# Track R — baselines against Check A.  Pre-registration, committed BEFORE any baseline
+# was scored.  Written 2026-11-29 by the Track R agent (handoff 34).
+#
+# Every statistic, threshold rule, population, matched-false-reject rule, success criterion,
+# stop rule and cost cap is fixed here.  Nothing below is chosen after seeing a result.
+prereg_version: 1
+date: 2026-11-29
+track: R
+branch: track-r-baselines
+handoff: "34"
+base: "track-x-final-pipeline @ 42a0b9e"
+status: preregistered_before_scoring
+spend_ceiling_usd: 12.0
+spend_estimate_usd: 0.6            # one DPVO batch on the generated clips, A10, see r02_cost
+
+# ------------------------------------------------------------------ frozen inputs (verified)
+frozen:
+  sim_splits: {path: configs/sim_splits_frozen.json, sha256: cdf66e28387178be9767a2da1f5f24cb4a5c6df2e7a1c013ecdaa6166c120dbd}
+  sim_prereg: {path: configs/sim_prereg.yaml, sha256: 245b68bfb34991813636c224445e6d7ec683be0eedc8c2fe580ca6cee83e75fb}
+  x_final: {path: configs/x_final_frozen.yaml, sha256: 0d10597bd8b7d0528bb01a351716a85e73d7691d6667151e6e9d8f0eca9f6d67}
+  g06_eval: {path: configs/g06_eval_frozen.yaml, sha256: 615f228f}
+  coherence: {path: configs/coherence_frozen.yaml}
+  unchanged: "None of the above is edited.  Check A is read, never re-fitted."
+
+# ------------------------------------------------------------------ what Check A is here
+check_a:
+  source_mismatch_logged: >
+    configs/x_final_frozen.yaml names the deployed start as "path-anchored propagation
+    where a 6 deg anchor exists, otherwise ABSTAIN" but no script in the repository
+    implements it (docs/X_STATE.md: "the blocking item is one script that composes the
+    frozen components").  The only complete Check-A record is the reader-based arm that
+    G06 scored on development and G07 scored once on held-out.  Two arms are therefore
+    defined and reported side by side; the mismatch is logged in docs/decisions.md.
+  arms:
+    A_reader:
+      what: "G06/G07's frozen reader verdict: the depicted lean is the frozen GeoCalib-224
+             reader's per-frame gravity (no propagation, no start)."
+      statistic: "coherence tier of configs/coherence_frozen.yaml: 1 - min(r_x, r_y) over a
+                  12-frame window, hop 4, persistence 1"
+      threshold: 0.619653015661502
+      clip_rule: "Benjamini-Hochberg within the clip over the window empirical p-values,
+                  q = 0.10; flagged when BH rejects (configs/g06_eval_frozen.yaml)"
+      role: "primary Check-A number; also serves as baseline B2 (the pre-propagation
+             reader verdict)"
+    A_prop_anchor:
+      what: "the frozen start rule implemented with the hover-start protocol of the
+             2026-11-28 decision: propagate attitude from a path anchor with
+             u_cam(k0) = R_cb^T e3 (the thrust axis is vertical when the path is at hover)."
+      anchor: "the earliest frame k0 that is the midpoint of a 12-frame window whose maximum
+               required tilt is <= 6 deg.  NO anchor -> the clip ABSTAINS (never the reader
+               start, never a level start)."
+      statistic: "same coherence tier, same 12/4/persistence-1 window, same threshold and BH
+                  rule as A_reader"
+      propagation: "u(k) = R(k)^T R(k0) u_cam(k0) from DPVO camera rotations; lean from
+                    up via depicted_lean_from_gravity"
+      role: "the frozen deployed Check A"
+    A_prop_level:
+      what: "N05's level-body start at frame 0 (u_cam(0) = R_cb^T e3) with the same window
+             and BH rule.  Exploratory: N05 already showed this start is wrong on clips
+             that begin banked."
+      role: exploratory
+  coverage: "for each arm, the fraction of clip time inside clips with a defined verdict
+             for which a window verdict exists; abstention reasons counted separately"
+
+# ------------------------------------------------------------------ populations
+populations:
+  sim_dev: "results/i02/manifest.csv split == dev (200 clips: 80 feasible, 27 tilt_removed,
+            27 mirrored_roll, 33 tilt_scaled, 13 thrust_limit, 20 partial).  Never the 100
+            held-out clips."
+  real_dev: "TII development flights only: 01a, 04a, 13a, 01p, 07p, 16p (flight-13p and
+            flight-07a are held out and are never opened).  Feasibility population: the
+            __real (identity) clip of each window.  Detection population: the edited
+            conditions tilt_removal, mirror_roll, scale_0.5, scale_1.5; controls
+            yaw_control and null_edit are reported beside every rate and are not defects."
+  gen: "the X01 clips on Modal volume awmv-x-results /x01: solarwm (d42+d43), sana (full),
+            anwm (C).  Clip ids are <path>__S<scene>."
+  uzh: "UZH outdoor_forward_1/3/5 read-only for the reader arm (descriptive; no baseline
+            trajectory scoring there because the stored poses are 150-frame windows)."
+
+# ------------------------------------------------------------------ baselines, as published
+baselines:
+  B1_pose_adherence:
+    cites:
+      - "Captain Safari, arXiv:2511.22815, Sec. 5.2: 'camera relocation accuracy (AUC [39])'
+         and 'cosine similarity between the flattened camera pose'"
+      - "EvoWorld, arXiv:2510.01183, App. A.7 (the definition Captain Safari cites): per-frame
+         relative rotation accuracy (RRA) and relative translation accuracy (RTA) against
+         frame 0; per threshold the minimum of RRA and RTA is used; AUC over theta in [0,30]."
+      - "StrideWorld, arXiv:2611.24408: reports that a scale-fitted trajectory error flags 43 %
+         of pace-violating videos at the same false-alarm rate, i.e. scale alignment absorbs
+         pace and route-length change.  Its Pace/Composition tests are reported by the authors
+         to have no released code at this date, so they are not implemented."
+      - "WorldScore, arXiv:2404.04475: camera-motion control is scored by comparing the
+         estimated trajectory with the specified one after alignment."
+    estimator: "DPVO (commit 0ac95b6, 48 patches, removal 12, optimisation 8, lifetime 5) --
+                the estimator already cached for the simulated and real clips (Track N/A).
+                Generated clips: same build, assumed 90 deg horizontal FOV (N04's assumption).
+                Stated in every table; no other estimator is used, so the baseline is one
+                estimator, not an ensemble."
+    alignment: "Sim(3) Umeyama on camera centres over all clip frames (scale allowed) -- the
+                convention Captain Safari/StrideWorld say absorbs scale."
+    scores_per_clip:
+      ate_m: "RMS position error after Sim(3), metres"
+      ate_norm: "ate_m / commanded path length (m)"
+      auc30: "Captain Safari/EvoWorld AUC@30 on min(RRA, RTA) relative to frame 0 (0..1, higher
+              = better)"
+      auc15: "the same over [0,15]"
+      auc30_trans: "AUC@30 on RTA alone (decomposition, not the published aggregation)"
+      auc30_rot: "AUC@30 on RRA alone (decomposition)"
+      rot_med_deg: "median over frames of the relative rotation error against frame 0, degrees"
+      cos_sim: "median over frames of the cosine similarity between the flattened estimated
+                and commanded camera pose (3x4, rotation and translation concatenated)"
+    detection_score: "1 - auc30 (the published trajectory-following metric, oriented so high
+                      = anomalous)"
+    note: "ate_m, auc30_trans and auc30_rot are reported as decompositions; they are not the
+           headline baseline and are labelled so."
+  B2_reader_tilt:
+    what: "the frozen GeoCalib reader verdict without any propagation -- identical to
+           Check A arm A_reader; reported once and cross-referenced"
+    extra: "B2b exploratory: whole-clip median angle between reader up and required up
+            (Track G06's residual tier), same window-free score"
+  B3_visual_quality:
+    musiq: "pyiqa 0.1.17 MUSIQ (KonIQ weights), per frame on 16 evenly spaced frames,
+            clip score = median; higher = better"
+    lpips_t: "LPIPS-Alex between adjacent sampled frames, mean; higher = less temporally
+              consistent"
+    lpips_drift: "LPIPS-Alex between each sampled frame and the clip's first frame, mean;
+                  higher = more subject drift (the VBench subject-consistency analogue used
+                  because VBench is not installed; recorded as a substitution)"
+    detection_score: "-musiq, lpips_t, lpips_drift separately (each oriented high = anomalous)"
+    vbench: "not installed (decord/graphics stack absent, 8 GB free disk); stated, not worked
+             around"
+  vlm_judge: "out of scope; interface slot only (results/r/vlm_judge_slot/)"
+
+# ------------------------------------------------------------------ thresholds and matching
+operating_points:
+  real_matched:
+    rule: "for every baseline and arm, threshold = the 95th percentile of the score on
+           feasible REAL development clips from the OTHER five flights (leave-one-flight-out,
+           LOFO); the achieved false-reject rate is reported beside detection, so a rule that
+           cannot hold 10 % shows up as such"
+  sim_matched:
+    rule: "the 95th percentile of feasible simulated clips from the other scene seeds
+           (leave-one-scene-seed-out, LOSO), as in N05/G06"
+  check_a:
+    rule: "Check A has no threshold knob (BH controls FDP); its own achieved false-reject
+           rate is reported and the baselines are additionally shown at that same rate by
+           ranking (the 'matched at Check A's FRR' row)"
+  prevalence: "n is 27, 27, 33, 20, 13 per defect family and 80 feasible; every rate carries
+               k/n; clusters are scene seeds (6) for sim and flights (6) for real, so every
+               interval is DESCRIPTIVE (fewer than 10 clusters) and is labelled so"
+  bootstrap: "cluster bootstrap, 5,000 replicates, numpy.random.default_rng(1); clusters are
+              scene seeds (sim) or flights (real); no normal-approximation interval is quoted"
+
+# ------------------------------------------------------------------ R2 acceptance rules
+r2_acceptance:
+  rule_source: "each baseline's own published acceptance rule or, where the paper publishes
+                no numeric cut, the real-flight 95th percentile set above; stated per row"
+  bands:
+    check_a: "tilt gain in [0.5, 1.5] of the commanded attitude = accepted; near zero =
+              |gain| < 0.2; declared before any gain is recomputed (the X01 gains are read
+              from results/x01/score.json)"
+    B1: "accepted when 1 - auc30 <= the LOFO real threshold"
+    B3: "accepted when musiq >= 5th percentile of real feasible clips (and the same for lpips)"
+  table: "rows = generator x baseline; cells = pass-baseline-and-fail-tilt / fail-baseline-
+          and-fail-tilt / pass-both / fail-baseline-and-pass-tilt, with k/n"
+
+# ------------------------------------------------------------------ R3
+r3:
+  question: "does visual quality rank-order tilt fidelity?"
+  statistic: "Spearman rho per generator and per path class between the visual-quality score
+              and the tilt gain, with path-clustered bootstrap"
+  n_clusters: "8-11 paths per generator -> descriptive; no 95 % interval is claimed"
+
+# ------------------------------------------------------------------ success criteria (numeric)
+success_criteria:
+  S1_visual_blindness:
+    rule: "at the real-LOFO 10 % operating point, MUSIQ and each LPIPS variant detect
+           <= 1/3 of tilt_removed and <= 1/5 of mirrored_roll"
+  S2_trajectory_blindness:
+    rule: "at the real-LOFO 10 % operating point, 1 - AUC@30 detects <= 1/3 of tilt_removed
+           (a pure attitude defect leaves the camera path unchanged); its rotation-only
+           decomposition is reported beside it and may detect more -- if so the published
+           aggregation, not the estimator, is what misses the defect"
+  S3_checka:
+    rule: "Check A (A_prop_anchor) meets the frozen D2 criterion (>= 1/3 tilt_removed,
+           >= 1/5 mirrored_roll) at its own operating point on the clips where it has a
+           verdict, or the reason it does not is reported"
+  S4_coverage:
+    rule: "A_prop_anchor's coverage is reported against the frozen D3 criterion (>= 50 % of
+           clip time on feasible sim clips); if coverage < 50 % the R1 comparison is declared
+           descriptive and the frozen arm 'not evaluable on this population'"
+  S5_generated:
+    rule: "R2 reports at least one generator for which the near-zero tilt gain (|gain| < 0.2)
+           coexists with passing every baseline that has an acceptance rule; the cell is
+           descriptive if it has < 10 path clusters"
+  S6_cost:
+    rule: "wall time and USD per clip per baseline, measured, reported beside Check A"
+
+# ------------------------------------------------------------------ stop rules
+stop_rules:
+  - "if any frozen hash differs from the value recorded above, stop and write the STATE file"
+  - "if a held-out simulated clip or a held-out TII flight (13p, 07a) is about to be read,
+    stop"
+  - "if Modal spend reaches 12 USD, stop GPU work and finish with what exists"
+  - "if the DPVO run on generated clips fails on a clip, report the missing clip with a
+    denominator and do not substitute another estimator"
+  - "no threshold, arm or population is changed after a result is seen; a change is written as
+    an amendment and the result it does not cover is labelled exploratory"
+
+# ------------------------------------------------------------------ run directory
+runs:
+  results: results/r/
+  code: ["experiments/r01_checka.py", "experiments/r02_pose_adherence.py",
+         "experiments/r03_quality.py", "experiments/r04_tables.py",
+         "remote/r_dpvo.py"]
