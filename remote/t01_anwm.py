@@ -190,7 +190,7 @@ def seeds(specs_json: str, out_root: str = "/r/t01/anwm", sampling_steps: int = 
 @app.local_entrypoint()
 def main(mode: str = "run", specs_path: str = "data/t01/anwm/specs.json",
          out_root: str = "/r/t01/anwm", ids: str = "", seed: int = -1,
-         shard: int = 0, shards: int = 1):
+         shard: int = 0, shards: int = 1, spawn: bool = False):
     if mode == "smoke":
         print(json.dumps(smoke.remote(), indent=1))
         return
@@ -204,5 +204,10 @@ def main(mode: str = "run", specs_path: str = "data/t01/anwm/specs.json",
         s["code_commit"] = commit
     print(f"{len(specs)} specs from {specs_path}, out {out_root}, shard {shard}/{shards}, "
           f"seed {seed}", flush=True)
+    if spawn:
+        call = seeds.spawn(json.dumps(specs), out_root=out_root, seed_override=seed)
+        print(json.dumps({"spawned": call.object_id, "out_root": out_root, "n": len(specs)}),
+              flush=True)
+        return
     res = seeds.remote(json.dumps(specs), out_root=out_root, seed_override=seed)
     print(json.dumps({k: res[k] for k in res if k != "clips"}, indent=1))

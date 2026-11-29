@@ -201,6 +201,11 @@ def main(mode: str = "download", ids: str = "", tag: str = "probe", shard: int =
         print(json.dumps({k: v for k, v in res.items() if k != "clips"}, indent=1))
         print(json.dumps(res["clips"], indent=1))
         return
+    if mode == "spawn":
+        call = generate.spawn(ids=ids, tag=tag, shard=shard, shards=shards, step=step,
+                              num_frames=num_frames, seed=seed)
+        print(json.dumps({"spawned": call.object_id, "tag": tag, "shard": shard}), flush=True)
+        return
     res = generate.remote(ids=ids, tag=tag, shard=shard, shards=shards, step=step,
                           num_frames=num_frames, seed=seed)
     print(json.dumps({k: v for k, v in res.items() if k != "clips"}, indent=1))
