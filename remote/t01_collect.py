@@ -78,6 +78,40 @@ def manifest(models: str = "solarwm,sana,anwm") -> dict:
                 rec["decode_error"] = f"{type(exc).__name__}: {exc}"
                 rec["frames_decoded"] = 0
             out.append(rec)
+        # ANWM writes PNG frames and no mp4; record it from the frame directory
+        for fr_dir in sorted(base.rglob("frames")):
+            if (fr_dir.parent / "clip.mp4").exists():
+                continue
+            pngs = sorted(fr_dir.glob("*.png"))
+            if not pngs:
+                continue
+            rel = fr_dir.parent.relative_to(base)
+            rec = {"model": model, "tag": rel.parts[0],
+                   "clip_dir": str(fr_dir.parent.relative_to(base)),
+                   "mp4": None, "mp4_bytes": None, "mp4_sha256": None}
+            mf = fr_dir.parent / "manifest.json"
+            if mf.exists():
+                try:
+                    doc = json.loads(mf.read_text())
+                    rec["generator_manifest"] = {k: doc.get(k) for k in
+                                                 ("seconds", "frames", "seed", "path",
+                                                  "family", "step", "num_frames", "ok",
+                                                  "sample_id")}
+                    rec["seconds"] = doc.get("seconds")
+                except Exception as exc:  # noqa: BLE001
+                    rec["manifest_error"] = str(exc)
+            try:
+                first = np.asarray(imageio.imread(pngs[0]))
+                rec.update({"frames_decoded": len(pngs),
+                            "size": [int(first.shape[1]), int(first.shape[0])], "fps": 1.0,
+                            "first_frame_sha256": hashlib.sha256(
+                                np.ascontiguousarray(first).tobytes()).hexdigest(),
+                            "first_frame_mean_rgb": [round(float(v), 2) for v in
+                                                     first[..., :3].reshape(-1, 3).mean(axis=0)]})
+            except Exception as exc:  # noqa: BLE001
+                rec["decode_error"] = f"{type(exc).__name__}: {exc}"
+                rec["frames_decoded"] = 0
+            out.append(rec)
     dest = root / "manifest"
     dest.mkdir(parents=True, exist_ok=True)
     (dest / "clips.json").write_text(json.dumps(out, indent=1))

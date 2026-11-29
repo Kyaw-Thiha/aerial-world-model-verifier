@@ -109,27 +109,34 @@ def clip(model: str, tag: str, name: str, fov_deg: float = 90.0, force: bool = F
     import cv2
     import numpy as np
 
-    out_npz = Path(T_DATA) / "poses" / model / tag / f"{name}.npz"
-    out_json = Path(T_DATA) / "runs" / "poses" / f"{model}__{tag}__{name}.json"
+    out_npz = Path(T_DATA) / "t01" / "poses" / model / tag / f"{name}.npz"
+    out_json = Path(T_DATA) / "t01" / "runs" / "poses" / f"{model}__{tag}__{name}.json"
     if out_npz.exists() and not force:
         return json.loads(out_json.read_text())
-    video = Path(T_DATA) / model / tag / name / "clip.mp4"
-    if not video.exists():
-        raise RuntimeError(f"{video} missing")
-    cap = cv2.VideoCapture(str(video))
-    frames, fps = [], float(cap.get(cv2.CAP_PROP_FPS))
-    while True:
-        ok, fr = cap.read()
-        if not ok:
-            break
-        frames.append(cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY))
-    cap.release()
+    base = Path(T_DATA) / "t01" / model / tag / name
+    video = base / "clip.mp4"
+    frames, fps = [], 16.0
+    if video.exists():
+        cap = cv2.VideoCapture(str(video))
+        fps = float(cap.get(cv2.CAP_PROP_FPS)) or 16.0
+        while True:
+            ok, fr = cap.read()
+            if not ok:
+                break
+            frames.append(cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY))
+        cap.release()
+    else:
+        # ANWM writes PNG frames and no mp4; its action grid is 1 s per step
+        pngs = sorted((base / "frames").glob("*.png"))
+        frames = [cv2.imread(str(p), cv2.IMREAD_GRAYSCALE) for p in pngs]
+        fps = 1.0
     if not frames:
-        raise RuntimeError(f"{name}: no frames decoded")
+        raise RuntimeError(f"{name}: no frames")
     h, w = frames[0].shape[:2]
     f = (w / 2.0) / np.tan(np.deg2rad(fov_deg / 2.0))
     rec = _run_dpvo(frames, (f, f, w / 2.0, h / 2.0), fps, name, f"{model}/{tag}")
     rec.update({"clip_id": name, "model": model, "tag": tag, "fov_deg": fov_deg,
+                "source": "mp4" if video.exists() else "frames",
                 "size_hw": [int(h), int(w)], "video": str(video),
                 "dpvo_commit": DPVO_COMMIT})
     c2w, tt = rec.pop("c2w"), rec.pop("t")
@@ -144,8 +151,11 @@ def clip(model: str, tag: str, name: str, fov_deg: float = 90.0, force: bool = F
 
 @app.function(image=image, volumes={T_DATA: t_vol}, cpu=2, memory=4096, timeout=1800)
 def list_clips(model: str, tag: str) -> dict:
-    root = Path(T_DATA) / model / tag
-    clips = sorted(p.name for p in root.iterdir() if (p / "clip.mp4").exists())
+    root = Path(T_DATA) / "t01" / model / tag
+    clips = sorted(str(p.relative_to(root)) for p in root.rglob("*")
+                   if p.is_dir() and ((p / "clip.mp4").exists()
+                                      or ((p / "frames").is_dir()
+                                          and any((p / "frames").glob("*.png")))))
     return {"model": model, "tag": tag, "clips": clips}
 
 
@@ -153,7 +163,8 @@ def list_clips(model: str, tag: str) -> dict:
 def main(model: str = "solarwm", tag: str = "s42", fov_deg: float = 90.0):
     names = list_clips.remote(model, tag)["clips"]
     print(f"{len(names)} clips under {model}/{tag}", flush=True)
-    todo = [c for c in names if not (Path(T_DATA) / "poses" / model / tag / f"{c}.npz").exists()]
+    # the function itself returns early when its .npz already exists, so spawn them all
+    todo = names
     calls = [clip.spawn(model, tag, c, fov_deg) for c in todo]
     print(json.dumps({"model": model, "tag": tag, "requested": len(todo),
                       "spawned": [c.object_id for c in calls]}, indent=1))

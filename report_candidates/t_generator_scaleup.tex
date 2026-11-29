@@ -1,0 +1,58 @@
+% Track T candidate section. Numbers from reports/T1_generator_scaleup.md,
+% results/t/cost_table.md and results/t01/paths_summary.json, branch
+% track-t-generator-scaleup. Every population, threshold, cost and cut order
+% was pre-registered in configs/t01_prereg.yaml before any clip existed.
+
+\subsection{A hover-start path set with enough clusters for real intervals}
+\label{sec:t-pathset}
+
+The cross-generator comparison in Section~\ref{sec:x-breadth} (X01) rests on 8--9 testable
+in-envelope paths per generator, fewer than the ten clusters a path-clustered interval needs,
+and its paths begin at cruise speed, so the start attitude is not the mount rotation applied to
+vertical. We rebuild the set on the hover-start protocol: a path starts from exact rest, so the
+thrust axis is vertical at frame~0 by physics and the camera's start attitude is known from the
+mount alone. Track~Q published no thresholds when this was fixed, so hover-start is defined
+from the physics as, over the first \SI{0.5}{s}, speed $\le \SI{0.2}{m/s}$, horizontal
+acceleration $\le \SI{0.2}{m/s^2}$ and required lean $\le \SI{1}{deg}$; $\SI{0.2}{m/s^2}$ is
+\SI{1.17}{deg} of lean, small against the \SI{3.65}{deg} airframe-model floor (K02).
+
+The profile puts speed and bank on the same envelope, $v=V_0\sin^2(\pi s)$ and
+$\mathrm{bank} = p\,w(s)\sin^2(\pi s)$, which keeps the coordinated-turn heading rate
+$g\tan(\mathrm{bank})/v$ finite at the clip ends and puts the peak bank at the peak speed,
+where the required lateral acceleration is exactly $g\tan p$. Fifty paths span 6--28\deg of
+bank on four lobe shapes, the pitch axis through accelerate--brake, and four descriptive
+vertical probes; 48 are inside the design envelope (the two 35/42\deg arcs are descriptive
+controls inside Track~P's real-flight envelope) and all 50 pass the hover-start test on each
+model's own frame grid.
+
+\paragraph{Clusters.}
+For the camera models, 43 paths are testable (in envelope, peak required lean $\ge 3\deg$)
+spanning \SI{8.0}{}--\SI{28.2}{deg}, 25 of them requesting at least \SI{15}{deg}; ANWM's
+\SI{1}{s} action grid saturates on 17 paths and they are reported at their achieved peak. That
+is \textbf{4.8--5.4$\times$ X01's cluster count}, which is what turns a descriptive cell into
+one a path-clustered bootstrap can bound.
+
+\paragraph{Cost and delivery.}
+Through the X01 harness unchanged, SolarWM-5B delivered 105/105 clips at \SI{0.044}{USD} per
+clip, SANA-WM 55/55 at \SI{0.123}{USD}, ANWM 110/110 at \SI{0.076}{USD} (Modal billing, not
+wall-time arithmetic); GeoCalib and DPVO caches cover all 270 clips for \SI{0.011}{USD} per
+clip each. Every SolarWM and SANA clip decodes to 81 frames in the model's native geometry and
+its first frame matches its conditioning frame in mean colour to within four levels, so the
+conditioning reached the model.
+
+\paragraph{ANWM's X01 column is void.}
+ANWM's 110 T01 clips decode with the right frame count and are \emph{entirely black} (per-frame
+standard deviation 0.0, temporal delta 0.0). X01's ANWM clips on the same route are black as
+well, while H01's on the same rollout code are not, and neither of two start trajectories nor
+two start times cures it in four diagnostic clips. The defect is therefore in the X01
+path-instantiation/rollout combination, not in the generator, and it explains X01's near-zero
+ANWM gain and $R^2$: the reader was looking at black frames. We report the correction rather
+than reinterpreting it, and claim no ANWM evidence from this set.
+
+\paragraph{The LingBot-World replacement.}
+One attempt at HunyuanWorld-Voyager, chosen because its conditioning is a metric per-frame
+camera trajectory: its conditioning render accepts our trajectory (mask coverage median 0.94
+on a lateral path) but cannot render a coordinated turn, whose 2--3\si{rad/s} yaw leaves most
+single-view reprojections empty; the model itself never reached a denoising step in this
+window (flash-attention ABI and package-mirror failures, all logged), and per the handoff the
+attempt was not retried. Cost \SI{1.77}{USD}; no clip.

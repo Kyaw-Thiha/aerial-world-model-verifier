@@ -1114,3 +1114,27 @@ Every row below was read from the project's own repo/HF card on 2026-11-10. "ver
 - [T] **ANWM cannot be commanded the whole set (carried from X).** Its 1 s action grid saturates on
   the high-bank arcs (17 of 50 paths miss their requested peak); the achieved peak is reported per
   path and `expressible` is false there, as in X01. The generator is not rescaled to hide it.
+- [T] **ANWM's X01 column is void: its clips are black.** T01's 110 ANWM clips decode with the
+  right frame count but every frame is exactly zero, and the same is true of X01's ANWM clips on
+  `awmv-x-results` (frame 05 of `x01_arc_10_S1` is all zeros; X01's own manifests record
+  `frame_std` 0.0). H01's ANWM clips on `awmv-h-anwm-results` have content (`frame_std` 0.27-0.33)
+  through byte-identical rollout code, and four diagnostic clips on the T01 `arc_10` path (two
+  start trajectories x two start times) are black as well, so the cause is the X01
+  path-instantiation/rollout combination and not the generator. X01's ANWM gain of 0.01 with
+  R^2 0.05 is what a black clip gives; no ANWM evidence is claimed from T01 and the X01 number is
+  reported as void rather than reinterpreted. Root cause not diagnosed here.
+- [T] **The replacement-generator attempt is logged as not produced, not retried.**
+  HunyuanWorld-Voyager (ungated weights, metric camera-trajectory conditioning) accepted our
+  trajectory at the conditioning interface but never ran a denoising step in the window: missing
+  `tensorboard`, a `huggingface_hub`/`transformers` pin conflict, the checkpoint root resolving to
+  `/root/ckpts`, a missing CLIP tokenizer file, then no loadable flash-attention for cp311+torch
+  2.4, then the Modal package mirror failing `apt-get`. 1.77 USD of the 4.00 USD allowance. Its
+  single-view point-cloud conditioning also cannot render a coordinated turn (2-3 rad/s of yaw),
+  which is recorded as a property of the model's interface.
+- [T] **SANA-WM's second seed is not restored.** The pre-registration restores it only if the
+  first shard measures <= 0.12 USD per clip; the measured rate is 0.123 USD per clip, so the
+  cut stands and SANA's within-path variance is unmeasured.
+- [T] **Clips are stored on the Modal volume, not R2.** This worktree has no R2 credentials in
+  the environment (`sync-r2 --check` reports all four names MISSING and `.env` is absent), and
+  the rule is to take secrets from the environment and never work around a gate. Clips live on
+  `awmv-t-results:/t01/` with the manifest committed, which is how X01's Stage 1 was stored.

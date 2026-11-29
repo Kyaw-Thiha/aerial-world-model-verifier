@@ -36,6 +36,11 @@ def parse_clip(model: str, clip_dir: str) -> tuple[str | None, str | None]:
     """
     name = clip_dir.split("/")[-1]
     if model == "anwm":
+        # the scene-swap ids carry the swap suffix twice: t01_<path>__S2_S2
+        if name.startswith("t01_") and "__S2" in name:
+            body = name[4:]
+            path = re.sub(r"__S2$", "", body.rsplit("_", 1)[0])
+            return path, "S2"
         m = re.match(r"t01_(.+)_(S[12])$", name)
         if m:
             return m.group(1), m.group(2)
@@ -51,6 +56,7 @@ def main() -> int:
     ap.add_argument("--manifest", default=str(ROOT / "results/t01/manifest/clips.json"))
     ap.add_argument("--paths", default=str(ROOT / "results/t01/paths_summary.json"))
     ap.add_argument("--out", default=str(ROOT / "results/t"))
+    ap.add_argument("--billing", default=str(ROOT / "results/t/billing.json"))
     args = ap.parse_args()
     clips = json.loads(Path(args.manifest).read_text())
     paths = json.loads(Path(args.paths).read_text())
@@ -58,8 +64,11 @@ def main() -> int:
     out = Path(args.out)
     out.mkdir(parents=True, exist_ok=True)
 
+    KEEP_TAGS = {"s42", "s43", "s0", "s1"}
     rows = []
     for c in clips:
+        if c["tag"] not in KEEP_TAGS:
+            continue        # the one-clip probes are not part of the campaign
         path, scene = parse_clip(c["model"], c["clip_dir"])
         key = by_key.get((c["model"], path, scene))
         seed = SEED.get(c["tag"])
@@ -76,6 +85,7 @@ def main() -> int:
             "testable": (key or {}).get("testable"),
             "in_envelope": (key or {}).get("in_envelope"),
             "peak_tilt_deg": (key or {}).get("peak_tilt_deg"),
+            "requested_peak_deg": (key or {}).get("requested_peak_deg"),
             "family": (key or {}).get("family"),
             "start_rule": (key or {}).get("start_rule"),
             "decode_error": c.get("decode_error"),
@@ -117,8 +127,8 @@ def main() -> int:
               "required lean >= 3 deg; the interval needs >= 10 clusters, and the point of this "
               "set is to reach >= 40.", "",
               "| generator | testable paths with a clip | of testable paths in the set | with two "
-              "seeds | testable at peak lean >= 15 deg | families covered |",
-              "| --- | --- | --- | --- | --- | --- |"]
+              "seeds | requested peak >= 15 deg | achieved peak >= 15 deg | families covered |",
+              "| --- | --- | --- | --- | --- | --- | --- |"]
     for model in MODELS:
         test_clips = [r for r in rows if r["model"] == model and r["testable"]]
         clusters = {r["path"] for r in test_clips}
@@ -126,13 +136,38 @@ def main() -> int:
             r["path"] for r in test_clips if sum(1 for q in test_clips
                                                  if q["path"] == r["path"]) >= 2}
         deep = {r["path"] for r in test_clips if (r["peak_tilt_deg"] or 0) >= 15.0}
+        req15 = {r["path"] for r in test_clips if (r["requested_peak_deg"] or 0) >= 15.0}
         fams = {r["family"] for r in test_clips}
         n_testable_set = sum(1 for r in paths
                              if r["model"] == model and r.get("scene") == "S1" and r["testable"])
-        lines.append(f"| {model} | {len(clusters)} | {n_testable_set} | {len(two)} | {len(deep)} "
-                     f"| {len(fams)} |")
+        lines.append(f"| {model} | {len(clusters)} | {n_testable_set} | {len(two)} | {len(req15)} "
+                     f"| {len(deep)} | {len(fams)} |")
         summary[model].update({"clusters": len(clusters), "testable_in_set": n_testable_set,
                                "two_seed_clusters": len(two), "deep_clusters": len(deep)})
+    # ---- authoritative spend from modal billing report per app
+    bpath = Path(args.billing)
+    if bpath.exists():
+        by = json.loads(bpath.read_text())
+        lines += ["", "## Billing (authoritative), `modal billing report --start 2026-11-29 "
+                      "--end 2026-11-30`", "",
+                  "| app | USD | note |", "| --- | --- | --- |"]
+        notes = {"awmv-t-solarwm": "105 campaign clips (the probe clip is in this app too)",
+                 "awmv-t-sana": "55 clips", "awmv-t-anwm": "110 clips",
+                 "awmv-t-readers": "GeoCalib on every delivered clip",
+                 "awmv-t-rotations": "DPVO on every delivered clip",
+                 "awmv-t-voyager": "Part-2 attempt: weights download, image builds, containers "
+                                   "stopped at the flash-attn ABI and package-mirror failures; "
+                                   "no clip produced",
+                 "awmv-t-collect": "manifest reader"}
+        total = 0.0
+        for app, usd in sorted(((k, v) for k, v in by.items() if k.startswith("awmv-t-")),
+                               key=lambda kv: -kv[1]):
+            total += usd
+            lines.append(f"| {app} | {usd:.2f} | {notes.get(app, '')} |")
+        lines.append(f"| **Track T total** | **{total:.2f}** | ceiling 35 |")
+        summary["billing_usd"] = {k: round(v, 3) for k, v in by.items()
+                                  if k.startswith("awmv-t-")}
+        summary["total_usd"] = round(total, 3)
     (out / "cost_table.md").write_text("\n".join(lines) + "\n")
     (out / "summary.json").write_text(json.dumps(summary, indent=1))
     print("\n".join(lines))
