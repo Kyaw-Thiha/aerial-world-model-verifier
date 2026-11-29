@@ -1145,3 +1145,32 @@ Branch `track-q-start-power` (worktree `~/Documents/Projects/awmv-q`), from
 - [Q2] **The H04 propagated gain (0.82) reproduces H04's own per-axis gains** (`gx` 0.91,
   `gy` 0.66; mean 0.785) to within 0.04, which validates the reimplementation. It is a different
   population from X1's common set (SolarWM −0.09) and is not a contradiction.
+- [Q3] **The stop rule does not fire, and the realistic resolution is 0.20.** Per-clip MDD
+  (2.80 x SE) has median 0.10 naive and 0.36 with the 0.56 s block correction; 1 of 24 dynamic
+  development clips exceeds 0.5. On generated video (H04 arm A, 60 clips, 20 paths) a change of
+  0.20 in the tilt gain is detected with 80 % power at a 5 % false-alarm rate, 0.15 with 26 %.
+  No ablation beats the current estimator: the block bootstrap is miscalibrated (coverage
+  0.82-0.87), the variance-weighted mean is best calibrated (0.89-0.94) but buys no power, and
+  the sequential accumulation is no better.
+- [Q3] **Injection correction (mine):** the pre-registered injection `l_reader + (g-1) lean_true`
+  has gain exactly `g` only if the reader error is orthogonal to the signal; on the simulated
+  feasible clips the reader's own gain is 0.86, so the noise is orthogonalised against the
+  required lean before injection. Without it every "detection" measures the reader's 14 % scale
+  bias. Thresholds and success criteria are unchanged.
+- [Q3] **Eligibility is the bottleneck of the gain statistic**: only 24 of 80 feasible
+  development clips (30 %) carry enough required-lean spread; the rest hold a constant lean in
+  the yaw frame. A generator campaign sampling constant-bank arcs wastes most of its clips.
+- [Q4] **ANWM's 1.53 null is an estimator artefact, not a property of ANWM.** Its depicted lean
+  varies by 0.59 deg about a 49.4 deg constant tilt, while X1's null used a through-origin gain
+  against a per-axis-slope-with-intercept reported gain. With the same estimator its null is
+  0.009 [-0.0004, 0.017] against an observed 0.005 [-0.02, 0.02]. X1's wording ("ANWM's null of
+  1.53 is the loudest warning") should be amended in the paper: the warning is that ANWM renders
+  one fixed attitude.
+- [Q4] **No generator's X01 gain is distinguishable from its own same-estimator null**
+  (ANWM 0.005 vs 0.009; SANA -0.285 vs -0.332; SolarWM -0.089 vs -0.100), which is X1's
+  "harness, not ordering" conclusion quantified with one estimator for both sides.
+- [Q4] **Range rule adopted for the paper table**: report a median gain as a measurement only
+  with >= 3 testable paths at required spread >= 3 deg and a pooled depicted spread >= 1.0 deg;
+  always report the path-clustered interval and cluster count. Validated on ANWM's own paths
+  (gain-1.0 control in [0.8, 1.2] covering 1 in 4/5 draws; gain-0.0 control's interval excludes
+  1). ANWM fails it; SANA-WM and SolarWM pass it and are reported with their intervals.
