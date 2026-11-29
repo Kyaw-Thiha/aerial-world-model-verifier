@@ -305,8 +305,12 @@ def r2(sim, real):
     pose = pd.read_csv(R / "pose_gen.csv") if (R / "pose_gen.csv").exists() else pd.DataFrame()
     qual = pd.read_csv(R / "quality_gen.csv") if (R / "quality_gen.csv").exists() else pd.DataFrame()
     # real-flight acceptance thresholds (the baselines' own deployed rules)
-    thr_auc = q90(real[(real.condition == "real")].auc30_trans.dropna() * -1) * -1
-    thr_auc = -thr_auc if np.isfinite(thr_auc) else np.nan   # auc >= this = accepted
+    # the real flights have a translation-only AUC, so the acceptance rule is set on that
+    # channel; the generated clips report both the published aggregate and the like-for-like
+    # translation channel, and both pass rules are tabulated.
+    real_auc_t = real[real.condition == "real"].auc30_trans.dropna()
+    thr_auc_t = float(np.quantile(real_auc_t, 0.10)) if len(real_auc_t) >= 8 else np.nan
+    thr_auc = thr_auc_t
     mus = real[real.condition == "real"].get("musiq_med", pd.Series(dtype=float)).dropna()
     thr_mus = float(np.quantile(mus, 0.05)) if len(mus) >= 8 else np.nan
     lpt = real[real.condition == "real"].get("lpips_t", pd.Series(dtype=float)).dropna()
@@ -323,8 +327,10 @@ def r2(sim, real):
             p = pose[(pose.model == model) & (pose.clip_id == clip)] if len(pose) else pd.DataFrame()
             if len(p):
                 row["B1_1minusAUC30"] = 1 - p.auc30.iloc[0]
+                row["B1_1minusAUC30_trans"] = 1 - p.auc30_trans.iloc[0]
                 row["B1_ate_norm"] = p.ate_norm.iloc[0]
-                row["B1_pass"] = bool(p.auc30.iloc[0] >= thr_auc) if np.isfinite(thr_auc) else np.nan
+                row["B1_pass"] = bool(p.auc30_trans.iloc[0] >= thr_auc) if np.isfinite(thr_auc) else np.nan
+                row["B1_pass_published"] = bool(p.auc30.iloc[0] >= thr_auc) if np.isfinite(thr_auc) else np.nan
             q = qual[(qual.model == model) & (qual.clip_id == clip)] if len(qual) else pd.DataFrame()
             if len(q):
                 row["musiq"] = q.musiq_med.iloc[0]
@@ -342,6 +348,7 @@ def r2(sim, real):
     tab = []
     for model, m in g.groupby("model"):
         for bname, pcol in (("B1_pose_adherence", "B1_pass"),
+                            ("B1_pose_adherence_published_AUC30", "B1_pass_published"),
                             ("B3_musiq", "B3_musiq_pass"),
                             ("B3_lpips_t", "B3_lpips_pass")):
             if pcol not in m:
@@ -354,7 +361,9 @@ def r2(sim, real):
                         "fail_baseline_pass_tilt": int((~sub[pcol] & sub.checkA_in_band).sum()),
                         "n": len(sub),
                         "n_near_zero_gain": int(sub.checkA_near_zero_gain.sum()),
-                        "n_in_band": int(sub.checkA_in_band.sum())})
+                        "n_in_band": int(sub.checkA_in_band.sum()),
+                        "n_neither": int(len(sub) - sub.checkA_near_zero_gain.sum()
+                                         - sub.checkA_in_band.sum())})
     pd.DataFrame(tab).to_csv(R / "r2_table.csv", index=False)
     cells["table"] = tab
     (R / "r2_summary.json").write_text(json.dumps(cells, indent=1, default=float))

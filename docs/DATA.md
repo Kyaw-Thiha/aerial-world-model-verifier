@@ -333,3 +333,24 @@ section 9. No R2 object and no Modal volume was created, written or deleted in w
 
 Nothing was written to R2 in Stage 1. The held-out simulated clips and the held-out TII flights
 were not read.
+
+## 19. Track R — baseline inputs and results (2026-11-29)
+
+| location | contents |
+| --- | --- |
+| git `results/r/checka_{sim,real}.csv` | Check A's three arms per clip (stat, flag, testable, coverage, anchor frame) |
+| git `results/r/pose_{sim,sim_oracle,real,uzh,gen}.csv` | the pose-adherence baseline's per-clip scores (ATE, AUC@30/15, rotation, cosine) |
+| git `results/r/quality_{sim,real,gen}.csv` | MUSIQ + LPIPS per clip |
+| git `results/r/r1_*.csv`, `r2_*.csv`, `r3_*.csv` | every table in R1-R3 |
+| git `results/r/vlm_judge_slot/` | the interface slot for the VLM-judge baseline (empty by design) |
+| local `data/r/x01_clips/` | the X01 clip videos (SolarWM/SANA) and ANWM frames, pulled from `awmv-x-results:/x01`; gitignored |
+| local `data/r/r_volume/poses/gen2/<model>__<tag>/` | DPVO poses for 84 X01 clips, pulled from `awmv-r-data:/r/poses/gen2`; gitignored |
+| Modal `awmv-r-data` | `/r/poses/gen2/` (X01 DPVO poses), `/r/runs2/`, `/r/real_frames/` (the six TII dev flights' 270 frames each, 120 MB) |
+| Modal `awmv-x-results` | read-only mount of Track X's clips for the DPVO and quality jobs |
+
+No R2 object was written. Nothing under another track's prefix was modified. The held-out
+simulated clips and the held-out TII flights were never mounted.
+
+Rebuild: `python scripts/r_pull_x01.py` (clips), `modal run remote/r_dpvo.py` (poses, A10),
+`modal run remote/r_quality.py --which sim|real|gen` (CPU containers), then the four experiment
+scripts in `docs/EXPERIMENTS.md`.

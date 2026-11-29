@@ -235,3 +235,16 @@ amendments:
         the simulated and generated populations only."
       - "The generator clips get the full metric (rotation and translation), as N04 showed
         DPVO tracks them."
+
+  - id: r01_amend2
+    date: 2026-11-29
+    reason: >
+      The pre-registration fixes 16 evenly spaced frames per clip for B3.  On the shared
+      workstation (load 15-31 from other agents' jobs) a 16-frame pass over the 366 real and
+      generated clips did not finish in a usable time, and the Modal CPU queue was slower still.
+    changes:
+      - "The simulated clips keep 16 frames per clip.  The 82 real feasible clips and the 84
+        generated clips were scored on 8 evenly spaced frames (the same statistic: median MUSIQ,
+        mean LPIPS over the sampled pairs).  Every B3 table states the count."
+      - "No threshold or detection rule changes; the sampling is a noise/precision difference and
+        is reported as a deviation rather than silently applied."

@@ -1124,3 +1124,13 @@ Every row below was read from the project's own repo/HF card on 2026-11-10. "ver
   never re-tracked). Its TII number is therefore the false-reject side only; detection is
   measured on the UZH outdoor clips, whose edited renders and cached poses both exist
   (`configs/r01_baselines_prereg.yaml` amendment 1, written before any detection rate).
+- [R] **The X01 ANWM clips are blank frames.** Every `frames/*.png` under
+  `awmv-x-results:/x01/anwm/C/` is a 224×224 black PNG (226 bytes on the volume; mean 0, std 0),
+  and the frozen reader's own rows record `frame_std = 0.0` on all of them while still reporting
+  a gravity direction. Consequences, reported rather than repaired: **X1's ANWM tilt gain
+  (+0.01, R² 0.05, 8 testable clips) is the reader's behaviour on black images, not a measurement
+  of ANWM's dynamics**; Track R's ANWM pose-adherence and visual-quality rows are meaningless and
+  are labelled "not measurable"; the DPVO run on those frames (0.01 USD) is recorded as spent for
+  nothing. Regenerating the clips is out of scope for this track (218 s per clip on an A10 and
+  the X01 app), and no number is changed to hide it. The other two generators' frames are
+  ordinary (SolarWM 313 KB per frame; SANA the same) and are unaffected.

@@ -9,16 +9,19 @@ was known. Results `results/r/`; code `experiments/r01_checka.py`, `r02_pose_adh
 
 ## Decision
 
-On the labelled simulated defects the published trajectory-adherence metric is blind **by
-construction, not by estimator error**: with a perfect pose estimate, a 12 deg attitude defect
-moves AUC@30 from 1.000 to 0.9985 (a 0.0015 separation) because the metric takes
-min(rotation accuracy, translation accuracy) and the position is unchanged, while the same
-defect sits at 5.9 deg in the rotation channel alone. Where Check A is defined (38 of 200 clips)
-it detects 4/5 tilt removals and 5/5 mirrored rolls at 0/80 feasible false-rejects, against
-2/5 and 1/5 for the translation baseline and 1/5 and 1/5 for the published AUC aggregation; on
-real TII development flights it detects 66/82 removals and 64/82 mirrors at 6/82 feasible
-false-rejects. The baselines are therefore **not cheaper substitutes**: they run on every clip
-(the check abstains on 81 % of them) and they cannot see an attitude defect at all.
+The published trajectory-adherence metric is blind to an attitude defect **by construction, not
+by estimator error**: with a perfect pose estimate a 12 deg tilt defect moves AUC@30 from 1.000
+to 0.9985 (a 0.0015 separation) because the metric takes min(rotation accuracy, translation
+accuracy) and the position is unchanged, while the same defect sits at 5.9 deg in the rotation
+channel alone. Where Check A is defined (38 of 200 simulated clips) it detects 4/5 tilt removals
+and 5/5 mirrored rolls at 0/80 feasible false-rejects, against 2/5 and 1/5 for the translation
+baseline, 1/5 and 1/5 for the published AUC aggregation, and 5/5 and 1/5 for MUSIQ — and on real
+TII development flights it detects 66/82 removals and 64/82 mirrors at 6/82 feasible
+false-rejects. Visual quality is the one baseline that is not blind to tilt removal (MUSIQ
+13/27), but it misses the pre-registered criterion S1 and it is not a verifier: it flags 10/80
+feasible clips, it responds to how much the rendered view changed rather than to the tilt
+relation (8/33 scale edits, 3/20 partial-interval clips), and on the generated set it rejects
+9/10 SANA and 9/11 SolarWM clips purely on appearance.
 
 ## Question
 
@@ -162,22 +165,47 @@ removals by 0.016 of path length, i.e. within the estimator's own noise on feasi
 | B1 cosine similarity (lower) | 10/80 | 6/27 | 2/27 | 7/33 | 4/20 | 1/5 · 1/5 |
 | B1 oracle rotation error | 9/80 | 27/27 | 23/27 | 33/33 | 1/20 | 5/5 · 5/5 |
 | B1 oracle 1 − AUC@30 | 8/80 | 27/27 | 23/27 | 33/33 | 3/20 | 5/5 · 5/5 |
-| B3 MUSIQ (low) | TBD | TBD | TBD | TBD | TBD | TBD |
-| B3 LPIPS adjacent (high) | TBD | TBD | TBD | TBD | TBD | TBD |
-| B3 LPIPS drift (high) | TBD | TBD | TBD | TBD | TBD | TBD |
+| B3 MUSIQ (low) | 10/80 (12.5 %) | 13/27 | 9/27 | 8/33 | 3/20 | 5/5 · 1/5 |
+| B3 LPIPS adjacent (high) | 12/80 (15 %) | 0/27 | 3/27 | 7/33 | 1/20 | 0/5 · 3/5 |
+| B3 LPIPS drift (high) | 11/80 (13.8 %) | 2/27 | 5/27 | 7/33 | 4/20 | 0/5 · 3/5 |
 
 The oracle rows show what the metric could do with a perfect estimator; their flags are
 material only for the **rotation-error** row (separation +9.2 deg on removals, +19.6 deg on
 mirrors). The oracle `1 − AUC@30` flags 27/27 at a 0.0015 separation and are reported for
 completeness, not as detection.
 
-### 4. Real-flight false positives (first-class, confirmatory)
+### 4. Visual quality: not blind, and not a verifier (B3)
+
+| baseline | feasible FRR (sim) | tilt_removed | mirrored_roll | tilt_scaled | partial | Check-A-testable removals / mirrors | separation (removals) |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| MUSIQ (low) | 10/80 | **13/27** | 9/27 | 8/33 | 3/20 | 5/5 · 1/5 | +4.2 points |
+| LPIPS adjacent (high) | 12/80 | 0/27 | 3/27 | 7/33 | 1/20 | 0/5 · 3/5 | −0.12 |
+| LPIPS drift (high) | 11/80 | 2/27 | 5/27 | 7/33 | 4/20 | 0/5 · 3/5 | −0.07 |
+
+MUSIQ **does** respond to tilt removal: on the five Check-A-testable removals it flags 5/5,
+with an 11-point separation against feasible clips. That is not a measurement of adherence:
+(a) the response is not specific — 8/33 scale edits and 3/20 partial-interval clips are also
+flagged, and neither family changes the camera attitude the same way; (b) it is not
+directional — only 1/5 testable mirrored rolls are flagged; (c) it cannot be used as a
+verifier because 12.5 % of feasible clips are flagged at its own threshold and 9/10 SANA and
+9/11 SolarWM generated clips fall below the real-flight 5th percentile purely on appearance
+(R2).
+
+**The pre-registered criterion S1 therefore fails for MUSIQ** (it requires ≤1/3 removal and
+≤1/5 mirror detection at the real-flight 10 % operating point; MUSIQ gives 10/27 = 37 % and
+6/27 = 22 %) and passes for both LPIPS variants (0/27 and 0/27). This is reported as a
+falsified prediction of this track, not reinterpreted: visual quality is not blind to a level
+camera, it is blind to *why* the camera is level.
+
+### 5. Real-flight false positives (first-class, confirmatory)
 
 | baseline | population | flags | rate | 95 % (descriptive) |
 | --- | --- | --- | --- | --- |
 | Check A `A_reader` | TII feasible, 6 flights | 6/82 | 7.3 % | 2.7-16.7 % |
 | B1 ATE / path length | TII feasible, LOFO q90 | 10/82 | 12.2 % | 11.0-15.0 % |
-| B3 MUSIQ / LPIPS | TII feasible | TBD | TBD | TBD |
+| B3 MUSIQ | TII feasible, LOFO q90 | 10/82 | 12.2 % | 11.0-15.0 % |
+| B3 LPIPS adjacent | TII feasible, LOFO q90 | 10/82 | 12.2 % | 10.9-14.5 % |
+| B3 LPIPS drift | TII feasible, LOFO q90 | 10/82 | 12.2 % | 11.0-15.0 % |
 
 B1's detection on real *edited* video is **not computable** with the cached estimator (one DPVO
 estimate per flight, from the unedited video). On the UZH edited clips, where poses exist
@@ -207,7 +235,11 @@ The edit does not move the trajectory metric in the anomalous direction (tilt re
    development flights at 7.3 %.
 3. **The baselines are cheaper in coverage, not in evidence**: they score every clip, Check A
    abstains on 81 % of the simulated set; on the clips both can score, Check A detects 4/5 and
-   5/5 where the best baseline detects 2/5 and 1/5.
+   5/5 where the trajectory baselines detect 2/5 and 1/5.
+4. **Visual quality is a proxy, not a test.** MUSIQ's partial success on removals is the
+   campaign's clearest example of a metric that correlates with the defect without measuring it:
+   it cannot say which axis is wrong, it flags feasible clips at the same rate, and on generated
+   video its ranking is dominated by synthetic appearance.
 
 ## What it does not show
 
@@ -220,8 +252,10 @@ The edit does not move the trajectory metric in the anomalous direction (tilt re
    a practitioner who uses DPVO; §3(a) is the estimator-free statement.
 4. **Real edited-clip detection is missing for the TII flights** (no re-tracked edited renders).
    UZH covers the same question with 9 clips per condition.
-5. **Visual quality does not test physical consistency** by construction; its role here is to
-   show that a metric can look good while the dynamics are wrong (R3), not to detect defects.
+5. **B3's damped success is not a detection claim.** MUSIQ's 13/27 is measured on the same
+   clips with the same thresholds as every other row, but the report does not claim it as a
+   usable detector: its false-reject rate is 12.5 %, its response is non-specific, and its
+   ranking on generated clips is opposite in sign to tilt fidelity in SolarWM (R3).
 
 ## Caveats
 
@@ -237,3 +271,6 @@ The edit does not move the trajectory metric in the anomalous direction (tilt re
 * `A_prop_anchor`'s 6 deg anchor and the Readme's "path anchor" are the same idea but not the
   same code: no N3B implementation exists in the repository, and the definition used here is
   written in the pre-registration.
+* B3's frame count deviates from the pre-registration: 16 evenly spaced frames for the
+  simulated clips, 8 for the real and generated clips (amendment 2, written after the run began
+  because the shared machine was at load 15-31). No threshold or rule changed.

@@ -94,11 +94,26 @@ def build_metrics():
             pyiqa.create_metric("lpips", device="cpu", as_loss=False))
 
 
+def _existing(path):
+    """Rows already computed with a score (so a partial run can be resumed)."""
+    import pandas as _pd
+    if not Path(path).exists():
+        return {}
+    d = _pd.read_csv(path)
+    if "musiq_med" not in d:
+        return {}
+    d = d[d.musiq_med.notna()]
+    return {r.clip_id: r._asdict() for r in d.itertuples()}
+
+
 def run_sim(metrics):
     man = {r["clip_id"]: r for r in csv.DictReader(open(MANIFEST))}
     cl = {r["clip_id"]: r for r in csv.DictReader(open(N05))}
-    rows = []
+    done = _existing(OUT / "quality_sim.csv")
+    rows = list(done.values())
     for i, cid in enumerate(sorted(c for c, r in man.items() if r["split"] == "dev")):
+        if cid in done:
+            continue
         v = SIM_VIDEOS / f"{cid}.mp4"
         if not v.exists():
             rows.append({"population": "sim", "clip_id": cid, "error": "no_video"})
@@ -112,7 +127,7 @@ def run_sim(metrics):
         if i % 20 == 0:
             print(" ", i, flush=True)
     write_csv(OUT / "quality_sim.csv", rows)
-    print(f"sim: {len(rows)}")
+    print(f"sim: {len(rows)} (resumed {len(done)})")
 
 
 def run_real(metrics):
@@ -152,15 +167,20 @@ def run_real(metrics):
 
 def run_gen(metrics):
     rows = []
-    for mp4 in sorted(GEN_CLIPS.glob("*/*/*/*.mp4")):
-        model = mp4.parts[-4]
-        clip = mp4.parts[-2]
+    for cdir in sorted(p for p in GEN_CLIPS.glob("*/*/*") if p.is_dir()):
+        model = cdir.parts[-3]
+        clip = cdir.name
         path = clip.split("__")[0]
         if model == "anwm":
             path = clip.replace("x01_", "").split("_S")[0]
-        rec = score(load_frames_from_video(mp4), metrics)
+        mp4 = cdir / "clip.mp4"
+        if mp4.exists():
+            frames = load_frames_from_video(mp4)
+        else:
+            frames = load_frames_from_files(sorted((cdir / "frames").glob("*.png")))
+        rec = score(frames, metrics)
         rec.update({"population": "gen", "model": model, "clip_id": clip, "path": path,
-                    "tag": mp4.parts[-3]})
+                    "tag": cdir.parts[-2]})
         rows.append(rec)
     write_csv(OUT / "quality_gen.csv", rows)
     print(f"gen: {len(rows)}")

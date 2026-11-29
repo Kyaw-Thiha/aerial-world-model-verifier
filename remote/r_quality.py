@@ -65,13 +65,23 @@ def _frames_files(paths, n=N_SAMPLE):
     return [np.asarray(Image.open(str(paths[i])).convert("RGB")) for i in idx]
 
 
-def _score(frames):
-    import numpy as np
+_METRICS = {}
+
+
+def _metrics():
     import pyiqa
     import torch
     dev = "cuda" if torch.cuda.is_available() else "cpu"
-    musiq = pyiqa.create_metric("musiq", device=dev)
-    lpips = pyiqa.create_metric("lpips", device=dev, as_loss=False)
+    if dev not in _METRICS:
+        _METRICS[dev] = (pyiqa.create_metric("musiq", device=dev),
+                         pyiqa.create_metric("lpips", device=dev, as_loss=False), dev)
+    return _METRICS[dev]
+
+
+def _score(frames):
+    import numpy as np
+    import torch
+    musiq, lpips, dev = _metrics()
     if len(frames) < 3:
         return {"n": len(frames), "error": "too_few_frames"}
 

@@ -1,4 +1,13 @@
-model,baseline,pass_baseline_fail_tilt,fail_baseline_fail_tilt,pass_both,fail_baseline_pass_tilt,n,n_near_zero_gain,n_in_band
-anwm,B1_pose_adherence,8,0,0,0,8,8,0
-sana,B1_pose_adherence,0,0,1,0,10,0,1
-solarwm,B1_pose_adherence,2,0,2,0,11,2,2
+model,baseline,pass_baseline_fail_tilt,fail_baseline_fail_tilt,pass_both,fail_baseline_pass_tilt,n,n_near_zero_gain,n_in_band,n_neither
+anwm,B1_pose_adherence,6,2,0,0,8,8,0,0
+anwm,B1_pose_adherence_published_AUC30,7,1,0,0,8,8,0,0
+anwm,B3_musiq,0,8,0,0,8,8,0,0
+anwm,B3_lpips_t,8,0,0,0,8,8,0,0
+sana,B1_pose_adherence,0,0,1,0,10,0,1,9
+sana,B1_pose_adherence_published_AUC30,0,0,1,0,10,0,1,9
+sana,B3_musiq,0,0,1,0,10,0,1,9
+sana,B3_lpips_t,0,0,1,0,10,0,1,9
+solarwm,B1_pose_adherence,1,1,2,0,11,2,2,7
+solarwm,B1_pose_adherence_published_AUC30,2,0,2,0,11,2,2,7
+solarwm,B3_musiq,2,0,2,0,11,2,2,7
+solarwm,B3_lpips_t,2,0,1,1,11,2,2,7

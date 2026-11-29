@@ -385,3 +385,23 @@ above (18.4 USD) overstated the billing by 1.5x, consistent with the project's n
 arithmetic overstates real spend. LingBot's 3.58 USD bought no clip; that is recorded rather than
 absorbed. Stage 4 (5 USD) was not spent because the held-out pass was not run
 (`reports/X3_heldout_frozen_evaluation.md`).
+
+## Track R — baselines (2026-11-29)
+
+Ceiling **12 USD**. Estimate posted before the first GPU job: **0.6 USD** for one DPVO batch on
+the X01 generated clips (80 clips, 16-81 frames each, ~3-6 s measured DPVO wall time each at
+1.10 USD/h on an A10; the container start dominates). Text-free work (Check A arms, the cached
+pose baselines, MUSIQ/LPIPS) runs on local CPU at zero billed cost.
+
+| date | track | job | GPU | hours | USD | notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 | R | DPVO on X01 generated clips (B1) | A10 | est. 0.1 | est. ≤0.6 | 80 clips; video from `awmv-x-results` read-only, poses to `awmv-r-data:/r/poses/gen` |
+| 2026-11-29 | R | DPVO re-run keyed `<model>__<tag>` (draws 42/43 shared clip ids) | A10 | 0.1 | included above | 34 clips; measured wall 1.38 s per 81-frame clip and 0.29 s per 16-frame ANWM clip |
+| 2026-11-29 | R | MUSIQ + LPIPS, 200 simulated clips (B3) | CPU 4-core x8 | ~0.4 | **0.18** | 16 frames per clip, batched 25 per container |
+| 2026-11-29 | R | MUSIQ + LPIPS, real feasible and generated clips (B3) | local CPU | ~1.2 | 0.00 | 8 frames per clip, run locally |
+
+**Track R actual: USD 0.323** (`modal billing report --start 2026-11-29 --end 2026-11-30`:
+`awmv-r-dpvo` 0.140, `awmv-r-quality` 0.183) — 2.7 % of the 12 USD ceiling. Measured cost per
+clip: DPVO 0.0017 USD (81-frame generated clip), MUSIQ+LPIPS 0.0009 USD (simulated clip),
+against 0.009-0.03 USD per clip for the frozen GeoCalib reader row measured on X01. The 0.6 USD
+estimate was an upper bound, and the wall-time arithmetic again overstated billing.
