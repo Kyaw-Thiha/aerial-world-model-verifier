@@ -10,7 +10,7 @@ the stop rule applies.
 Pre-registration `configs/s1_drift_robust_b_prereg.yaml` (`a983e49`), committed before any variant
 was scored. Code `src/verdict/rate_drift.py`, `experiments/s1_drift_robust_b.py`,
 `experiments/s1_secondary.py`; tests `tests/test_rate_drift.py` (6 pass); machine checks
-`experiments/s_checks.py` (62/62 pass). Results `results/s/s1/` at code commit `a23515d`. CPU only,
+`experiments/s_checks.py` (63/63 pass). Results `results/s/s1/` at code commits `a23515d`/`91173e9`. CPU only,
 **USD 0.00**. Development data only: no held-out sim clip and no held-out TII flight was opened.
 
 ## Reading of the brief (user unavailable)
@@ -140,7 +140,7 @@ The budget curve makes the same point. For B_b:
 | scale | 9/21 | 10/21 | 10/21 | **17/21** | **19/21** |
 | mirror | 5/16 | 5/16 | 5/16 | 5/16 | 5/16 |
 
-At a 8/57 (14 %) false-reject the scale cell passes at 81 %, but the handoff's operating point is
+At an 8/57 (14 %) false-reject the scale cell passes at 81 %, but the handoff's operating point is
 4/80 and the mirror cell never rises above 5/16. Post-hoc movement of the operating point is not
 used for the verdict.
 

@@ -9,7 +9,7 @@ Branch `track-s-drift-robust-b`, worktree `~/Documents/Projects/awmv-s`, branche
 | --- | --- |
 | Frozen inputs verified | **done** — `configs/sim_splits_frozen.json` sha256 `cdf66e28…`, `configs/sim_prereg.yaml` sha256 `245b68bf…`, both matching the handoff. Read from `main` (not an ancestor of this branch); neither edited or added under those names. |
 | S1 pre-registration | **done** — `configs/s1_drift_robust_b_prereg.yaml` (`a983e49`), before any variant score |
-| S1 five variants + controls + real + generated | **done** — 62/62 machine checks pass |
+| S1 five variants + controls + real + generated | **done** — 63/63 machine checks pass |
 | 45°-down diagnosis | **done** — decision: drift; the mount-refit positive control failed and is reported as non-informative |
 | Report / docs / LaTeX | **done** — `reports/S1_drift_robust_b.md`, `report_candidates/s_drift_robust_b.tex` |
 | Held-out material | **never opened** — 100 held-out sim clips, TII 13p and 07a |
