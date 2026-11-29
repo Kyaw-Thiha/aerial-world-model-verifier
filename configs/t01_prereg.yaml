@@ -1,0 +1,230 @@
+# T01 — Pre-registration: a hover-start path set large enough for real intervals
+#
+# Committed BEFORE any T01 clip is generated.  Every population, path, rule, statistic, cost and
+# stop rule below is fixed here.  A change after an outcome is an amendment commit with a stated
+# reason and is labelled exploratory in reports/T1_generator_scaleup.md.
+prereg_version: 1
+date: 2026-11-29
+tag: "[T1]"
+track: T1
+branch: track-t-generator-scaleup
+base: "track-x-final-pipeline @ 42a0b9e"
+handoff: "36 (Track T: generator scale-up on a hover-start path set)"
+depends_on:
+  - "X01 (track-x-final-pipeline): the three generators' apps, per-clip costs and the 25-path
+     common set that this one extends"
+  - "X2/x_final_frozen.yaml: Check A alone is the frozen pipeline; Track U owns the confirmatory
+     scoring, so this track computes NO verdict and no tilt-fidelity score"
+  - "P2 (track-p-rate-envelope): the real-flight data envelope used to label paths"
+  - "K02: the 3.65 deg airframe-model floor that the hover threshold is sized against"
+
+# ---------------------------------------------------------------- the question and the scope
+goal: >
+  X01's cells had 8-9 testable in-envelope paths per generator, fewer than the 10 clusters a
+  path-clustered interval needs, and its paths did not start from hover.  This track builds one
+  hover-start path set with at least 40 testable in-envelope paths per generator, generates it on
+  SolarWM-5B, SANA-WM and ANWM with the X01 harness, caches the rotations/poses each generator's
+  evidence needs, and reports delivered clips and cluster counts with a measured cost per clip.
+  It does not score tilt and does not spend the held-out pass.
+not_in_scope:
+  - "Any Check A / C2 / R verdict, any tilt-fidelity score, any confirmatory generator claim:
+     Track U owns those and this track's clips are development material for that run."
+  - "The 100 held-out simulated clips and the real held-out flights (TII 13p, 07a)."
+  - "Any re-run of LingBot-World (X01 closed it at zero clips) except as the replacement
+     generator's negative control, below."
+
+# ---------------------------------------------------------------- the hover-start protocol
+hover_start:
+  rule: >
+    A designed path starts from hover: for the first 0.5 s of the clip the commanded velocity is
+    zero and the commanded acceleration is zero, so the thrust axis is vertical at frame 0 by
+    physics (b = (a + g e3 + k_d v)/|...| = e3) and the camera start attitude is the mount
+    rotation applied to vertical.  A real UZH window keeps its truth-log start attitude instead,
+    and its row says so.
+  thresholds:
+    max_speed_ms: 0.20
+    max_horizontal_accel_ms2: 0.20
+    max_required_lean_deg: 1.0
+  why_these_numbers: >
+    Track Q published no thresholds (there is no track-q branch on the remote at the start of
+    this run), so they are derived from the physics here.  A lateral acceleration of 0.20 m/s^2
+    is 1.17 deg of required lean, which is small against the airframe-model floor of 3.65 deg
+    RMS (K02) and against the 6-10 deg per-clip detectability floor; 0.20 m/s carries k_d v =
+    0.06 m/s^2.  The paths satisfy the rule by construction (exact rest for the first 0.6 s of
+    every camera clip and 2 action steps of every ANWM clip) and the builder checks it per path
+    on the model's own frame grid; results/t01/paths_summary.json.hover has the per-path maxima.
+  how_the_start_is_known:
+    designed_paths: "the path is the ground truth: pose(0) = body_rotation(0, 0, 0) @ R_bc, i.e.
+                     the camera sits at yaw 0 with the body z axis exactly vertical; recorded per
+                     clip in meta.json.start_attitude (body_z_world = [0,0,1], residual 0.0 deg)"
+    real_paths: "the UZH truth log's attitude at the window start; recorded per clip with its
+                 residual from vertical (0.10 deg for outdoor_forward_3, 0.48 deg for
+                 outdoor_forward_1)"
+    anwm: "ANWM ignores commanded pitch and roll by construction, so its camera start attitude is
+           its own released start frame's; the hover rule applies to the commanded actions, not
+           to ANWM's rendered attitude"
+
+# ---------------------------------------------------------------- the path set
+geometry:
+  clip_frames_camera: 81
+  fps_camera: 16
+  clip_seconds_camera: 5.0625
+  rest_s_camera: 0.6
+  v0_camera_ms: 1.8
+  clip_frames_anwm: 17
+  anwm_dt_s: 1.0
+  rest_s_anwm: 2.0
+  v0_anwm_ms: 2.5
+  anwm_max_step_m: 4.5
+  drag_k_d: 0.295
+  differentiation_window_s: 0.37
+  rate_speed_floor_ms: 0.2
+  rate_floor_reason: >
+    the yaw frame that defines roll and pitch is ill-conditioned where the design speed is below
+    0.2 m/s, so the design tilt rate is taken over the design samples at or above that speed (it
+    is a design label, not a measurement of any clip)
+  profiles:
+    turning: "v(t) = V0 sin^2(pi s), bank(t) = peak w(s) sin^2(pi s), heading rate = -(g/v) tan(bank);
+              the shared sin^2 envelope keeps the heading rate finite at the ends (it tends to
+              g peak / V0) so the camera does not spin while the aircraft is at rest"
+    accel_brake: "v(t) = A sin^2(pi s) with A bisected so the peak pitch equals the request"
+    climb_descend: "z(t) = amp * smoothstep(s), amp solved for the requested peak vertical
+                    acceleration (0.2 or 0.4 g); descriptive only, because a vertical acceleration
+                    does not tilt the thrust axis"
+    cruise: "v ramps to V0 over the first third and then holds; the peak pitch of the ramp is what
+             it measures"
+  paths:
+    count: 50
+    testable_camera: 43
+    testable_anwm: 45
+    testable_with_peak_ge_15_deg_camera: 26
+    design_in_envelope_camera: 48
+    design_in_envelope_anwm: 50
+    peaks_testable_camera: [8.0, 28.16]
+    composition: >
+      40 designed testable paths: banked arcs at 10-28 deg in 2 deg steps (10), mirrored arcs at
+      10/15/20/25 deg (4), two-lobe S turns at 8/12/16/20/24 deg (5), three-lobe slaloms at
+      8/12/16/20/24 deg (5), figure eights at 10/15/20/25 deg (4), accelerate-brake pitch paths
+      at 8/10/12/15/18/20 deg (6), bank-plus-climb at 10/15/20/25 deg (4), and two mild lateral
+      paths (s_6, slalom_6); plus hover_00 and cruise_00 (controls), four vertical probes
+      (climb/descend at 0.2 and 0.4 g, descriptive), two descriptive out-of-design-envelope arcs
+      at 35 and 42 deg (inside Track P's real-flight data envelope: 122.5 deg / 6.05 g /
+      781 deg/s), and two real UZH outdoor windows (outdoor_forward_1, _3; outdoor_forward_5 has
+      no admissible window at this clip length, as in X01).
+    envelope_rule: >
+      "in envelope" is X01's Stage-1 design envelope (peak tilt <= 30 deg, peak thrust ratio <=
+      1.8, peak tilt rate <= 200 deg/s) so the labels join X01's table; every path's
+      p2_envelope_ok field also records Track P's real-flight data envelope, so a reader who
+      prefers that rule can re-label without recomputation.  "testable" means in envelope, not a
+      pure vertical probe or hover, and peak required lean >= 3 deg (the frozen eligibility rule).
+    scene_swaps:
+      paths: [arc_20, s_16, slalom_16, accel_brake_12, hover_00]
+      why: "the same path on the second conditioning frame separates path effects from scene
+            effects; descriptive, one seed each"
+
+# ---------------------------------------------------------------- generation design
+models:
+  SolarWM-5B:
+    checkpoint: "junchaoh-cs/SolarWM-Wan2.2-5B, SolarWM-5B-sgf-stage2-81f (already on
+                awmv-h2-weights; no download this track)"
+    seeds: [42, 43]
+    clips: 105
+  SANA-WM:
+    checkpoint: "Efficient-Large-Model/SANA-WM_bidirectional stage 1 (already on awmv-x-weights)"
+    seeds: [42]
+    clips: 55
+    seed_cut: >
+      SANA is the most expensive generator per clip (0.167 USD measured against 0.054 and 0.070)
+      so its second seed is the first cut under the priority order below; one seed per path still
+      gives one clip per path, and the path is the cluster.  If the measured billing at the first
+      SANA shard is at or below 0.12 USD per clip, the second seed is restored on the 43 testable
+      paths (43 more clips) and the restoration is recorded.
+  ANWM:
+    checkpoint: "EmbodiedCity/ANWM.code 657a802 slim checkpoint (already on awmv-b-weights)"
+    seeds: [0, 1]
+    clips: 100
+  total_clips: 260
+  per_model_inputs: "data/t01/<model>/ (gitignored, rebuilt by experiments/t01_paths.py)"
+  outputs: "Modal volume awmv-t-results under /t01/<model>/<tag>/<clip>/{clip.mp4,frames/,manifest.json};
+            R2 prefix track-t/t01/ as the publication target"
+  harness: >
+    The X01 apps, copied unchanged except for their input directory, output prefix and app name,
+    so a clip from this set is generated by the same code path as an X01 clip and the two join.
+
+# ---------------------------------------------------------------- cost
+cost_estimate:
+  posted_before_any_job: true
+  measured_rates_from_x01_billing:
+    solarwm_usd_per_clip: 0.054
+    anwm_usd_per_clip: 0.070
+    sana_usd_per_clip: 0.167
+    geocalib_reader_usd_per_clip: 0.011
+    dpvo_usd_per_clip: 0.0045
+  lines:
+    solarwm: "105 x 0.054 = 5.7 (X01 list-price arithmetic would say 10.5)"
+    anwm: "100 x 0.070 = 7.0"
+    sana: "55 x 0.167 = 9.2"
+    readers: "260 x 0.011 = 2.9"
+    rotations: "260 x 0.0045 = 1.2"
+    replacement_generator_smoke: "<= 4.0 (Part 2, one attempt)"
+    total_estimate_usd: 30.0
+    ceiling_usd: 35.0
+  cut_order:
+    why: "pre-registered so a ceiling cut is not chosen after seeing results"
+    order:
+      - "the four vertical probes' second seeds (already not in the design: vertical probes get
+         one seed each)"
+      - "the five scene swaps"
+      - "the SANA second seed (already cut above) and then the ANWM second seed"
+      - "the SolarWM second seed"
+      - "the two descriptive out-of-envelope arcs (arc_35, arc_42), then the mild lateral paths
+         (s_6, slalom_6), then the highest arc rungs (arc_26, arc_28)"
+  stop_rules:
+    - "if cumulative billing before the Part-2 attempt exceeds 28 USD, skip the replacement
+       attempt and report it as not attempted for budget"
+    - "if cumulative billing exceeds 32 USD, stop all generation and report the delivered subset"
+    - "if a generator delivers less than 90 % of its requested clips after one retry, report the
+       shortfall and continue with the others rather than increasing the budget"
+    - "if the measured SANA rate at the first completed shard exceeds 0.25 USD per clip, stop
+       SANA after 25 clips and report the cut"
+
+# ---------------------------------------------------------------- what is measured
+statistics:
+  generation_success:
+    confirmatory: false
+    definition: >
+      clips delivered / clips requested, per generator and per path, with the failure reason.
+      A clip counts as delivered when the mp4 decodes, has the model's declared frame count (81
+      for the camera models, 16 for ANWM) and its first frame's sha256 matches the conditioning
+      image's after the model's own resize (recorded, not enforced).
+  cluster_counts:
+    confirmatory: false
+    definition: >
+      the number of independent path clusters per generator cell = in-envelope testable paths
+      with at least one delivered clip; also the number with a second seed.  This is the
+      quantity X01's 8-9 has to be raised, and it is reported with k/n and per family.
+  cost_per_clip:
+    confirmatory: false
+    definition: "measured wall seconds x list price per clip, checked against modal billing
+                 report per app; the ledger records both."
+  rotations_and_poses:
+    confirmatory: false
+    rationale: >
+      cached for Track U and for any rotation-route follow-up: GeoCalib (1dedb29, 224 centre
+      crop, f = 112 px, the frozen reader feed) per-frame rows and DPVO c2w poses on every
+      delivered clip, the same two estimators X01/N04 used.  No lean, gain or verdict is derived
+      here.
+success_criteria:
+  T1a: "at least three generators deliver at least 90 % of their requested clips"
+  T1b: "each of the three generators has at least 40 independent in-envelope testable path
+        clusters with a delivered clip (the X01 deficiency being repaired; 8-9 before)"
+  T1c: "at least 25 testable paths per generator have a peak required lean of at least 15 deg"
+  T1d: "every delivered clip has a recorded per-clip cost, wall time, sha256 and the start
+        attitude rule that applies to it"
+  T1e: "the total spend is recorded per app from modal billing report, not from wall-time
+        arithmetic"
+  stop: >
+    if fewer than three generators reach T1a-T1b, the track is reported as a partial answer with
+    the delivered counts and no cross-generator claim is made from this set alone.
+split_hygiene: "no held-out simulated clip and no held-out real flight (TII 13p, 07a) is read at
+                 any point in this track."
