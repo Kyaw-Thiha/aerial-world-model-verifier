@@ -1,0 +1,181 @@
+# Track S, S1: a drift-robust body-rate consistency check (Check B).
+#
+# Committed BEFORE any variant below was scored on any clip. The only numbers inspected before
+# this file were input properties and oracle/truth-side geometry that do not depend on a
+# detection outcome: the number of clips per mount, and the thrust-axis fit residual of a
+# constant versus a 2 s gauge on the truth-aligned DPVO attitude. No variant score, threshold,
+# detection count or real-flight false-reject had been computed.
+#
+# The handoff (35) fixes the design space (a)-(d) and the success criteria; this file fixes the
+# exact implementation, the operating point, the denominators and the stop rule.
+prereg_version: 1
+date: 2026-11-29
+owner: track-s
+handoff: "35, Track S drift-robust Check B"
+status: committed_before_scoring
+base_branch: track-p-rate-envelope
+base_commit: 24b5eb822e786a2c1f86d074b569aa9748cd4c52
+branch: track-s-drift-robust-b
+
+frozen_inputs:
+  sim_splits_frozen_json:
+    sha256: cdf66e28387178be9767a2da1f5f24cb4a5c6df2e7a1c013ecdaa6166c120dbd
+    read_from: "main (not an ancestor of this branch); recorded, not edited"
+  sim_prereg_yaml:
+    sha256: 245b68bfb34991813636c224445e6d7ec683be0eedc8c2fe580ca6cee83e75fb
+    read_from: "main (not an ancestor of this branch); recorded, not edited"
+  p1_prereg:
+    path: configs/p1_rate_consistency_prereg.yaml
+    commit: 667ae11
+  p1_results:
+    path: results/p/p1/summary.json
+    commit: 24b5eb8
+
+question: >
+  Check B (the thrust axis must rotate at the rate the path requires) works on 0/15 deg mounts
+  but fails pooled because the DPVO world attitude drifts at the 30/45 deg mounts while its
+  frame-to-frame increments stay accurate. Can a gauge that is local in time, or fitted on
+  increments instead of axes, make the check work pooled without a reader or a start attitude,
+  and what does it cost in detection?
+
+scope:
+  sim: "all 200 development clips, DPVO draw 1 (stride 1, 30 fps); draw 2 is the null edit"
+  uzh_primary: "outdoor_forward_1/3/5: leave-one-sequence-out, the only real population in the
+    confirmatory criterion"
+  uzh_45_down: "outdoor_45_1: required diagnostic by the handoff, reported descriptively; it is
+    not in the false-reject criterion because P1 already showed its rotation estimate is broken"
+  tii: "six development flights, descriptive only (P0 noise floor 60 deg/s); never a criterion"
+  generated: "the 234 cached SolarWM clips, exploratory; never sets a threshold"
+  heldout: "never opened: 100 held-out sim clips, TII 13p and 07a"
+
+statistic:
+  pipeline: "exactly P0/P1: 100 Hz Savitzky-Golay path (0.31 s, poly 3); identical 3-point
+    central difference on both sides; 0.5 s windows, hop 0.25 s; per-window median |rb - rd| in
+    deg/s; clip score = median over testable windows"
+  floor: "P0 rule: testable if >= 60 % finite frames and median |rb| >= 3 x the source's P0 null
+    residual: sim 6.60, uzh 3.21, tii 75.45, generated 6.60 deg/s"
+  rb: "d b3_req/dt from the commanded/true path, world frame"
+  c: "the thrust axis in the video frame, c_k = R_est[k] R_cb^T e3"
+  u: "dc/dt in the video frame by the same 3-point central difference (increments only)"
+  variants:
+    B_0:
+      role: "reference, the P1 implementation, not a new ablation"
+      gauge: "one Kabsch fit on c_k -> b3_req[k] over the clip"
+      rd: "G R_est (omega_cam x e3), the P1 form"
+    B_a:
+      role: "design-space (a): increments-only rates"
+      gauge: "one orthogonal Procrustes fit on the rate vectors u_k -> rb_k over the clip"
+      rd: "G u_k"
+      note: "u_k is built from per-pair relative rotations only; no integrated orientation enters
+        the rate, and the gauge is fitted on rates rather than axis positions"
+    B_b:
+      role: "design-space (b): windowed gauge, axes"
+      gauge: "one Kabsch fit on c_k -> b3_req[k] per 2.0 s segment"
+      rd: "G_segment u_k (equal to G_segment R_est (omega_cam x e3))"
+      segments: "non-overlapping [0,2), [2,4), ... from clip start, plus a final partial
+        segment if it holds >= 0.5 s; a 0.5 s window uses the segment containing its midpoint;
+        a segment with < 3 usable frames gives its windows no gauge (untestable)"
+      length_why: >
+        2.0 s = 60 frames at 30 fps and 30 at 15 fps: enough for a 3-DoF Procrustes on a curved
+        lean trajectory, and one fifth of the ~10 s drift timescale N06 measured, so within a
+        segment the drift is a near-constant rotation that the gauge can absorb. 1.0 s and 4.0 s
+        are run as descriptive sensitivity, never for the confirmatory call.
+    B_c:
+      role: "design-space (c): drift-flagged abstention on the reference check"
+      flag: "N3C's label-free jit = p90 of |angle(R_k^T R_{k+1}) - angle(R_{k-1}^T R_k)| in
+        degrees, computed from the same DPVO draw 1 sequence"
+      budget: "the 20 worst clips of all 200 development clips (10 %, the N3C pre-registered
+        budget); a flagged clip is abstained whole, leaves both numerator and denominator, and
+        is counted against coverage"
+      real: "the abstention is a simulation-side variant; on UZH/TII B_c is scored as B_0 and
+        that is stated, because a per-step jitter threshold does not transfer across frame rates"
+    B_d:
+      role: "design-space (d): (a)+(b), increments-only rates with a windowed rate gauge"
+      gauge: "one orthogonal Procrustes fit on u_k -> rb_k per 2.0 s segment"
+      rd: "G_segment u_k"
+      segments: "same rule as B_b"
+
+operating_point:
+  sim_matched: "for every variant, tau = the 4th largest clip score among testable feasible
+    development clips; for B_c among judged (non-abstained) feasible clips. Flags are counted
+    over all 80 feasible clips with untestable/abstained clips counted as not flagged, and the
+    k/n_testable count is printed beside every k/80. This is the handoff's matched 4/80"
+  detection: "testable, judged clips only; k/n printed beside every rate, abstained clips printed
+    separately"
+  real_loo: >
+    For each outdoor-forward sequence the window threshold is the 95th percentile of the
+    testable window scores pooled over the OTHER TWO outdoor-forward sequences (the 45-down
+    sequence is excluded from threshold construction). Window false-reject is the primary real
+    number; the per-sequence median clip score and its threshold are reported beside it. Three
+    clusters: descriptive, not a 95 % interval.
+  real_45_down: "evaluated against the pooled 95th percentile of the three forward sequences;
+    descriptive, and used for the drift-versus-mount diagnosis"
+  tii: "descriptive only, never a criterion"
+  generated: "the surviving variant only, descriptive, never a threshold"
+
+drift_vs_mount_diagnosis:
+  question: "On outdoor_45_1, is the per-clip failure drift or a mount-geometry error in R_cb?"
+  statistics:
+    axis_residual: "per-frame angle between G c_k and b3_req[k], median and p90, for the
+      clip-level gauge and the 2 s gauge"
+    mount_refit: "the same with a constant 3-DoF camera-side mount correction E fitted jointly
+      with the gauge over the whole clip; report the fitted |E| in degrees and the residual
+      after it. A mount error is a constant in the camera frame and can be undone by E; smooth
+      drift is time-varying and cannot. E is profiled with the gauge fitted at each E"
+    sim_control: "the same refit on the 20 feasible 45 deg sim clips, whose mount is exact by
+      construction: |E| should be ~0 there"
+  decision_rule: >
+    The failure is called drift if (i) the 2 s axis residual is <= 25 % of the clip-level
+    residual, (ii) the fitted |E| on 45_1 is <= the sim-45 control's 95th percentile, and (iii)
+    E does not halve the clip-level residual. Otherwise it is called a mount-geometry error and
+    the proportions are reported. All three numbers are printed whichever way it goes.
+
+controls:
+  yaw: "the P1 construction: a 20 deg amplitude, 2 s period rotation about the DEPICTED thrust
+    axis on every feasible clip; the check must be blind to it"
+  null: "DPVO draw 2 on the same feasible clips at the variant's threshold; the flag count must
+    match the feasible count"
+  pass_rule: "each <= 4/80 and no larger than the variant's feasible flag count"
+
+criteria_confirmatory:
+  C1_false_reject: "pooled matched false-reject <= 4/80 on dev sim, with the 4th-largest
+    threshold rule above"
+  C2_removal: "at that point >= 70 % of judged testable dynamic whole-clip tilt removals"
+  C3_scale: ">= 70 % of judged testable dynamic whole-clip tilt-scaled clips at x0.5 AND
+    >= 70 % at x1.5 (two separate cells)"
+  C4_mirror: ">= 40 % of judged testable dynamic whole-clip mirrored-roll clips"
+  C5_partial: "reported with the number of testable clips, detection by coverage fraction and
+    IoU against the G06 numbers; no pass/fail (the handoff asks for the report)"
+  C6_controls: "yaw and null edits each at or below the matched feasible rate (<= 4/80)"
+  C7_real: "window false-reject <= 5 % on EACH outdoor-forward sequence at its leave-one-out
+    threshold"
+  C8_coverage: ">= 70 % of dynamic (peak required tilt >= 15 deg) testable clips remain judged
+    after abstention (B_c only; the other variants abstain on nothing)"
+  pass: "a variant passes only if C1, C2, C3, C4, C6, C7 and C8 all pass"
+  stop_rule: >
+    If no variant passes, Check B is reported as a stable-mount-only check (0/15 deg) with the
+    pooled and stratified numbers, and the track stops there. No threshold, segment length or
+    variant is changed after seeing a detection count; a better-looking post-hoc cell is labelled
+    exploratory and cannot reverse the verdict.
+
+statistics: >
+  path-clustered (sim: scene-seed is the cluster) and flight-clustered (UZH) bootstrap, 5000
+  replicates, numpy.random.default_rng(1); fewer than 10 clusters is descriptive and said so.
+  Every rate prints k/n; small cells get a dagger.
+
+exploratory:
+  - "segment lengths 1.0 and 4.0 s for B_b and B_d, all numbers printed, never confirmatory"
+  - "B_c combined with the best drift-robust variant, if any, as a labelled post-hoc cell"
+  - "the 234 SolarWM clips for the surviving variant, with the lag-at-peak cross-correlation of
+    |rb| and |rd| on real vs sim vs generated"
+  - "partial-interval localisation (IoU) against G06's residual-scan cells"
+  - "per-mount and per-family stratification of every variant"
+  - "camera-roll yaw control, as in P1"
+
+outputs:
+  - results/s/s1/per_clip.csv
+  - results/s/s1/windows.csv
+  - results/s/s1/segments.csv
+  - results/s/s1/uzh_45_diagnosis.json
+  - results/s/s1/summary.json
+  - reports/S1_drift_robust_b.md
