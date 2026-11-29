@@ -385,3 +385,14 @@ above (18.4 USD) overstated the billing by 1.5x, consistent with the project's n
 arithmetic overstates real spend. LingBot's 3.58 USD bought no clip; that is recorded rather than
 absorbed. Stage 4 (5 USD) was not spent because the held-out pass was not run
 (`reports/X3_heldout_frozen_evaluation.md`).
+
+## Track Q — start attitude and gain power (2026-11-29)
+
+| date | track | job | GPU | hours | USD | note |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 | Q | Q1-Q4: start audit, start-error injection, gain power, ANWM null — CPU only | none | ~0.5 | **0.00** | cached rotations only (N05 `data/n05/poses`, N01 `data/n01/poses/uzh`, N04 `data/n04/poses/gen/fov90`); no Modal app, no generation, no reader pass |
+| — | Q | *not run, priced for the next wave*: test-time yaw averaging needs 76 camera-model clips regenerated + readers | A100-80GB | 2-4 | ~8.5 | 0.08-0.10 USD per clip at the measured X1 rate, plus reader passes |
+
+**Track Q total (actual): USD 0.00** of a 3.00 USD ceiling (0 %). The only future spend this
+track identified is the yaw-averaging regeneration above and a rest-segment regeneration of the
+common path set (about 8 USD), neither of which it ran.

@@ -333,3 +333,16 @@ section 9. No R2 object and no Modal volume was created, written or deleted in w
 
 Nothing was written to R2 in Stage 1. The held-out simulated clips and the held-out TII flights
 were not read.
+
+## 8. Track Q additions (2026-11-29)
+
+Track Q added **no data**. It read cached artefacts only: `data/n05/{gt,scores,poses/sim200}`,
+`data/uzh/*/truth.npz`, `data/n01/poses/uzh`, `data/raw/tii/**/mocap_*.csv`,
+`data/n04/poses/gen/fov90`, `data/raw/anwm_full/3KA7…/traj_data.pkl`, `results/n04/clips.csv`,
+`results/h04/depicted_main/depicted.jsonl`, `results/x01/{paths.npz,paths_summary.json,depicted}`,
+`results/n02b/clips.csv`, `data/clips_v3`, `results/i02/manifest.csv`.
+
+New small outputs (all in git): `results/q/q1/`, `results/q/q2/` (JSON/CSV/MD only; the
+`results/**/*.npz` rule keeps arrays out), `results/q/q3/`, `results/q/q4/`, and the regenerated
+H04 path table at `results/q/cache/h04_paths/` (`.npz` is gitignored; regenerate with
+`pixi run python experiments/h04_paths.py --out results/q/cache/h04_paths`).
