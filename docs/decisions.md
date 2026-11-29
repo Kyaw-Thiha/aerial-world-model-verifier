@@ -1085,3 +1085,32 @@ Every row below was read from the project's own repo/HF card on 2026-11-10. "ver
 - [X] **ANWM cannot be commanded the whole path set.** Its 45 deg/step travel-direction cap makes a
   25 deg-bank arc at 2.8 m/s aliasing on its 1 s grid; four paths saturate and are flagged
   `expressible: false` with the achieved peak reported. The generator is not re-scaled to hide it.
+
+## Track T — hover-start path set and generator scale-up (2026-11-29)
+
+- [T] **The hover-start thresholds are defined here from the physics.** Track Q published no
+  thresholds (no `track-q` branch on the remote when this run started), so a designed path counts
+  as hover-start when, over its first 0.5 s, max speed <= 0.20 m/s, max horizontal acceleration
+  <= 0.20 m/s² and max required lean <= 1.0 deg. 0.20 m/s² is 1.17 deg of lean, small against the
+  3.65 deg airframe-model floor (K02); 0.20 m/s carries k_d v = 0.06 m/s². Every designed path in
+  `results/t01/paths_summary.json` passes all three; a real UZH window keeps its truth-log start
+  and its row says so. If Q later publishes different numbers the paths can be re-screened from
+  the stored arrays without regeneration.
+- [T] **The hover-start profile puts the same sin² envelope on speed and bank.** With
+  `v = V0 sin²(πs)` and `bank = peak·w(s) sin²(πs)`, the coordinated-turn heading rate
+  `g tan(bank)/v` stays finite at the clip ends (it tends to `g·peak/V0`), so the camera does not
+  spin while the aircraft is at rest. Speed and bank both vanish at the ends, so the clip starts
+  and ends in hover; the peak bank coincides with the peak speed, where the required lateral
+  acceleration is exactly `g tan(peak)`.
+- [T] **The design tilt rate is taken over samples at >= 0.2 m/s.** The yaw frame that defines roll
+  and pitch is `atan2` of the velocity, which is ill-conditioned where the design speed is below
+  that floor; without the floor the design label reported 100-1700 deg/s from yaw noise alone.
+  This is a label on the commanded path, not a measurement of any clip, and the floor is recorded
+  per path.
+- [T] **SANA-WM gets one seed per path, not two.** Its measured cost per clip (0.167 USD from
+  X01's billing) is 2.4-3.1x SolarWM's and ANWM's, and the path is the cluster the intervals need,
+  so the second seed is the first cut in the pre-registered order. The pre-registration restores
+  it only if the measured rate at the first shard is <= 0.12 USD per clip.
+- [T] **ANWM cannot be commanded the whole set (carried from X).** Its 1 s action grid saturates on
+  the high-bank arcs (17 of 50 paths miss their requested peak); the achieved peak is reported per
+  path and `expressible` is false there, as in X01. The generator is not rescaled to hide it.

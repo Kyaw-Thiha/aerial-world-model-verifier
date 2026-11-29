@@ -333,3 +333,20 @@ section 9. No R2 object and no Modal volume was created, written or deleted in w
 
 Nothing was written to R2 in Stage 1. The held-out simulated clips and the held-out TII flights
 were not read.
+
+## 19. Track T — hover-start generator scale-up (2026-11-29)
+
+| location | contents |
+| --- | --- |
+| git `results/t01/paths_summary.json` | every commanded hover-start path on each model's frame grid with its design checks, hover-start acceptance and both envelope labels |
+| git `results/t01/paths.npz` | the dense per-path arrays (pos, vel, acc, yaw, roll, pitch, tilt, lean_req, tilt_req) — gitignored, rebuilt by `experiments/t01_paths.py` |
+| local `data/t01/<model>/<path>__S*/` | per-model inputs (first frame in the model's native geometry, camera poses, intrinsics, prompt, `meta.json` with the start attitude); rebuild with `experiments/t01_paths.py` |
+| local `data/t01/anwm/specs.json` | ANWM's 17-step position/yaw specs with the release trajectory and start time |
+| Modal `awmv-t-results:/t01/<model>/<tag>/<clip>/` | `clip.mp4`, `frames/*.png`, `manifest.json` (solarwm, sana); `.../C/<id>/` for anwm |
+| Modal `awmv-t-results:/t01/depicted/` | the frozen reader's per-frame rows (GeoCalib 1dedb29, 224 centre crop, f = 112 px) |
+| Modal `awmv-t-results:/t01/poses/<model>/<tag>/` | DPVO camera-to-world poses per clip (commit `0ac95b6`, the N04 settings, 90 deg horizontal FOV assumption) |
+| Modal `awmv-t-results:/t01/manifest/clips.json` | the clip manifest: decoded frame count, fps, size, mp4 sha256, first-frame sha256, per-clip seconds |
+| Modal volumes read-only | `awmv-h2-weights/solarwm` (SolarWM-5B), `awmv-x-weights/sana` (SANA-WM stage 1 + Gemma), `awmv-b-weights/slim` + `awmv-b-native` (ANWM), `awmv-a-data/dpvo_models` (DPVO weights) |
+
+Local development data reused read-only by symlink: `data/uzh` and `data/raw/anwm_frames` from the
+`awmv-x` worktree. No held-out simulated clip and no held-out real flight was read.
