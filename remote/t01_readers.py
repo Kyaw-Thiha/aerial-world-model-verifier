@@ -97,10 +97,13 @@ def depicted(model: str = "solarwm", tag: str = "d42", size: int = 224,
 
 @app.local_entrypoint()
 def main(model: str = "solarwm", tag: str = "d42", shard: int = 0, shards: int = 1,
-         stride: int = 1):
+         stride: int = 1, wait: bool = False):
     calls = [depicted.spawn(model=model, tag=tag, shard=k, shards=shards, stride=stride)
              for k in range(shards)]
-    print(json.dumps([c.get() for c in calls], indent=1))
+    if wait:
+        print(json.dumps([c.get() for c in calls], indent=1))
+        return
+    print(json.dumps([c.object_id for c in calls]))
 
 
 @app.function(image=image, cpu=2, memory=4096, timeout=1800, volumes={"/r": vol})

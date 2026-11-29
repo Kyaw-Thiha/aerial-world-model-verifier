@@ -385,3 +385,24 @@ above (18.4 USD) overstated the billing by 1.5x, consistent with the project's n
 arithmetic overstates real spend. LingBot's 3.58 USD bought no clip; that is recorded rather than
 absorbed. Stage 4 (5 USD) was not spent because the held-out pass was not run
 (`reports/X3_heldout_frozen_evaluation.md`).
+
+## Track T — hover-start generator scale-up (2026-11-29)
+
+Ceiling 35 USD. Estimate posted before any job in `configs/t01_prereg.yaml`: 30.0 USD total
+(SolarWM 5.7, ANWM 7.0, SANA 9.2, GeoCalib readers 2.9, DPVO 1.2, replacement-generator attempt
+<= 4.0). Rates are X01's billing-measured USD per clip (SolarWM 0.054, ANWM 0.070, SANA 0.167,
+reader 0.011, DPVO 0.0045), not wall-time arithmetic.
+
+| date | track | job | GPU | hours | USD | note |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 | T | SolarWM-5B, tag `s42`, 55 clips in 6 containers | A100-80GB | est. 1.0 | est. 2.7 | 0.05 USD/clip at X01's measured rate |
+| 2026-11-29 | T | SolarWM-5B, tag `s43`, 50 clips in 5 containers | A100-80GB | est. 1.0 | est. 2.5 | |
+| 2026-11-29 | T | SANA-WM stage 1, tag `s42`, 55 clips in 4 shards | A100-80GB | est. 2.4 | est. 9.2 | 145 s/clip generation measured at the probe |
+| 2026-11-29 | T | ANWM, seed 0 and seed 1, 55 specs each in 3 shards | A10G | est. 7.8 | est. 8.6 | 210-260 s/clip measured in the logs |
+| 2026-11-29 | T | frozen GeoCalib reader on every delivered clip | A10 | est. 1.0 | est. 2.5 | 4 shards per (model, tag) |
+| 2026-11-29 | T | DPVO rotations on every delivered clip | A10 | est. 0.5 | est. 1.2 | N04 settings, 90 deg FOV assumption |
+| 2026-11-29 | T | Voyager weights download (80.9 GB) | CPU 16 | 0.07 | ~0.05 | ungated; `awmv-t-weights/voyager` |
+| 2026-11-29 | T | Voyager image build + one conditioning-render attempt (MoGe missing `utils3d.pt`) | T4 / build | ~0.3 | ~0.15 | recorded as a build failure, not a model failure |
+
+Actuals are filled in below from `modal billing report` once the apps finish; wall-time sums are
+not the record.

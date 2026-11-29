@@ -155,11 +155,5 @@ def main(model: str = "solarwm", tag: str = "s42", fov_deg: float = 90.0):
     print(f"{len(names)} clips under {model}/{tag}", flush=True)
     todo = [c for c in names if not (Path(T_DATA) / "poses" / model / tag / f"{c}.npz").exists()]
     calls = [clip.spawn(model, tag, c, fov_deg) for c in todo]
-    ok = 0
-    for c in calls:
-        try:
-            c.get()
-            ok += 1
-        except Exception as exc:  # noqa: BLE001
-            print("FAILED", exc, flush=True)
-    print(json.dumps({"model": model, "tag": tag, "requested": len(todo), "ok": ok}, indent=1))
+    print(json.dumps({"model": model, "tag": tag, "requested": len(todo),
+                      "spawned": [c.object_id for c in calls]}, indent=1))

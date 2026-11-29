@@ -57,6 +57,7 @@ def manifest(models: str = "solarwm,sana,anwm") -> dict:
                     rec["manifest_error"] = str(exc)
             try:
                 rd = imageio.get_reader(mp4)
+                meta = rd.get_meta_data() if hasattr(rd, "get_meta_data") else {}
                 n, first, size = 0, None, None
                 for fr in rd:
                     arr = np.asarray(fr)
@@ -67,8 +68,11 @@ def manifest(models: str = "solarwm,sana,anwm") -> dict:
                 rec.update({"frames_decoded": n, "size": size,
                             "first_frame_sha256": hashlib.sha256(
                                 np.ascontiguousarray(first).tobytes()).hexdigest()
-                            if first is not None else None})
-                meta = rd.get_meta_data() if hasattr(rd, "get_meta_data") else {}
+                            if first is not None else None,
+                            "first_frame_mean_rgb": [round(float(v), 2) for v in
+                                                     first.reshape(-1, 3).mean(axis=0)]
+                            if first is not None else None,
+                            "last_frame_mean_rgb": None})
                 rec["fps"] = float(meta.get("fps") or 0.0) if isinstance(meta, dict) else 0.0
             except Exception as exc:  # noqa: BLE001
                 rec["decode_error"] = f"{type(exc).__name__}: {exc}"
