@@ -214,3 +214,24 @@ runs:
   code: ["experiments/r01_checka.py", "experiments/r02_pose_adherence.py",
          "experiments/r03_quality.py", "experiments/r04_tables.py",
          "remote/r_dpvo.py"]
+
+# ------------------------------------------------------------------ amendment 1 (2026-11-29)
+# Written before any baseline detection rate was computed.  It records what the cached pose
+# data make computable, not a change of statistic.
+amendments:
+  - id: r01_amend1
+    date: 2026-11-29
+    reason: >
+      The cached DPVO poses cover the unedited real video only (one estimate per flight), not
+      the edited renders of the TII clips.  Re-estimating 82 clips x 7 conditions would need
+      the edited videos, which do not exist locally and would have to be re-rendered.
+    changes:
+      - "B1's detection population on TII is NOT COMPUTABLE; only its feasible-clip score
+        (the false-reject side) is computed there, and that is stated in every table."
+      - "B1 detection on real edited video is computed on the UZH outdoor_forward_1/3/5
+        clips, whose edited renders and cached DPVO poses both exist (63 clips)."
+      - "On UZH the commanded attitude is not stored in the clip npz, so B1 there is
+        translation-only (ate_norm, auc30_trans); the rotation components are reported for
+        the simulated and generated populations only."
+      - "The generator clips get the full metric (rotation and translation), as N04 showed
+        DPVO tracks them."
