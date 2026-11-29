@@ -69,14 +69,15 @@ def _score(frames):
     import numpy as np
     import pyiqa
     import torch
-    musiq = pyiqa.create_metric("musiq", device="cuda")
-    lpips = pyiqa.create_metric("lpips", device="cuda", as_loss=False)
+    dev = "cuda" if torch.cuda.is_available() else "cpu"
+    musiq = pyiqa.create_metric("musiq", device=dev)
+    lpips = pyiqa.create_metric("lpips", device=dev, as_loss=False)
     if len(frames) < 3:
         return {"n": len(frames), "error": "too_few_frames"}
 
     def tensor(f):
         t = torch.from_numpy(np.ascontiguousarray(f)).permute(2, 0, 1).float().div(255)[None]
-        return t.cuda()
+        return t.to(dev)
 
     vals = [float(musiq(tensor(f)).item()) for f in frames]
     t0 = tensor(frames[0])
@@ -94,9 +95,7 @@ def _score(frames):
             "lpips_drift": float(np.mean(drift)), "error": ""}
 
 
-@app.function(image=image, volumes={R_DATA: r_vol, N_DATA: n_vol, X_DATA: x_vol},
-              gpu="A10", timeout=3600, max_containers=4)
-def score_one(which: str, key: str, extra: str = "") -> dict:
+def _score_one(which: str, key: str, extra: str = "") -> dict:
     if which == "sim":
         frames = _frames_video(Path(N_DATA) / "sim" / "videos" / f"{key}.mp4")
         rec = _score(frames)
@@ -123,17 +122,28 @@ def score_one(which: str, key: str, extra: str = "") -> dict:
     return rec
 
 
+@app.function(image=image, volumes={R_DATA: r_vol, N_DATA: n_vol, X_DATA: x_vol},
+              cpu=4, memory=8192, timeout=7200, max_containers=8)
+def score_batch(which: str, jobs: list) -> list:
+    return [_score_one(which, k, e) for k, e in jobs]
+
+
 @app.local_entrypoint()
-def main(which: str = "sim"):
+def main(which: str = "sim", per_batch: int = 25, limit: int = 0):
     jobs = json.loads(Path(f"data/r/quality_jobs_{which}.json").read_text())
-    print(f"{len(jobs)} {which} jobs")
-    out = list(score_one.starmap([(which, k, e) for k, e in jobs], return_exceptions=True))
+    if limit:
+        jobs = jobs[:limit]
+    batches = [jobs[i:i + per_batch] for i in range(0, len(jobs), per_batch)]
+    print(f"{len(jobs)} {which} jobs in {len(batches)} batches")
+    results = list(score_batch.starmap([(which, b) for b in batches],
+                                       return_exceptions=True))
     rows = []
-    for (k, e), r in zip(jobs, out):
+    for b, r in zip(batches, results):
         if isinstance(r, Exception):
-            rows.append({"population": which, "clip_id": k, "error": repr(r)[:200]})
+            for k, e in b:
+                rows.append({"population": which, "clip_id": k, "error": repr(r)[:200]})
         else:
-            rows.append(r)
+            rows.extend(r)
     dest = Path(f"results/r/quality_{which}.csv")
     keys = []
     for r in rows:

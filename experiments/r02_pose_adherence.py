@@ -91,10 +91,14 @@ def pose_metrics(c_est: np.ndarray, c_cmd: np.ndarray,
     n = min(len(c_est), len(c_cmd), len(R_est), len(R_cmd))
     c_est, c_cmd = np.asarray(c_est[:n], float), np.asarray(c_cmd[:n], float)
     R_est, R_cmd = np.asarray(R_est[:n], float), np.asarray(R_cmd[:n], float)
-    ok = np.isfinite(c_est).all(1) & np.isfinite(c_cmd).all(1)
+    ok = (np.isfinite(c_est).all(1) & np.isfinite(c_cmd).all(1)
+          & np.isfinite(R_est).all((1, 2)) & np.isfinite(R_cmd).all((1, 2)))
     if ok.sum() < 8:
         return {"n": int(ok.sum()), "error": "too_few_frames"}
-    Rr, t, s = umeyama(c_est[ok], c_cmd[ok], with_scale=True)
+    try:
+        Rr, t, s = umeyama(c_est[ok], c_cmd[ok], with_scale=True)
+    except np.linalg.LinAlgError:
+        return {"n": int(ok.sum()), "error": "umeyama_failed"}
     aligned = (s * (Rr @ c_est[ok].T).T) + t
     err = aligned - c_cmd[ok]
     ate = float(np.sqrt(np.mean((err ** 2).sum(1))))
@@ -117,7 +121,7 @@ def pose_metrics(c_est: np.ndarray, c_cmd: np.ndarray,
     rr = angle_deg(Re, A[None] @ Rc)
     if extent < 0.05 * max(path_len, 1e-9) or path_len < 1e-6:
         rt = np.full_like(rt, np.nan)          # no translation direction to test
-    both = np.minimum(rr, rt)
+    both = np.where(np.isfinite(rt), np.minimum(rr, rt), rr)
     # cosine similarity of the flattened relative pose [R|t] (3x4)
     def flat(Rs, ts):
         out = np.zeros((len(Rs), 12))

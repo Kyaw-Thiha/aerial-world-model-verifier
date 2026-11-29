@@ -630,3 +630,21 @@ were not started (see `docs/X_STATE.md`).
 
 Regenerate: `bash scripts/x01_run.sh` (path build is CPU, generation and readers are Modal),
 then `bash scripts/x01_pull.sh` and `pixi run python experiments/x01_score.py`.
+
+## Track R — baselines against Check A (branch `track-r-baselines`, off `track-x-final-pipeline`)
+
+Handoff 34. Pre-registration `configs/r01_baselines_prereg.yaml` (`dc791e68…`, commit `8a79aa3`)
+committed before any baseline was scored, plus amendment 1 (TII edited-clip detection not
+computable; UZH instead) written before any detection rate.
+
+| ID | experiment | stored results | report | configs |
+| --- | --- | --- | --- | --- |
+| R01 | Check A's three arms on the 200 dev sim clips and the 6 TII dev flights (reader, frozen path-anchor propagation, N05 level propagation) | `results/r/checka_sim.csv`, `checka_real.csv` | R1 | `r01_baselines_prereg.yaml` |
+| R02 | pose-adherence baseline B1: DPVO trajectories aligned Sim(3) to the commanded path, AUC@30/15, ATE, rotation error, cosine similarity; plus an oracle-estimator ceiling | `results/r/pose_{sim,sim_oracle,real,uzh,gen}.csv` | R1, R2 | same |
+| R03 | visual-quality baseline B3: MUSIQ + LPIPS-adjacent + LPIPS-first-frame on 8 sampled frames | `results/r/quality_{sim,real,gen}.csv` | R1, R3 | same |
+| R04 | the matched-false-reject tables, the R2 pass/fail contingency table and the R3 rank agreement | `results/r/r1_*.csv`, `r2_*.csv`, `r3_*.csv` | R1-R3 | same |
+
+Regenerate: `pixi run python experiments/r01_checka.py` (CPU, 1 min); the pose files come from
+`data/n05/poses` (Track N), `data/raw/dpvo` (Track A), `data/n01/poses/uzh_edits` (Track N) and
+`modal run remote/r_dpvo.py` + `scripts/pull_volume.py` for the X01 clips; quality comes from
+`modal run remote/r_quality.py --which sim|real|gen`; then `pixi run python experiments/r04_tables.py`.

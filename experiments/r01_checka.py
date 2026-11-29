@@ -194,6 +194,9 @@ def run_sim():
             window_statistics(clips[c][arm], length=LENGTH, hop=HOP)) for c in feas]))
         for cid in sorted(dev):
             v = clip_verdict(clips[cid][arm], fit_sorted)
+            if arm == "A_prop_anchor" and anchors[cid] is None:
+                v = dict(v, abstain="no_anchor", testable=False, stat=float("nan"),
+                         flagged=False, coverage=0.0)
             out.append({"population": "sim", "arm": arm, "clip_id": cid,
                         "family": dev[cid]["family"], "seed": dev[cid]["scene_seed"],
                         "mount": dev[cid]["mount"], "condition": dev[cid]["condition"],

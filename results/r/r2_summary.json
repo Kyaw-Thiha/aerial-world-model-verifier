@@ -1,0 +1,42 @@
+{
+ "thresholds": {
+  "B1_auc30_accept_min": -0.006613401300236395,
+  "B3_musiq_accept_min": NaN,
+  "B3_lpips_t_accept_max": NaN
+ },
+ "table": [
+  {
+   "model": "anwm",
+   "baseline": "B1_pose_adherence",
+   "pass_baseline_fail_tilt": 8,
+   "fail_baseline_fail_tilt": 0,
+   "pass_both": 0,
+   "fail_baseline_pass_tilt": 0,
+   "n": 8,
+   "n_near_zero_gain": 8,
+   "n_in_band": 0
+  },
+  {
+   "model": "sana",
+   "baseline": "B1_pose_adherence",
+   "pass_baseline_fail_tilt": 0,
+   "fail_baseline_fail_tilt": 0,
+   "pass_both": 1,
+   "fail_baseline_pass_tilt": 0,
+   "n": 10,
+   "n_near_zero_gain": 0,
+   "n_in_band": 1
+  },
+  {
+   "model": "solarwm",
+   "baseline": "B1_pose_adherence",
+   "pass_baseline_fail_tilt": 2,
+   "fail_baseline_fail_tilt": 0,
+   "pass_both": 2,
+   "fail_baseline_pass_tilt": 0,
+   "n": 11,
+   "n_near_zero_gain": 2,
+   "n_in_band": 2
+  }
+ ]
+}

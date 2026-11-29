@@ -39,8 +39,9 @@ def loso_flags(df, score, cluster="seed", feasible="condition"):
     return out, tau
 
 
-def lofo_threshold(df, score, cluster="flight", feasible="condition", q=0.90):
-    feas = df[df[feasible] == "feasible"]
+def lofo_threshold(df, score, cluster="flight", feasible="condition", q=0.90,
+                   feas_value="feasible"):
+    feas = df[df[feasible] == feas_value]
     return {c: float(np.quantile(g[score].dropna(), q)) if g[score].notna().sum() >= 5
             else float("nan") for c, g in feas.groupby(cluster)}
 
@@ -68,14 +69,28 @@ def boot_rate(flags, clusters, keep=None):
 
 
 def auc_score(pos, neg):
-    """Rank AUC: P(score_pos > score_neg)."""
+    """Rank AUC: P(score_pos > score_neg), ties at one half."""
     pos = np.asarray([x for x in pos if np.isfinite(x)], float)
     neg = np.asarray([x for x in neg if np.isfinite(x)], float)
-    if len(pos) < 3 or len(neg) < 3:
+    n1, n0 = len(pos), len(neg)
+    if n1 < 3 or n0 < 3:
         return float("nan")
-    from scipy.stats import mannwhitneyu
-    u, _ = mannwhitneyu(pos, neg, alternative="two-sided")
-    return float(u / (len(pos) * len(neg)))
+    allv = np.concatenate([pos, neg])
+    order = np.argsort(allv, kind="mergesort")
+    ranks = np.empty(len(allv), float)
+    ranks[order] = np.arange(1, len(allv) + 1)
+    # average ranks for ties
+    sv = allv[order]
+    i = 0
+    while i < len(sv):
+        j = i
+        while j + 1 < len(sv) and sv[j + 1] == sv[i]:
+            j += 1
+        if j > i:
+            ranks[order[i:j + 1]] = (i + 1 + j + 1) / 2.0
+        i = j + 1
+    u = ranks[:n1].sum() - n1 * (n1 + 1) / 2.0
+    return float(u / (n1 * n0))
 
 
 def boot_auc(pos, neg, pcl, ncl):
@@ -93,17 +108,24 @@ def boot_auc(pos, neg, pcl, ncl):
 
 
 # ------------------------------------------------------------------ load
+def _norm_chk(df):
+    df = df.rename(columns={"flagged": "flag"})
+    df["flag"] = df["flag"].astype(str).str.lower().eq("true")
+    df["testable"] = df["testable"].astype(str).str.lower().eq("true")
+    return df
+
+
 def load_sim():
-    chk = pd.read_csv(R / "checka_sim.csv")
+    chk = _norm_chk(pd.read_csv(R / "checka_sim.csv"))
     pose = pd.read_csv(R / "pose_sim.csv")
     orc = pd.read_csv(R / "pose_sim_oracle.csv")
     qual = pd.read_csv(R / "quality_sim.csv") if (R / "quality_sim.csv").exists() else None
     base = pose[["clip_id", "ate_norm", "auc30", "auc30_rot", "auc30_trans", "rot_med_deg",
                  "cos_sim", "error"]].rename(columns={"error": "pose_error"})
     d = chk.merge(base, on="clip_id", how="left", suffixes=("", "_pose"))
-    o = orc[["clip_id", "auc30", "auc30_rot", "auc30_trans"]].rename(
+    o = orc[["clip_id", "auc30", "auc30_rot", "auc30_trans", "rot_med_deg"]].rename(
         columns={"auc30": "oracle_auc30", "auc30_rot": "oracle_auc30_rot",
-                 "auc30_trans": "oracle_auc30_trans"})
+                 "auc30_trans": "oracle_auc30_trans", "rot_med_deg": "oracle_rot_med"})
     d = d.merge(o, on="clip_id", how="left")
     if qual is not None:
         q = qual[["clip_id", "musiq_med", "lpips_t", "lpips_drift", "error"]].rename(
@@ -113,7 +135,7 @@ def load_sim():
 
 
 def load_real():
-    chk = pd.read_csv(R / "checka_real.csv")
+    chk = _norm_chk(pd.read_csv(R / "checka_real.csv"))
     pose = pd.read_csv(R / "pose_real.csv")
     qual = pd.read_csv(R / "quality_real.csv") if (R / "quality_real.csv").exists() else None
     d = chk.merge(pose[["clip_id", "condition", "ate_norm", "auc30_trans", "trans_med_deg"]],
@@ -132,6 +154,7 @@ SCORES = {
     "B1_cos_sim": ("cos_sim", False),
     "B1_oracle_1minusAUC30": ("oracle_auc30", False),
     "B1_oracle_rot_med_deg": ("oracle_auc30_rot", False),
+    "B1_oracle_rotation_error_deg": ("oracle_rot_med", True),
     "B3_musiq_neg": ("musiq_med", False),
     "B3_lpips_t": ("lpips_t", True),
     "B3_lpips_drift": ("lpips_drift", True),
@@ -149,7 +172,7 @@ def r1(sim, real):
         if col.startswith("oracle") or col == "rot_med_deg":
             continue
         r["score"] = r[col] if high else -r[col]
-        thr = lofo_threshold(r, "score", "flight", "condition")
+        thr = lofo_threshold(r, "score", "flight", "condition", feas_value="real")
         real_thr[name] = thr
         feas = r[r.condition == "real"].dropna(subset=["score"])
         flags = [bool(s > thr.get(f, np.nan)) if np.isfinite(thr.get(f, np.nan)) else False
@@ -173,11 +196,28 @@ def r1(sim, real):
                      "k": int(s.flag[feas].sum()), "n": int(feas.sum()),
                      "rate": float(s.flag[feas].mean()), "lo": lo, "hi": hi, "clusters": nc,
                      "rule": "LOSO q90"})
+        feas_med = float(np.nanmedian(s[feas].score))
         for cond, g in s[s.condition != "feasible"].groupby("condition"):
             lo, hi, nc = boot_rate(g.flag.values, g.seed.values)
             det.append({"baseline": name, "condition": cond, "k": int(g.flag.sum()),
                         "n": len(g), "rate": float(g.flag.mean()), "lo": lo, "hi": hi,
-                        "clusters": nc, "rule": "LOSO q90"})
+                        "clusters": nc, "rule": "LOSO q90",
+                        "median_score": float(np.nanmedian(g.score)),
+                        "feasible_median_score": feas_med,
+                        "separation": float(np.nanmedian(g.score)) - feas_med})
+        # detection restricted to the clips where Check A has a defined verdict
+        chk = sim[sim.arm == "A_reader"][["clip_id", "testable", "condition"]]
+        s2 = s.merge(chk[["clip_id", "testable"]], on="clip_id", how="left", suffixes=("", "_ca"))
+        for cond in ("tilt_removed", "mirrored_roll"):
+            g = s2[(s2.condition == cond) & (s2.testable_ca == True)]  # noqa: E712
+            if len(g):
+                det.append({"baseline": name, "condition": f"CHECK_A_TESTABLE:{cond}",
+                            "k": int(g.flag.sum()), "n": len(g),
+                            "rate": float(g.flag.mean()), "lo": np.nan, "hi": np.nan,
+                            "clusters": g.seed.nunique(), "rule": "LOSO q90, Check-A-testable only",
+                            "median_score": float(np.nanmedian(g.score)),
+                            "feasible_median_score": feas_med,
+                            "separation": float(np.nanmedian(g.score)) - feas_med})
         # AUC over seeds (declared anomalies only)
         for cond in ("tilt_removed", "mirrored_roll"):
             p = s[s.condition == cond]
@@ -213,6 +253,13 @@ def r1(sim, real):
             det.append({"baseline": f"CheckA:{arm}", "condition": cond,
                         "k": int(g.flag.sum()), "n": len(g), "rate": float(g.flag.mean()),
                         "lo": lo, "hi": hi, "clusters": nc, "rule": "BH q=0.10"})
+        for cond in ("tilt_removed", "mirrored_roll"):
+            g = s[(s.condition == cond) & s.testable]
+            if len(g):
+                det.append({"baseline": f"CheckA:{arm}", "condition": f"CHECK_A_TESTABLE:{cond}",
+                            "k": int(g.flag.sum()), "n": len(g), "rate": float(g.flag.mean()),
+                            "lo": np.nan, "hi": np.nan, "clusters": g.seed.nunique(),
+                            "rule": "BH q=0.10, testable only"})
         testable = s.groupby("condition").testable.agg(["sum", "count"])
         det.append({"baseline": f"CheckA:{arm}", "condition": "TESTABLE",
                     "k": int(testable["sum"].sum()), "n": int(testable["count"].sum()),
@@ -260,9 +307,9 @@ def r2(sim, real):
     # real-flight acceptance thresholds (the baselines' own deployed rules)
     thr_auc = q90(real[(real.condition == "real")].auc30_trans.dropna() * -1) * -1
     thr_auc = -thr_auc if np.isfinite(thr_auc) else np.nan   # auc >= this = accepted
-    mus = real[real.condition == "real"].musiq_med.dropna()
+    mus = real[real.condition == "real"].get("musiq_med", pd.Series(dtype=float)).dropna()
     thr_mus = float(np.quantile(mus, 0.05)) if len(mus) >= 8 else np.nan
-    lpt = real[real.condition == "real"].lpips_t.dropna()
+    lpt = real[real.condition == "real"].get("lpips_t", pd.Series(dtype=float)).dropna()
     thr_lpt = float(np.quantile(lpt, 0.95)) if len(lpt) >= 8 else np.nan
     rows = []
     for model, m in score["models"].items():
