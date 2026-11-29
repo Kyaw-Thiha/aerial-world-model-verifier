@@ -64,10 +64,16 @@ def propagate(u0_cam: np.ndarray, R_cam: np.ndarray) -> np.ndarray:
 
 # ------------------------------------------------------------------ tiers
 def f0_score(l_dep, l_req, vreg, mask):
-    ok = mask & np.isfinite(l_dep).all(1) & np.isfinite(l_req).all(1) & np.isfinite(vreg).all(1)
+    """F0: the fixed-calibration median residual, no offset.
+
+    The required side ``l_req`` is already built with the frozen k_d = 0.295 (flatness lean
+    ``u = unit(a + g e3 + k_d v)``), so no extra drag term is added here: adding one would
+    double-count the drag.  This is J03's "F0_fixed" and N02b's ``f0_score``.
+    """
+    ok = mask & np.isfinite(l_dep).all(1) & np.isfinite(l_req).all(1)
     if ok.sum() < 8:
         return float("nan"), int(ok.sum())
-    return float(np.median(ang_lean(l_dep[ok], l_req[ok] + KD_FIXED * vreg[ok]))), int(ok.sum())
+    return float(np.median(ang_lean(l_dep[ok], l_req[ok]))), int(ok.sum())
 
 
 def c2_score(l_dep, l_req, vreg, mask):
@@ -151,7 +157,13 @@ def per_axis_slope(x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray
         resid = b - A @ beta
         dof = max(len(a) - 2, 1)
         s2 = float(resid @ resid) / dof
-        cov = s2 * np.linalg.inv(A.T @ A)
+        ata = A.T @ A
+        if np.linalg.cond(ata) > 1e12:      # constant regressor: the slope is not identified
+            slopes.append(float("nan"))
+            ses.append(float("inf"))
+            offs.append(float(np.mean(b)))
+            continue
+        cov = s2 * np.linalg.inv(ata)
         slopes.append(float(beta[0]))
         ses.append(float(np.sqrt(max(cov[0, 0], 0.0))))
         offs.append(float(beta[1]))
@@ -161,13 +173,17 @@ def per_axis_slope(x: np.ndarray, y: np.ndarray) -> tuple[np.ndarray, np.ndarray
 def gain_stats(x: np.ndarray, y: np.ndarray) -> dict:
     """X01's two-parameter per-axis slope statistic (amendment 1) plus its SE."""
     g, se, off = per_axis_slope(x, y)
-    resid = y - (x * g + off)
-    total = y - y.mean(axis=0)
-    ss_t = float((total ** 2).sum())
-    r2 = float(1.0 - (resid ** 2).sum() / ss_t) if ss_t > 0 else float("nan")
-    return {"gain": float(g.mean()), "gx": float(g[0]), "gy": float(g[1]),
-            "se_gain": float(0.5 * np.hypot(se[0], se[1])), "se_x": float(se[0]),
-            "se_y": float(se[1]), "r2": r2, "offset": off.tolist()}
+    good_ax = np.isfinite(g)
+    resid = y[:, good_ax] - (x[:, good_ax] * g[good_ax] + off[good_ax])
+    total = y[:, good_ax] - y[:, good_ax].mean(axis=0)
+    ss_t = float(np.nansum(total ** 2))
+    r2 = float(1.0 - np.nansum(resid ** 2) / ss_t) if ss_t > 0 else float("nan")
+    good = np.isfinite(g) & np.isfinite(se)
+    gain = float(np.mean(g[good])) if good.any() else float("nan")
+    se_gain = (float(0.5 * np.sqrt(np.nansum(se[good] ** 2))) if good.any() else float("nan"))
+    return {"gain": gain, "gx": float(g[0]), "gy": float(g[1]),
+            "se_gain": se_gain, "se_x": float(se[0]), "se_y": float(se[1]),
+            "r2": r2, "offset": off.tolist(), "n_axes": int(good.sum())}
 
 
 def spread_deg(x: np.ndarray) -> float:

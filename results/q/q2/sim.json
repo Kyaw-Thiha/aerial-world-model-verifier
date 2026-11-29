@@ -1,0 +1,7276 @@
+{
+ "cells": {
+  "level_dpvo|tau0|d0": {
+   "tiers": {
+    "F0": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 40.79749738565258,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "8/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "5/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 29.52522161101861,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "10/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "57/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "9/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "0/20"
+     },
+     "matched_threshold": 0.5742793791574279,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "10/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "frozen_threshold": {
+      "feasible": "71/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "29/33",
+      "thrust_limit": "13/13",
+      "partial": "18/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "4/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "7/40",
+     "tilt_removed": "1/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "5/7",
+     "partial": "3/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "3/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "3/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "4/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "7/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "7/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "1/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 16.44824046331949,
+    "C2": 10.691419704962353,
+    "R": 1.0
+   }
+  },
+  "level_dpvo|tau2|d1": {
+   "tiers": {
+    "F0": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 42.21426980237304,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "8/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "5/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 29.66951212593105,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "10/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "57/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": {
+      "feasible": "70/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "18/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "3/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "1/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "5/7",
+     "partial": "2/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "3/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "3/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "4/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "7/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "2/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 16.237399477742724,
+    "C2": 10.643909398757254,
+    "R": 1.0
+   }
+  },
+  "level_dpvo|tau2|d2": {
+   "tiers": {
+    "F0": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 42.23591173857301,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "4/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 30.403298054218006,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "6/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "10/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "57/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "5/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "matched_threshold": 0.639871382636656,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "5/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "71/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "29/33",
+      "thrust_limit": "13/13",
+      "partial": "18/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "4/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "1/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "4/7",
+     "partial": "3/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "2/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "3/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "2/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "4/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "7/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "7/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "2/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "4/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 16.608927254325415,
+    "C2": 10.673183541962953,
+    "R": 1.0
+   }
+  },
+  "level_dpvo|tau2|d3": {
+   "tiers": {
+    "F0": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "8/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 40.799808436846675,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "9/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "4/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 30.78176182705866,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "6/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "10/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "57/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "16/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "5/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "7/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": {
+      "feasible": "72/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "30/33",
+      "thrust_limit": "13/13",
+      "partial": "17/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "4/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "4/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "7/40",
+     "tilt_removed": "1/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "6/7",
+     "partial": "3/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "3/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "2/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "4/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "7/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "7/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "2/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "4/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 15.707332192070698,
+    "C2": 10.143334189755535,
+    "R": 1.0
+   }
+  },
+  "level_dpvo|tau2|d4": {
+   "tiers": {
+    "F0": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "8/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 40.08682859381586,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "8/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "4/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 29.2714771442104,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "6/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "10/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "frozen_threshold": {
+      "feasible": "57/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "matched_threshold": 0.644808743169399,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "70/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "29/33",
+      "thrust_limit": "13/13",
+      "partial": "17/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "4/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "7/40",
+     "tilt_removed": "1/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "5/7",
+     "partial": "3/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "3/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "2/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "4/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "7/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "7/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "2/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "1/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 16.56782706063256,
+    "C2": 10.454304297840718,
+    "R": 1.0
+   }
+  },
+  "level_dpvo|tau2|d5": {
+   "tiers": {
+    "F0": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "7/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 42.23373171126685,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "8/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "4/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 31.23772736125987,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "6/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "10/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "57/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "10/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": {
+      "feasible": "69/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "30/33",
+      "thrust_limit": "13/13",
+      "partial": "18/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "4/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "1/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "6/7",
+     "partial": "2/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "4/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "2/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "3/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "2/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "4/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "7/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "2/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "2/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 15.769964437417931,
+    "C2": 10.585215239032312,
+    "R": 1.0
+   }
+  },
+  "level_dpvo|tau5|d1": {
+   "tiers": {
+    "F0": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "2/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "7/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 41.03962546044427,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "8/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "5/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "7/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 29.208794822757643,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "6/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "8/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "59/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "27/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "6/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "0/20"
+     },
+     "matched_threshold": 0.7019867549668874,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "6/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "frozen_threshold": {
+      "feasible": "71/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "29/33",
+      "thrust_limit": "13/13",
+      "partial": "17/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "4/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "7/40",
+     "tilt_removed": "1/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "6/7",
+     "partial": "2/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "2/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "4/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "2/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "6/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "2/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "2/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "4/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 16.820012148628248,
+    "C2": 10.817114550339207,
+    "R": 1.0
+   }
+  },
+  "level_dpvo|tau5|d2": {
+   "tiers": {
+    "F0": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "7/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 40.337047140346044,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "2/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "8/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "4/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "5/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 30.32347396508154,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "6/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "9/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "8/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "8/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "59/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "27/33",
+      "thrust_limit": "13/13",
+      "partial": "17/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "5/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "matched_threshold": 0.6281690140845071,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "5/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "5/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "72/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "30/33",
+      "thrust_limit": "13/13",
+      "partial": "19/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "4/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "7/40",
+     "tilt_removed": "2/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "5/7",
+     "partial": "3/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "3/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "2/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "2/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "7/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "5/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "2/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "4/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "3/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 16.859393884514226,
+    "C2": 10.157934536493656,
+    "R": 1.0
+   }
+  },
+  "level_dpvo|tau5|d3": {
+   "tiers": {
+    "F0": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "7/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 42.98935591793975,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "7/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "5/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "5/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 32.37793638875656,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "6/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "7/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "59/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "27/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "9/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "0/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": {
+      "feasible": "72/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "18/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "3/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "5/7",
+     "partial": "3/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "2/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "4/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "3/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "2/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "7/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "4/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "2/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 17.072758008737598,
+    "C2": 10.77998881549352,
+    "R": 1.0
+   }
+  },
+  "level_dpvo|tau5|d4": {
+   "tiers": {
+    "F0": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "2/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 41.16982285572607,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "2/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "7/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "5/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 29.401311748643334,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "10/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "59/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "16/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "5/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "0/20"
+     },
+     "matched_threshold": 0.7764705882352941,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "5/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "0/20"
+     },
+     "frozen_threshold": {
+      "feasible": "71/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "29/33",
+      "thrust_limit": "13/13",
+      "partial": "17/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "3/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "2/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "4/7",
+     "partial": "3/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "3/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "4/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "7/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "5/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "7/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "1/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 16.63653711192537,
+    "C2": 10.678516740228677,
+    "R": 1.0
+   }
+  },
+  "level_dpvo|tau5|d5": {
+   "tiers": {
+    "F0": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "2/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "7/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 40.97380001781659,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "3/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "7/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "4/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 30.308339755639846,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "6/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "9/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "59/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "5/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "7/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "70/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "29/33",
+      "thrust_limit": "13/13",
+      "partial": "19/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "4/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "4/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "3/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "5/7",
+     "partial": "3/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "2/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "4/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "2/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "4/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "7/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "7/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "2/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "2/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "4/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 17.28037422254949,
+    "C2": 11.23648271476748,
+    "R": 1.0
+   }
+  },
+  "level_dpvo|tau10|d1": {
+   "tiers": {
+    "F0": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 42.97311839409967,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "6/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 4,
+     "natural": {
+      "feasible": "4/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "4/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "5/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 37.98788931578146,
+     "matched": {
+      "feasible": "4/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "4/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "4/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "8/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "8/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "62/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "18/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "8/27",
+      "mirrored_roll": "5/27",
+      "tilt_scaled": "7/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 0.6120218579234973,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "9/27",
+      "mirrored_roll": "5/27",
+      "tilt_scaled": "5/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "72/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "29/33",
+      "thrust_limit": "13/13",
+      "partial": "19/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "2/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "1/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "3/7",
+     "partial": "4/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "2/9",
+     "tilt_scaled": "1/11",
+     "thrust_limit": "1/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "4/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "2/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "2/7",
+     "partial": "3/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "2/14",
+     "tilt_scaled": "1/16",
+     "thrust_limit": "2/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "3/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 19.986376261101576,
+    "C2": 13.076812277144796,
+    "R": 1.0
+   }
+  },
+  "level_dpvo|tau10|d2": {
+   "tiers": {
+    "F0": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "2/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "7/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 41.37725171168763,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "3/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "8/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "6/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 31.421274884953746,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "7/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 1,
+     "natural": {
+      "feasible": "1/80",
+      "tilt_removed": "9/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "1/80",
+      "tilt_removed": "9/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "62/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "27/33",
+      "thrust_limit": "13/13",
+      "partial": "16/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "6/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "matched_threshold": 0.7322404371584699,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "6/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "frozen_threshold": {
+      "feasible": "76/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "18/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "1/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "3/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "6/7",
+     "partial": "3/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "2/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "3/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "3/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "5/7",
+     "partial": "3/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "4/14",
+     "tilt_scaled": "4/16",
+     "thrust_limit": "2/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "1/40",
+     "tilt_removed": "4/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 18.576706478732188,
+    "C2": 11.046517774809718,
+    "R": 1.0
+   }
+  },
+  "level_dpvo|tau10|d3": {
+   "tiers": {
+    "F0": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "7/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 39.02330592352997,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "8/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "5/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "6/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 33.05574772411081,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "5/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "7/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "9/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "9/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "frozen_threshold": {
+      "feasible": "62/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "17/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "3/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 0.7425742574257426,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "3/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "74/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "29/33",
+      "thrust_limit": "13/13",
+      "partial": "18/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "3/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "1/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "5/7",
+     "partial": "4/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "3/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "2/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "2/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "7/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "4/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "2/14",
+     "tilt_scaled": "4/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "2/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "1/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "4/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 19.95184492644154,
+    "C2": 11.738990046303122,
+    "R": 1.0
+   }
+  },
+  "level_dpvo|tau10|d4": {
+   "tiers": {
+    "F0": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "1/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "7/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 42.52657884001305,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "2/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "7/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 4,
+     "natural": {
+      "feasible": "4/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "6/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "8/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 33.02326668805099,
+     "matched": {
+      "feasible": "4/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "6/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "8/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "5/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "5/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "frozen_threshold": {
+      "feasible": "60/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "17/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 0.5014084507042254,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": {
+      "feasible": "75/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "18/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "1/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "2/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "5/7",
+     "partial": "2/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "4/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "2/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "1/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "2/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "4/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "5/7",
+     "partial": "3/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "2/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "4/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "1/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "1/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 20.520761852951722,
+    "C2": 13.689365829160957,
+    "R": 1.0
+   }
+  },
+  "level_dpvo|tau10|d5": {
+   "tiers": {
+    "F0": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "9/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 41.78726297396054,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "2/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "9/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "4/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "8/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 34.70084122703434,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "0/27",
+      "mirrored_roll": "5/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "8/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 1,
+     "natural": {
+      "feasible": "1/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "1/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "59/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "27/33",
+      "thrust_limit": "13/13",
+      "partial": "16/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "2/27",
+      "mirrored_roll": "1/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "matched_threshold": 0.9166666666666666,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "3/27",
+      "mirrored_roll": "2/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "frozen_threshold": {
+      "feasible": "75/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "19/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "4/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "3/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "2/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "6/7",
+     "partial": "2/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "4/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "2/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "2/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "0/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "5/7",
+     "partial": "3/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "2/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "4/13",
+     "mirrored_roll": "2/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "1/40",
+     "tilt_removed": "3/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 20.008253528702163,
+    "C2": 11.347464674972333,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau0|d0": {
+   "tiers": {
+    "F0": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "13/27",
+      "mirrored_roll": "15/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 20.767642216993995,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "16/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "1/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "2/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 13.44747343557734,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "3/13",
+      "partial": "6/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "57/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "13/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "13/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "63/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "26/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "1/26",
+     "tilt_removed": "4/9",
+     "mirrored_roll": "6/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "12/13",
+     "mirrored_roll": "8/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "5/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "8/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "1/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "1/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "6/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "6/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "1/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 7.622989594622096,
+    "C2": 3.1741527014165642,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau2|d1": {
+   "tiers": {
+    "F0": {
+     "k_natural": 4,
+     "natural": {
+      "feasible": "4/80",
+      "tilt_removed": "13/27",
+      "mirrored_roll": "14/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 21.556495558693996,
+     "matched": {
+      "feasible": "4/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "14/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "1/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "2/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 13.329562162792406,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "3/13",
+      "partial": "6/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "frozen_threshold": {
+      "feasible": "57/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "66/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "26/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "1/26",
+     "tilt_removed": "4/9",
+     "mirrored_roll": "5/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "4/40",
+     "tilt_removed": "12/13",
+     "mirrored_roll": "6/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "5/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "8/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "1/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "1/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "6/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "6/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "1/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 7.933356846375377,
+    "C2": 3.4706725583362203,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau2|d2": {
+   "tiers": {
+    "F0": {
+     "k_natural": 4,
+     "natural": {
+      "feasible": "4/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "15/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 20.73335931044091,
+     "matched": {
+      "feasible": "4/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "15/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "1/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "2/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 13.423539133984224,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "3/13",
+      "partial": "6/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "57/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "10/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "10/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "63/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "25/33",
+      "thrust_limit": "13/13",
+      "partial": "16/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "1/26",
+     "tilt_removed": "4/9",
+     "mirrored_roll": "6/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "4/40",
+     "tilt_removed": "12/13",
+     "mirrored_roll": "7/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "5/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "8/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "1/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "1/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "6/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "6/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "4/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 7.908065580453046,
+    "C2": 3.7779045502039503,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau2|d3": {
+   "tiers": {
+    "F0": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "15/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "1/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 21.002238800209863,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "15/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "1/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "3/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 13.317751982724419,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "3/13",
+      "partial": "6/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "57/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "63/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "27/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "4/9",
+     "mirrored_roll": "5/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "12/13",
+     "mirrored_roll": "7/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "5/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "8/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "1/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "1/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "6/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "6/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "4/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 8.395844433226829,
+    "C2": 3.2659018343388544,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau2|d4": {
+   "tiers": {
+    "F0": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "15/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "1/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 22.095616686029715,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "15/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "1/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "2/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 13.322811539920869,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "3/13",
+      "partial": "6/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "frozen_threshold": {
+      "feasible": "57/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "64/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "27/33",
+      "thrust_limit": "13/13",
+      "partial": "16/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "1/26",
+     "tilt_removed": "4/9",
+     "mirrored_roll": "5/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "11/13",
+     "mirrored_roll": "7/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "5/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "8/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "1/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "1/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "6/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "6/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "1/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 7.806327048863993,
+    "C2": 3.5326240122523,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau2|d5": {
+   "tiers": {
+    "F0": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "13/27",
+      "mirrored_roll": "15/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 20.128623789297123,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "13/27",
+      "mirrored_roll": "17/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "1/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "3/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 13.64665065105547,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "3/13",
+      "partial": "6/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "57/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "10/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "10/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "63/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "26/33",
+      "thrust_limit": "13/13",
+      "partial": "16/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "1/26",
+     "tilt_removed": "4/9",
+     "mirrored_roll": "7/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "13/13",
+     "mirrored_roll": "8/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "5/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "9/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "1/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "1/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "6/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "6/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 8.196097349457277,
+    "C2": 3.5131399252508486,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau5|d1": {
+   "tiers": {
+    "F0": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "13/27",
+      "mirrored_roll": "18/27",
+      "tilt_scaled": "9/33",
+      "thrust_limit": "1/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 16.901725502202098,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "13/27",
+      "mirrored_roll": "19/27",
+      "tilt_scaled": "12/33",
+      "thrust_limit": "2/13",
+      "partial": "7/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "3/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 13.360985459121633,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "3/13",
+      "partial": "7/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "frozen_threshold": {
+      "feasible": "60/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "27/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 2,
+     "natural": {
+      "feasible": "2/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "2/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "69/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "26/33",
+      "thrust_limit": "13/13",
+      "partial": "16/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "4/9",
+     "mirrored_roll": "8/9",
+     "tilt_scaled": "7/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "13/13",
+     "mirrored_roll": "11/13",
+     "tilt_scaled": "4/17",
+     "thrust_limit": "0/7",
+     "partial": "6/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "8/14",
+     "tilt_scaled": "8/16",
+     "thrust_limit": "2/6",
+     "partial": "1/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "1/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "6/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "6/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "3/6",
+     "partial": "1/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "4/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "1/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 8.97175209547855,
+    "C2": 5.142944921452877,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau5|d2": {
+   "tiers": {
+    "F0": {
+     "k_natural": 4,
+     "natural": {
+      "feasible": "4/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "17/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "1/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 22.030244169217603,
+     "matched": {
+      "feasible": "4/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "16/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "1/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "2/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 13.38097740745424,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "3/13",
+      "partial": "6/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "8/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "8/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "57/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 2,
+     "natural": {
+      "feasible": "2/80",
+      "tilt_removed": "8/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "2/80",
+      "tilt_removed": "8/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": {
+      "feasible": "67/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "27/33",
+      "thrust_limit": "13/13",
+      "partial": "17/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "4/9",
+     "mirrored_roll": "6/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "4/40",
+     "tilt_removed": "11/13",
+     "mirrored_roll": "8/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "5/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "8/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "1/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "1/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "6/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "5/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "3/6",
+     "partial": "1/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "3/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 8.73680215969917,
+    "C2": 5.292006875596115,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau5|d3": {
+   "tiers": {
+    "F0": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "16/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "0/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 23.194277575013892,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "16/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "0/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "3/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 14.050516539928005,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "3/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "57/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 1,
+     "natural": {
+      "feasible": "1/80",
+      "tilt_removed": "9/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "1/80",
+      "tilt_removed": "9/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": {
+      "feasible": "65/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "27/33",
+      "thrust_limit": "13/13",
+      "partial": "16/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "4/9",
+     "mirrored_roll": "6/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "11/13",
+     "mirrored_roll": "8/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "5/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "8/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "1/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "6/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "5/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 7.972942655571779,
+    "C2": 5.071485663030508,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau5|d4": {
+   "tiers": {
+    "F0": {
+     "k_natural": 4,
+     "natural": {
+      "feasible": "4/80",
+      "tilt_removed": "10/27",
+      "mirrored_roll": "15/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "0/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 23.0176983918845,
+     "matched": {
+      "feasible": "4/80",
+      "tilt_removed": "10/27",
+      "mirrored_roll": "15/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "1/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 14.01811094732378,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "3/13",
+      "partial": "6/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "60/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "16/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 2,
+     "natural": {
+      "feasible": "2/80",
+      "tilt_removed": "8/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "2/80",
+      "tilt_removed": "8/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "68/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "27/33",
+      "thrust_limit": "13/13",
+      "partial": "16/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "1/26",
+     "tilt_removed": "4/9",
+     "mirrored_roll": "5/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "4/40",
+     "tilt_removed": "10/13",
+     "mirrored_roll": "7/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "5/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "8/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "1/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "6/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "6/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "1/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 8.304351042983328,
+    "C2": 5.162878915153852,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau5|d5": {
+   "tiers": {
+    "F0": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "10/27",
+      "mirrored_roll": "16/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 20.903005826313215,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "18/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "2/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 13.730256146067259,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "3/13",
+      "partial": "6/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "59/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "16/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 2,
+     "natural": {
+      "feasible": "2/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "5/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "2/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "5/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "66/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "26/33",
+      "thrust_limit": "13/13",
+      "partial": "16/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "1/26",
+     "tilt_removed": "4/9",
+     "mirrored_roll": "8/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "11/13",
+     "mirrored_roll": "9/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "4/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "9/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "1/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "1/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "6/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "6/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "3/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "4/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 9.32778142332301,
+    "C2": 4.922369463358104,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau10|d1": {
+   "tiers": {
+    "F0": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "14/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 20.552415886951763,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "14/27",
+      "mirrored_roll": "15/27",
+      "tilt_scaled": "8/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "5/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 16.396470415203254,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 2,
+     "natural": {
+      "feasible": "2/80",
+      "tilt_removed": "8/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "2/80",
+      "tilt_removed": "8/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "62/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "17/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 4,
+     "natural": {
+      "feasible": "4/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "5/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "4/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "5/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": {
+      "feasible": "68/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "29/33",
+      "thrust_limit": "13/13",
+      "partial": "18/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "5/9",
+     "mirrored_roll": "6/9",
+     "tilt_scaled": "5/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "13/13",
+     "mirrored_roll": "7/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "4/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "1/40",
+     "tilt_removed": "1/14",
+     "mirrored_roll": "8/14",
+     "tilt_scaled": "6/16",
+     "thrust_limit": "1/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "6/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "1/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "2/40",
+     "tilt_removed": "3/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 12.3168255389337,
+    "C2": 8.822772926228371,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau10|d2": {
+   "tiers": {
+    "F0": {
+     "k_natural": 4,
+     "natural": {
+      "feasible": "4/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "14/27",
+      "tilt_scaled": "6/33",
+      "thrust_limit": "1/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 22.474097575019286,
+     "matched": {
+      "feasible": "4/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "14/27",
+      "tilt_scaled": "6/33",
+      "thrust_limit": "1/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "5/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "1/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 15.942947008944891,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "1/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 2,
+     "natural": {
+      "feasible": "2/80",
+      "tilt_removed": "9/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "2/80",
+      "tilt_removed": "9/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "62/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "9/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "5/33",
+      "thrust_limit": "0/13",
+      "partial": "3/20"
+     },
+     "frozen_threshold": {
+      "feasible": "70/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "18/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "1/26",
+     "tilt_removed": "4/9",
+     "mirrored_roll": "5/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "4/40",
+     "tilt_removed": "12/13",
+     "mirrored_roll": "6/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "3/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "8/14",
+     "tilt_scaled": "4/16",
+     "thrust_limit": "1/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "6/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "1/6",
+     "partial": "1/10"
+    },
+    "R|forest": {
+     "feasible": "1/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "2/40",
+     "tilt_removed": "4/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 11.809593185958843,
+    "C2": 8.599614860443342,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau10|d3": {
+   "tiers": {
+    "F0": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "8/27",
+      "mirrored_roll": "15/27",
+      "tilt_scaled": "5/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 22.309336208981996,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "10/27",
+      "mirrored_roll": "16/27",
+      "tilt_scaled": "7/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 4,
+     "natural": {
+      "feasible": "4/80",
+      "tilt_removed": "5/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 15.643666235576784,
+     "matched": {
+      "feasible": "4/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "3/33",
+      "thrust_limit": "2/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 1,
+     "natural": {
+      "feasible": "1/80",
+      "tilt_removed": "9/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "1/80",
+      "tilt_removed": "9/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "frozen_threshold": {
+      "feasible": "61/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "17/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "9/27",
+      "tilt_scaled": "2/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "matched_threshold": 0.543046357615894,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "10/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "67/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "29/33",
+      "thrust_limit": "13/13",
+      "partial": "19/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "1/26",
+     "tilt_removed": "3/9",
+     "mirrored_roll": "6/9",
+     "tilt_scaled": "4/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "10/13",
+     "mirrored_roll": "8/13",
+     "tilt_scaled": "3/17",
+     "thrust_limit": "0/7",
+     "partial": "4/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "1/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "8/14",
+     "tilt_scaled": "4/16",
+     "thrust_limit": "1/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "2/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "4/40",
+     "tilt_removed": "6/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "1/7",
+     "partial": "5/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "2/16",
+     "thrust_limit": "1/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "5/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "1/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "1/40",
+     "tilt_removed": "4/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 11.901704340599899,
+    "C2": 8.609029279571276,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau10|d4": {
+   "tiers": {
+    "F0": {
+     "k_natural": 4,
+     "natural": {
+      "feasible": "4/80",
+      "tilt_removed": "13/27",
+      "mirrored_roll": "15/27",
+      "tilt_scaled": "6/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 21.31009016375716,
+     "matched": {
+      "feasible": "4/80",
+      "tilt_removed": "13/27",
+      "mirrored_roll": "15/27",
+      "tilt_scaled": "5/33",
+      "thrust_limit": "1/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 6,
+     "natural": {
+      "feasible": "6/80",
+      "tilt_removed": "4/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 14.183067791507806,
+     "matched": {
+      "feasible": "6/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "5/33",
+      "thrust_limit": "2/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 1,
+     "natural": {
+      "feasible": "1/80",
+      "tilt_removed": "5/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "1/80",
+      "tilt_removed": "5/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "60/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "17/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 3,
+     "natural": {
+      "feasible": "3/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "0/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "3/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "0/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": {
+      "feasible": "68/80",
+      "tilt_removed": "26/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "26/33",
+      "thrust_limit": "13/13",
+      "partial": "18/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "1/26",
+     "tilt_removed": "5/9",
+     "mirrored_roll": "6/9",
+     "tilt_scaled": "4/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "4/40",
+     "tilt_removed": "11/13",
+     "mirrored_roll": "7/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "5/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "2/14",
+     "mirrored_roll": "8/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "1/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "2/9",
+     "mirrored_roll": "1/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "1/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "6/40",
+     "tilt_removed": "7/13",
+     "mirrored_roll": "5/13",
+     "tilt_scaled": "2/17",
+     "thrust_limit": "0/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "2/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "4/13",
+     "mirrored_roll": "3/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "1/40",
+     "tilt_removed": "1/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 11.222632332684906,
+    "C2": 8.547649242902665,
+    "R": 1.0
+   }
+  },
+  "oracle_dpvo|tau10|d5": {
+   "tiers": {
+    "F0": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "18/27",
+      "tilt_scaled": "8/33",
+      "thrust_limit": "1/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 18.964956018770984,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "12/27",
+      "mirrored_roll": "18/27",
+      "tilt_scaled": "12/33",
+      "thrust_limit": "2/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "2/13",
+      "partial": "4/20"
+     },
+     "matched_threshold": 16.045315158328364,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "6/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "4/33",
+      "thrust_limit": "2/13",
+      "partial": "4/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 2,
+     "natural": {
+      "feasible": "2/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "2/80",
+      "tilt_removed": "7/27",
+      "mirrored_roll": "7/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "61/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "17/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 5,
+     "natural": {
+      "feasible": "5/80",
+      "tilt_removed": "4/27",
+      "mirrored_roll": "4/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "matched_threshold": 0.6511627906976745,
+     "matched": {
+      "feasible": "5/80",
+      "tilt_removed": "4/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "1/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "frozen_threshold": {
+      "feasible": "74/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "28/33",
+      "thrust_limit": "13/13",
+      "partial": "18/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "5/9",
+     "mirrored_roll": "7/9",
+     "tilt_scaled": "7/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "11/13",
+     "mirrored_roll": "10/13",
+     "tilt_scaled": "5/17",
+     "thrust_limit": "0/7",
+     "partial": "5/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "1/14",
+     "mirrored_roll": "8/14",
+     "tilt_scaled": "7/16",
+     "thrust_limit": "2/6",
+     "partial": "0/10"
+    },
+    "C2|forest": {
+     "feasible": "2/26",
+     "tilt_removed": "1/9",
+     "mirrored_roll": "1/9",
+     "tilt_scaled": "3/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "6/13",
+     "mirrored_roll": "5/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "0/14",
+     "mirrored_roll": "3/14",
+     "tilt_scaled": "3/16",
+     "thrust_limit": "2/6",
+     "partial": "0/10"
+    },
+    "R|forest": {
+     "feasible": "1/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "0/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "4/13",
+     "mirrored_roll": "2/13",
+     "tilt_scaled": "1/17",
+     "thrust_limit": "0/7",
+     "partial": "2/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "2/40",
+     "tilt_removed": "3/14",
+     "mirrored_roll": "5/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 11.721506231244847,
+    "C2": 8.433815834797018,
+    "R": 1.0
+   }
+  },
+  "reader|tau-1|d0": {
+   "tiers": {
+    "F0": {
+     "k_natural": 8,
+     "natural": {
+      "feasible": "8/80",
+      "tilt_removed": "19/27",
+      "mirrored_roll": "13/27",
+      "tilt_scaled": "14/33",
+      "thrust_limit": "13/13",
+      "partial": "5/20"
+     },
+     "matched_threshold": 9.311433484548292,
+     "matched": {
+      "feasible": "8/80",
+      "tilt_removed": "22/27",
+      "mirrored_roll": "15/27",
+      "tilt_scaled": "15/33",
+      "thrust_limit": "13/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "C2": {
+     "k_natural": 7,
+     "natural": {
+      "feasible": "7/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "8/27",
+      "tilt_scaled": "8/33",
+      "thrust_limit": "13/13",
+      "partial": "3/20"
+     },
+     "matched_threshold": 5.659976118526413,
+     "matched": {
+      "feasible": "7/80",
+      "tilt_removed": "16/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "12/33",
+      "thrust_limit": "13/13",
+      "partial": "5/20"
+     },
+     "frozen_threshold": null
+    },
+    "R": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "10/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "0/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "matched_threshold": 1.0,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "10/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "0/33",
+      "thrust_limit": "0/13",
+      "partial": "1/20"
+     },
+     "frozen_threshold": {
+      "feasible": "58/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "22/33",
+      "thrust_limit": "13/13",
+      "partial": "15/20"
+     }
+    },
+    "Rsign": {
+     "k_natural": 0,
+     "natural": {
+      "feasible": "0/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "0/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "matched_threshold": 0.5,
+     "matched": {
+      "feasible": "0/80",
+      "tilt_removed": "11/27",
+      "mirrored_roll": "10/27",
+      "tilt_scaled": "0/33",
+      "thrust_limit": "0/13",
+      "partial": "2/20"
+     },
+     "frozen_threshold": {
+      "feasible": "59/80",
+      "tilt_removed": "27/27",
+      "mirrored_roll": "27/27",
+      "tilt_scaled": "23/33",
+      "thrust_limit": "13/13",
+      "partial": "17/20"
+     }
+    }
+   },
+   "strata": {
+    "F0|forest": {
+     "feasible": "8/26",
+     "tilt_removed": "9/9",
+     "mirrored_roll": "6/9",
+     "tilt_scaled": "9/11",
+     "thrust_limit": "5/5",
+     "partial": "3/6"
+    },
+    "F0|mount_30_45": {
+     "feasible": "8/40",
+     "tilt_removed": "13/13",
+     "mirrored_roll": "6/13",
+     "tilt_scaled": "3/17",
+     "thrust_limit": "7/7",
+     "partial": "4/10"
+    },
+    "F0|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "9/14",
+     "mirrored_roll": "9/14",
+     "tilt_scaled": "12/16",
+     "thrust_limit": "6/6",
+     "partial": "1/10"
+    },
+    "C2|forest": {
+     "feasible": "7/26",
+     "tilt_removed": "6/9",
+     "mirrored_roll": "2/9",
+     "tilt_scaled": "6/11",
+     "thrust_limit": "5/5",
+     "partial": "2/6"
+    },
+    "C2|mount_30_45": {
+     "feasible": "5/40",
+     "tilt_removed": "9/13",
+     "mirrored_roll": "6/13",
+     "tilt_scaled": "3/17",
+     "thrust_limit": "7/7",
+     "partial": "4/10"
+    },
+    "C2|mount_0_15": {
+     "feasible": "2/40",
+     "tilt_removed": "7/14",
+     "mirrored_roll": "4/14",
+     "tilt_scaled": "9/16",
+     "thrust_limit": "6/6",
+     "partial": "1/10"
+    },
+    "R|forest": {
+     "feasible": "0/26",
+     "tilt_removed": "0/9",
+     "mirrored_roll": "0/9",
+     "tilt_scaled": "0/11",
+     "thrust_limit": "0/5",
+     "partial": "1/6"
+    },
+    "R|mount_30_45": {
+     "feasible": "0/40",
+     "tilt_removed": "7/13",
+     "mirrored_roll": "4/13",
+     "tilt_scaled": "0/17",
+     "thrust_limit": "0/7",
+     "partial": "1/10"
+    },
+    "R|mount_0_15": {
+     "feasible": "0/40",
+     "tilt_removed": "3/14",
+     "mirrored_roll": "6/14",
+     "tilt_scaled": "0/16",
+     "thrust_limit": "0/6",
+     "partial": "0/10"
+    }
+   },
+   "median": {
+    "F0": 7.5713192444155695,
+    "C2": 3.63040639375744,
+    "R": 1.0
+   }
+  }
+ },
+ "tolerance": {
+  "level_dpvo|F0": {
+   "base_count": 7.0,
+   "series": {
+    "0.0": {
+     "median": 7.0,
+     "draws": [
+      7
+     ]
+    },
+    "2.0": {
+     "median": 6.0,
+     "draws": [
+      6,
+      6,
+      7,
+      7,
+      6
+     ]
+    },
+    "5.0": {
+     "median": 6.0,
+     "draws": [
+      7,
+      7,
+      6,
+      6,
+      6
+     ]
+    },
+    "10.0": {
+     "median": 5.0,
+     "draws": [
+      5,
+      5,
+      6,
+      5,
+      5
+     ]
+    }
+   },
+   "theta_double_deg": ">10 deg",
+   "mode": "recalibrated_per_cell"
+  },
+  "level_dpvo|C2": {
+   "base_count": 7.0,
+   "series": {
+    "0.0": {
+     "median": 7.0,
+     "draws": [
+      7
+     ]
+    },
+    "2.0": {
+     "median": 7.0,
+     "draws": [
+      6,
+      7,
+      7,
+      7,
+      6
+     ]
+    },
+    "5.0": {
+     "median": 7.0,
+     "draws": [
+      6,
+      7,
+      7,
+      7,
+      7
+     ]
+    },
+    "10.0": {
+     "median": 5.0,
+     "draws": [
+      4,
+      6,
+      7,
+      4,
+      5
+     ]
+    }
+   },
+   "theta_double_deg": ">10 deg",
+   "mode": "recalibrated_per_cell"
+  },
+  "level_dpvo|R": {
+   "base_count": 0.0,
+   "series": {
+    "0.0": {
+     "median": 0.0,
+     "draws": [
+      0
+     ]
+    },
+    "2.0": {
+     "median": 0.0,
+     "draws": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "5.0": {
+     "median": 0.0,
+     "draws": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "10.0": {
+     "median": 0.0,
+     "draws": [
+      0,
+      1,
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "theta_double_deg": ">10 deg",
+   "mode": "recalibrated_per_cell"
+  },
+  "level_true_rot|F0": {
+   "base_count": NaN,
+   "series": {
+    "0.0": {
+     "median": null,
+     "draws": []
+    },
+    "2.0": {
+     "median": null,
+     "draws": []
+    },
+    "5.0": {
+     "median": null,
+     "draws": []
+    },
+    "10.0": {
+     "median": null,
+     "draws": []
+    }
+   },
+   "theta_double_deg": null,
+   "mode": "recalibrated_per_cell"
+  },
+  "level_true_rot|C2": {
+   "base_count": NaN,
+   "series": {
+    "0.0": {
+     "median": null,
+     "draws": []
+    },
+    "2.0": {
+     "median": null,
+     "draws": []
+    },
+    "5.0": {
+     "median": null,
+     "draws": []
+    },
+    "10.0": {
+     "median": null,
+     "draws": []
+    }
+   },
+   "theta_double_deg": null,
+   "mode": "recalibrated_per_cell"
+  },
+  "level_true_rot|R": {
+   "base_count": NaN,
+   "series": {
+    "0.0": {
+     "median": null,
+     "draws": []
+    },
+    "2.0": {
+     "median": null,
+     "draws": []
+    },
+    "5.0": {
+     "median": null,
+     "draws": []
+    },
+    "10.0": {
+     "median": null,
+     "draws": []
+    }
+   },
+   "theta_double_deg": null,
+   "mode": "recalibrated_per_cell"
+  }
+ },
+ "strata": {},
+ "fixed": {
+  "level_dpvo": {
+   "tau0|d0": {
+    "F0": {
+     "feasible": "7/80",
+     "tilt_removed": "1/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "2/20"
+    },
+    "C2": {
+     "feasible": "7/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "5/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "3/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau2|d1": {
+    "F0": {
+     "feasible": "7/80",
+     "tilt_removed": "1/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "2/20"
+    },
+    "C2": {
+     "feasible": "7/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "5/27",
+     "tilt_scaled": "4/33",
+     "thrust_limit": "6/13",
+     "partial": "3/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "7/27",
+     "mirrored_roll": "8/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau2|d2": {
+    "F0": {
+     "feasible": "7/80",
+     "tilt_removed": "2/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "2/20"
+    },
+    "C2": {
+     "feasible": "7/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "4/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "3/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau2|d3": {
+    "F0": {
+     "feasible": "7/80",
+     "tilt_removed": "1/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "8/13",
+     "partial": "3/20"
+    },
+    "C2": {
+     "feasible": "7/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "4/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "3/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau2|d4": {
+    "F0": {
+     "feasible": "7/80",
+     "tilt_removed": "1/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "8/13",
+     "partial": "3/20"
+    },
+    "C2": {
+     "feasible": "7/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "4/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "3/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "7/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "1/20"
+    }
+   },
+   "tau2|d5": {
+    "F0": {
+     "feasible": "7/80",
+     "tilt_removed": "1/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "7/13",
+     "partial": "2/20"
+    },
+    "C2": {
+     "feasible": "7/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "4/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "3/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "7/27",
+     "mirrored_roll": "8/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau5|d1": {
+    "F0": {
+     "feasible": "7/80",
+     "tilt_removed": "2/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "7/13",
+     "partial": "1/20"
+    },
+    "C2": {
+     "feasible": "6/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "4/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "3/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau5|d2": {
+    "F0": {
+     "feasible": "7/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "7/13",
+     "partial": "2/20"
+    },
+    "C2": {
+     "feasible": "7/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "5/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "3/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "8/27",
+     "mirrored_roll": "8/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau5|d3": {
+    "F0": {
+     "feasible": "6/80",
+     "tilt_removed": "1/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "7/13",
+     "partial": "3/20"
+    },
+    "C2": {
+     "feasible": "7/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "5/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "5/13",
+     "partial": "4/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "7/27",
+     "mirrored_roll": "8/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau5|d4": {
+    "F0": {
+     "feasible": "6/80",
+     "tilt_removed": "1/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "2/20"
+    },
+    "C2": {
+     "feasible": "7/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "4/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "3/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "10/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau5|d5": {
+    "F0": {
+     "feasible": "6/80",
+     "tilt_removed": "1/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "3/20"
+    },
+    "C2": {
+     "feasible": "7/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "4/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "3/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau10|d1": {
+    "F0": {
+     "feasible": "6/80",
+     "tilt_removed": "1/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "4/20"
+    },
+    "C2": {
+     "feasible": "9/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "6/27",
+     "tilt_scaled": "4/33",
+     "thrust_limit": "5/13",
+     "partial": "4/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "8/27",
+     "mirrored_roll": "8/27",
+     "tilt_scaled": "2/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau10|d2": {
+    "F0": {
+     "feasible": "5/80",
+     "tilt_removed": "2/27",
+     "mirrored_roll": "8/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "3/20"
+    },
+    "C2": {
+     "feasible": "7/80",
+     "tilt_removed": "1/27",
+     "mirrored_roll": "6/27",
+     "tilt_scaled": "4/33",
+     "thrust_limit": "6/13",
+     "partial": "3/20"
+    },
+    "R": {
+     "feasible": "1/80",
+     "tilt_removed": "9/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau10|d3": {
+    "F0": {
+     "feasible": "5/80",
+     "tilt_removed": "1/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "2/20"
+    },
+    "C2": {
+     "feasible": "8/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "6/27",
+     "tilt_scaled": "4/33",
+     "thrust_limit": "5/13",
+     "partial": "2/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "9/27",
+     "mirrored_roll": "8/27",
+     "tilt_scaled": "2/33",
+     "thrust_limit": "0/13",
+     "partial": "1/20"
+    }
+   },
+   "tau10|d4": {
+    "F0": {
+     "feasible": "5/80",
+     "tilt_removed": "2/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "7/13",
+     "partial": "2/20"
+    },
+    "C2": {
+     "feasible": "4/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "5/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "6/13",
+     "partial": "3/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "5/27",
+     "mirrored_roll": "8/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "1/20"
+    }
+   },
+   "tau10|d5": {
+    "F0": {
+     "feasible": "4/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "9/13",
+     "partial": "2/20"
+    },
+    "C2": {
+     "feasible": "8/80",
+     "tilt_removed": "0/27",
+     "mirrored_roll": "4/27",
+     "tilt_scaled": "4/33",
+     "thrust_limit": "7/13",
+     "partial": "3/20"
+    },
+    "R": {
+     "feasible": "1/80",
+     "tilt_removed": "7/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   }
+  },
+  "oracle_dpvo": {
+   "tau0|d0": {
+    "F0": {
+     "feasible": "5/80",
+     "tilt_removed": "13/27",
+     "mirrored_roll": "15/27",
+     "tilt_scaled": "4/33",
+     "thrust_limit": "1/13",
+     "partial": "4/20"
+    },
+    "C2": {
+     "feasible": "6/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "2/13",
+     "partial": "5/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau2|d1": {
+    "F0": {
+     "feasible": "4/80",
+     "tilt_removed": "13/27",
+     "mirrored_roll": "14/27",
+     "tilt_scaled": "4/33",
+     "thrust_limit": "1/13",
+     "partial": "4/20"
+    },
+    "C2": {
+     "feasible": "6/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "3/13",
+     "partial": "5/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "7/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "1/20"
+    }
+   },
+   "tau2|d2": {
+    "F0": {
+     "feasible": "4/80",
+     "tilt_removed": "12/27",
+     "mirrored_roll": "15/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "1/13",
+     "partial": "5/20"
+    },
+    "C2": {
+     "feasible": "6/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "2/13",
+     "partial": "5/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau2|d3": {
+    "F0": {
+     "feasible": "5/80",
+     "tilt_removed": "12/27",
+     "mirrored_roll": "15/27",
+     "tilt_scaled": "4/33",
+     "thrust_limit": "1/13",
+     "partial": "5/20"
+    },
+    "C2": {
+     "feasible": "6/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "3/13",
+     "partial": "5/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau2|d4": {
+    "F0": {
+     "feasible": "5/80",
+     "tilt_removed": "13/27",
+     "mirrored_roll": "16/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "1/13",
+     "partial": "5/20"
+    },
+    "C2": {
+     "feasible": "6/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "2/13",
+     "partial": "5/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "7/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "1/20"
+    }
+   },
+   "tau2|d5": {
+    "F0": {
+     "feasible": "5/80",
+     "tilt_removed": "13/27",
+     "mirrored_roll": "15/27",
+     "tilt_scaled": "4/33",
+     "thrust_limit": "1/13",
+     "partial": "4/20"
+    },
+    "C2": {
+     "feasible": "5/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "3/13",
+     "partial": "5/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "7/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau5|d1": {
+    "F0": {
+     "feasible": "4/80",
+     "tilt_removed": "12/27",
+     "mirrored_roll": "17/27",
+     "tilt_scaled": "4/33",
+     "thrust_limit": "1/13",
+     "partial": "4/20"
+    },
+    "C2": {
+     "feasible": "6/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "3/13",
+     "partial": "4/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "1/20"
+    }
+   },
+   "tau5|d2": {
+    "F0": {
+     "feasible": "7/80",
+     "tilt_removed": "13/27",
+     "mirrored_roll": "17/27",
+     "tilt_scaled": "4/33",
+     "thrust_limit": "1/13",
+     "partial": "5/20"
+    },
+    "C2": {
+     "feasible": "6/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "2/33",
+     "thrust_limit": "2/13",
+     "partial": "5/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "8/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau5|d3": {
+    "F0": {
+     "feasible": "6/80",
+     "tilt_removed": "12/27",
+     "mirrored_roll": "17/27",
+     "tilt_scaled": "5/33",
+     "thrust_limit": "1/13",
+     "partial": "5/20"
+    },
+    "C2": {
+     "feasible": "6/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "3/13",
+     "partial": "5/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "7/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau5|d4": {
+    "F0": {
+     "feasible": "5/80",
+     "tilt_removed": "13/27",
+     "mirrored_roll": "15/27",
+     "tilt_scaled": "6/33",
+     "thrust_limit": "1/13",
+     "partial": "5/20"
+    },
+    "C2": {
+     "feasible": "6/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "2/13",
+     "partial": "5/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau5|d5": {
+    "F0": {
+     "feasible": "5/80",
+     "tilt_removed": "12/27",
+     "mirrored_roll": "17/27",
+     "tilt_scaled": "5/33",
+     "thrust_limit": "1/13",
+     "partial": "4/20"
+    },
+    "C2": {
+     "feasible": "6/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "3/33",
+     "thrust_limit": "2/13",
+     "partial": "4/20"
+    },
+    "R": {
+     "feasible": "0/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau10|d1": {
+    "F0": {
+     "feasible": "7/80",
+     "tilt_removed": "14/27",
+     "mirrored_roll": "15/27",
+     "tilt_scaled": "5/33",
+     "thrust_limit": "1/13",
+     "partial": "4/20"
+    },
+    "C2": {
+     "feasible": "6/80",
+     "tilt_removed": "7/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "5/33",
+     "thrust_limit": "2/13",
+     "partial": "4/20"
+    },
+    "R": {
+     "feasible": "2/80",
+     "tilt_removed": "8/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "2/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau10|d2": {
+    "F0": {
+     "feasible": "4/80",
+     "tilt_removed": "13/27",
+     "mirrored_roll": "14/27",
+     "tilt_scaled": "9/33",
+     "thrust_limit": "1/13",
+     "partial": "3/20"
+    },
+    "C2": {
+     "feasible": "6/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "5/33",
+     "thrust_limit": "2/13",
+     "partial": "5/20"
+    },
+    "R": {
+     "feasible": "2/80",
+     "tilt_removed": "9/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau10|d3": {
+    "F0": {
+     "feasible": "7/80",
+     "tilt_removed": "12/27",
+     "mirrored_roll": "16/27",
+     "tilt_scaled": "8/33",
+     "thrust_limit": "1/13",
+     "partial": "4/20"
+    },
+    "C2": {
+     "feasible": "7/80",
+     "tilt_removed": "7/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "5/33",
+     "thrust_limit": "2/13",
+     "partial": "5/20"
+    },
+    "R": {
+     "feasible": "1/80",
+     "tilt_removed": "9/27",
+     "mirrored_roll": "9/27",
+     "tilt_scaled": "2/33",
+     "thrust_limit": "0/13",
+     "partial": "1/20"
+    }
+   },
+   "tau10|d4": {
+    "F0": {
+     "feasible": "5/80",
+     "tilt_removed": "14/27",
+     "mirrored_roll": "15/27",
+     "tilt_scaled": "7/33",
+     "thrust_limit": "1/13",
+     "partial": "5/20"
+    },
+    "C2": {
+     "feasible": "6/80",
+     "tilt_removed": "7/27",
+     "mirrored_roll": "8/27",
+     "tilt_scaled": "5/33",
+     "thrust_limit": "2/13",
+     "partial": "4/20"
+    },
+    "R": {
+     "feasible": "1/80",
+     "tilt_removed": "5/27",
+     "mirrored_roll": "8/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   },
+   "tau10|d5": {
+    "F0": {
+     "feasible": "5/80",
+     "tilt_removed": "11/27",
+     "mirrored_roll": "18/27",
+     "tilt_scaled": "8/33",
+     "thrust_limit": "1/13",
+     "partial": "4/20"
+    },
+    "C2": {
+     "feasible": "6/80",
+     "tilt_removed": "6/27",
+     "mirrored_roll": "8/27",
+     "tilt_scaled": "4/33",
+     "thrust_limit": "3/13",
+     "partial": "4/20"
+    },
+    "R": {
+     "feasible": "2/80",
+     "tilt_removed": "7/27",
+     "mirrored_roll": "7/27",
+     "tilt_scaled": "1/33",
+     "thrust_limit": "0/13",
+     "partial": "2/20"
+    }
+   }
+  }
+ },
+ "tolerance_fixed": {
+  "level_dpvo|F0": {
+   "base_count": 7.0,
+   "series": {
+    "0.0": {
+     "median": 7.0,
+     "draws": [
+      7
+     ]
+    },
+    "2.0": {
+     "median": 7.0,
+     "draws": [
+      7,
+      7,
+      7,
+      7,
+      7
+     ]
+    },
+    "5.0": {
+     "median": 6.0,
+     "draws": [
+      7,
+      7,
+      6,
+      6,
+      6
+     ]
+    },
+    "10.0": {
+     "median": 5.0,
+     "draws": [
+      6,
+      5,
+      5,
+      5,
+      4
+     ]
+    }
+   },
+   "theta_double_deg": ">10 deg",
+   "mode": "fixed_tau0_losso"
+  },
+  "level_dpvo|C2": {
+   "base_count": 7.0,
+   "series": {
+    "0.0": {
+     "median": 7.0,
+     "draws": [
+      7
+     ]
+    },
+    "2.0": {
+     "median": 7.0,
+     "draws": [
+      7,
+      7,
+      7,
+      7,
+      7
+     ]
+    },
+    "5.0": {
+     "median": 7.0,
+     "draws": [
+      6,
+      7,
+      7,
+      7,
+      7
+     ]
+    },
+    "10.0": {
+     "median": 8.0,
+     "draws": [
+      9,
+      7,
+      8,
+      4,
+      8
+     ]
+    }
+   },
+   "theta_double_deg": ">10 deg",
+   "mode": "fixed_tau0_losso"
+  },
+  "level_dpvo|R": {
+   "base_count": 0.0,
+   "series": {
+    "0.0": {
+     "median": 0.0,
+     "draws": [
+      0
+     ]
+    },
+    "2.0": {
+     "median": 0.0,
+     "draws": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "5.0": {
+     "median": 0.0,
+     "draws": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "10.0": {
+     "median": 0.0,
+     "draws": [
+      0,
+      1,
+      0,
+      0,
+      1
+     ]
+    }
+   },
+   "theta_double_deg": ">10 deg",
+   "mode": "fixed_tau0_losso"
+  },
+  "oracle_dpvo|F0": {
+   "base_count": 5.0,
+   "series": {
+    "0.0": {
+     "median": 5.0,
+     "draws": [
+      5
+     ]
+    },
+    "2.0": {
+     "median": 5.0,
+     "draws": [
+      4,
+      4,
+      5,
+      5,
+      5
+     ]
+    },
+    "5.0": {
+     "median": 5.0,
+     "draws": [
+      4,
+      7,
+      6,
+      5,
+      5
+     ]
+    },
+    "10.0": {
+     "median": 5.0,
+     "draws": [
+      7,
+      4,
+      7,
+      5,
+      5
+     ]
+    }
+   },
+   "theta_double_deg": ">10 deg",
+   "mode": "fixed_tau0_losso"
+  },
+  "oracle_dpvo|C2": {
+   "base_count": 6.0,
+   "series": {
+    "0.0": {
+     "median": 6.0,
+     "draws": [
+      6
+     ]
+    },
+    "2.0": {
+     "median": 6.0,
+     "draws": [
+      6,
+      6,
+      6,
+      6,
+      5
+     ]
+    },
+    "5.0": {
+     "median": 6.0,
+     "draws": [
+      6,
+      6,
+      6,
+      6,
+      6
+     ]
+    },
+    "10.0": {
+     "median": 6.0,
+     "draws": [
+      6,
+      6,
+      7,
+      6,
+      6
+     ]
+    }
+   },
+   "theta_double_deg": ">10 deg",
+   "mode": "fixed_tau0_losso"
+  },
+  "oracle_dpvo|R": {
+   "base_count": 0.0,
+   "series": {
+    "0.0": {
+     "median": 0.0,
+     "draws": [
+      0
+     ]
+    },
+    "2.0": {
+     "median": 0.0,
+     "draws": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "5.0": {
+     "median": 0.0,
+     "draws": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ]
+    },
+    "10.0": {
+     "median": 2.0,
+     "draws": [
+      2,
+      2,
+      1,
+      1,
+      2
+     ]
+    }
+   },
+   "theta_double_deg": 5.0,
+   "mode": "fixed_tau0_losso"
+  }
+ }
+}

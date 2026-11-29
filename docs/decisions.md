@@ -1085,3 +1085,63 @@ Every row below was read from the project's own repo/HF card on 2026-11-10. "ver
 - [X] **ANWM cannot be commanded the whole path set.** Its 45 deg/step travel-direction cap makes a
   25 deg-bank arc at 2.8 m/s aliasing on its 1 s grid; four paths saturate and are flagged
   `expressible: false` with the achieved peak reported. The generator is not re-scaled to hide it.
+
+## [Q] Track Q — start attitude, start error, and the power of the gain (2026-11-29)
+
+Branch `track-q-start-power` (worktree `~/Documents/Projects/awmv-q`), from
+`track-x-final-pipeline` `42a0b9e`. Pre-registration `configs/q_start_power_prereg.yaml`
+(sha256 `cd105f0fe42ccd918a3893081c312f0da0bcbbdf73fec8c9ed8ea63ec6f78a71`, committed at
+`58b1b9f` before any Part-A/B/C/D number). Frozen inputs re-verified at the start:
+`sim_splits_frozen.json` `cdf66e28…`, `sim_prereg.yaml` `245b68bf…`,
+`x_final_frozen.yaml` `0d10597b…`, `g06_eval_frozen.yaml` `615f228f…`.
+
+- [Q1] **No existing generated-clip set starts from hover.** Under the pre-registered test
+  (`atan((|a_xy| + 0.295|v_xy|)/g) <= 2 deg` over the first 0.5 s): H04 0/22 paths and 0/234
+  clips, X01 1/26 cells per camera model (only `hover_00`), because every designed path begins
+  at the cruise speed 2.8 m/s and therefore carries a 4.81 deg drag pitch at frame 0. The
+  2026-11-28 decision's premise ("test paths are designed to start from hover") is not met by
+  the sets that exist; the fix is a rest segment before `t0`, i.e. regeneration (about 8 USD for
+  the camera-model set plus readers), which this track did not spend.
+- [Q1] **For generated clips the start attitude is exact anyway** — it is the conditioning c2w,
+  an input. The protocol's aim (a start known without a reader) is met; what it is known to be is
+  4.81 deg, not 0 deg, which is why Part B's tolerance covers that number.
+- [Q1] **ANWM's context is a level hover.** In the one released trajectory on disk (3KA7),
+  roll and pitch are identically 0 over all 269 steps and the speed at `start_time = 39` is 0.0,
+  while its first commanded action steps 2.8 m/s. A corpus with no roll is a candidate
+  explanation for H01's null roll response; stated as a hypothesis, not a measurement.
+- [Q1] **Oracle-start flag.** The handoff names N2 Part 4. The current N04 report labels the
+  oracle start in Setup, in the start paragraph and in its caveats, and `docs/N_STATE.md`
+  records that labelling as a later clarification, so the flag was real when written and has
+  been fixed in the text. No unlabelled oracle start remains in N02, N02b, N03, N04, N05, H04 or
+  X1 on inspection; N05's decision sentence and H04's S3 criterion carry oracle-derived numbers
+  while naming the oracle. Recorded as a clarification, not a correction.
+- [Q1] **Source mismatch, not resolved:** `configs/x_final_frozen.yaml` describes the development
+  population as "100 feasible, 100 defect (27/27/33/13/20)". The defect counts already sum to
+  120; `results/i02/manifest.csv` and N05 have **80 feasible and 120 defect**. The frozen file is
+  immutable; this track uses the manifest and flags the discrepancy here.
+- [Q2] **Definition correction (mine, before any table was reported):** F0 is the median angle
+  between the depicted lean and the required lean with **no extra drag term**, because the
+  required side is already built with `k_d = 0.295`. Adding `0.295 v` again double-counts the
+  drag and inflates F0 (the C2 grid silently absorbs it by choosing `k_d ≈ 0`). The corrected
+  definition matches J03's `F0_fixed` and N02b's `f0_score`.
+- [Q2] **Check A's start-error budget is at least 10 deg** on the development sets: no tier's
+  false-reject doubles (sim: fixed-calibration F0 5→5, C2 6→6, R 0→2 of 80; UZH flags 3/21→
+  20/105 for F0 and C2, 2/21→26/105 for R) and full-clip removal detection is preserved on the
+  oracle-start arm (C2 6/27 at every level). The cost is margin: C2's residual grows 0.54 deg per
+  deg of start error on sim and 0.30 on UZH; F0's 0.42 and 0.80.
+- [Q2] **The pre-registered prediction B3 fails in relative terms.** C2's median residual grows
+  x2.7 over 0-10 deg against F0's x1.55: the offset absorber removes the *constant* part of the
+  start error but the body-frame part that rotates with yaw survives, and C2's baseline is the
+  one that is small enough for that to show. Reported, not repaired.
+- [Q2] **The tilt gain is start-free**: the frozen X01 estimator has no start input, and a
+  propagated gain from a hover start moves at most 0.01 over 0-10 deg on the generated-video arm
+  (H04 arm A: 0.82 [0.76,0.91] from a commanded start, 0.82 [0.77,0.93] from a vertical start).
+  No start correction is needed for the generator score.
+- [Q2] **UZH truth streams disagree at the launch instant.** At the first sample of
+  `outdoor_forward_1/3` and `outdoor_45_1` the attitude quaternion gives a tilt of 8.9-9.2 deg
+  while the flatness of the position derivatives gives 0.4-0.5 deg. A stationary aircraft cannot
+  hover at 9 deg, so those "hover episodes" are bench or hand-held starts. The TII flights give
+  the usable measurement of the hover assumption (13 episodes, median 1.10 deg, max 2.73).
+- [Q2] **The H04 propagated gain (0.82) reproduces H04's own per-axis gains** (`gx` 0.91,
+  `gy` 0.66; mean 0.785) to within 0.04, which validates the reimplementation. It is a different
+  population from X1's common set (SolarWM −0.09) and is not a contradiction.
