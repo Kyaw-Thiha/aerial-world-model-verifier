@@ -927,8 +927,10 @@ Every row below was read from the project's own repo/HF card on 2026-11-10. "ver
   thrust-axis fit residual of the per-clip gauge is 6.34° at 30° and 16.96° at 45°; a 2 s Kabsch
   gauge gives 1.14° and 2.65°. The exact-mount 45° sim control shows the same 8.9× reduction as
   `outdoor_45_1` (ratio 0.117 vs 0.112), so the real 45°-down failure is the estimator, not a
-  mount-geometry error in the gauge. A synthetic 5° mount error is largely absorbed and the
-  pre-registered mount-refit test failed its positive control; the report says so.
+  mount-geometry error in the gauge. The mount-refit method is exact on noiseless data (5°
+  recovered as 4.999°, residual 3e-9°) but its positive control on the drifting data fails (a 5°
+  injected error is not recovered: median 26.9° correction, -1.6 % residual change), so the
+  pre-registered test is reported as non-informative rather than used as evidence.
 - [S-c] **Increments-only gauge fitting (a) does nothing; the window is what matters (b).** A
   clip-level Procrustes fit on the rate vectors gives exactly the B_0 detection cells (2/16, 1/16,
   0/21) and a slightly lower threshold (37.7 vs 40.2). The same rate fit per 2 s segment (d) is

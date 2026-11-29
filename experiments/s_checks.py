@@ -80,6 +80,8 @@ def main() -> None:
           0.1116, 1e-3)
     mc = sec["mount_error_control"]["summary"]
     check("mount error wrong ratio", mc["seg2_over_clip_wrong_median"], 0.1609, 1e-3)
+    check("mount refit noiseless E", sec["mount_refit_noiseless"]["E_recovered_deg"],
+          4.9988, 1e-3)
     check("mount error refit reduction", mc["refit_reduction_median"], -0.0159, 1e-3)
 
     st = sec["step_error_by_mount"]

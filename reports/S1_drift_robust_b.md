@@ -201,13 +201,14 @@ rig with a mount error. The window false-reject falls from 93.1 % to 55.4 % and 
 step error 0.324°, p90 7.9°, versus 0.06-0.09° on the forward sequences), so after the drift is
 removed the residual is still above the forward threshold.
 
-The pre-registered mount-refit test was run and **failed its positive control**, so it is reported
-but not used as evidence. A synthetic 5° camera-mount error injected into the exact-mount sim 45°
-clips is not recovered (the 3-DoF fit returns a median 26.9° correction and reduces the clip
-residual by -1.6 %); a constant mount error of that size is largely absorbed by the gauge and does
-not produce a distinctive signature. The data can therefore exclude a *large* mount error but do
-not exclude a small (≲ 5°) one; no mount correction is needed to explain the failure, and the
-exact-mount control already shows the same drift signature.
+The pre-registered mount-refit test was run and is reported but is **not used as evidence**,
+because its positive control on the drifting data fails. The method itself is exact when the
+attitude is exact: on a noiseless synthetic arc a 5° camera-mount error is recovered as 4.999°
+with a residual of 3e-9°. Injected into the exact-mount sim 45° clips, the same 5° error is not
+recovered (the 3-DoF fit returns a median 26.9° correction and changes the clip residual by
+-1.6 %), because the drift is a larger, time-varying confound. The data therefore exclude a
+*large* mount error but do not exclude a small (≲ 5°) one; no mount correction is needed to
+explain the failure, and the exact-mount control already shows the same drift signature.
 
 ### 7. Partial intervals: the one place the windowed gauge is clearly better
 

@@ -228,6 +228,29 @@ def main() -> None:
             "refit_reduction": 1.0 - fit_wrong["residual_deg"] / clip_wrong[0]
             if clip_wrong[0] else float("nan"),
         })
+    # noiseless positive control for the mount-refit method itself: with a perfect attitude the
+    # 3-DoF camera correction must be recovered exactly.  The drifting data control above shows
+    # what happens when that assumption fails.
+    t = np.arange(0.0, 10.0, 1 / 30.0)
+    R_bw = np.asarray([
+        Rotation.from_euler("z", 0.7 * np.sin(0.5 * k)).as_matrix()
+        @ Rotation.from_rotvec([0.5 * np.sin(0.8 * k), 0.3 * np.cos(0.6 * k), 0.0]).as_matrix()
+        for k in t])
+    R_cb = Rotation.from_rotvec([0.2, -0.1, 0.05]).as_matrix()
+    L = Rotation.from_rotvec([0.4, 0.3, -0.2]).as_matrix()
+    E_true = Rotation.from_rotvec([np.deg2rad(5.0), 0.0, 0.0]).as_matrix()
+    R_est = np.einsum("ij,njk->nik", L, R_bw @ R_cb)
+    b3n = R_bw[:, :, 2]
+
+    def c_noiseless(rv):
+        E = Rotation.from_rotvec(np.asarray(rv, float)).as_matrix()
+        return np.einsum("nij,jk,k->ni", R_est, E, (np.asarray(R_cb) @ E_true).T @ E3)
+
+    ref_noiseless = mount_refit(c_noiseless, b3n)
+    out["mount_refit_noiseless"] = {
+        "E_true_deg": 5.0, "E_recovered_deg": ref_noiseless["E_deg"],
+        "residual_deg": ref_noiseless["residual_deg"]}
+
     out["mount_error_control"] = {
         "n": len(ctrl),
         "clips": ctrl,

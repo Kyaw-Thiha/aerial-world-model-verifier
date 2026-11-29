@@ -93,10 +93,11 @@ of 0.117. The 20 feasible 45$^\circ$ simulated clips, whose mount is exact by co
 show a median ratio of 0.112. The real rig therefore behaves like an exact-mount flight whose
 estimate drifts, not like a rig with a mount error. Its window false-reject falls from 93.1\,\%
 to 55.4\,\% and its clip score from 25.7 to 11.7\,deg/s, but it is not rescued: its DPVO
-increments are also poor (median step error 0.324$^\circ$, p90 7.9$^\circ$). A pre-registered
-constant mount-refit test failed its positive control---a synthetic 5$^\circ$ mount error is
-largely absorbed by the gauge---so it is reported as non-informative rather than used as
-evidence.
+increments are also poor (median step error 0.324$^\circ$, p90 7.9$^\circ$). The
+pre-registered constant mount-refit test is exact on noiseless data (a 5$^\circ$ error is
+recovered as 4.999$^\circ$, residual $3\times10^{-9}$~deg) but fails its positive control on the
+drifting data (a 5$^\circ$ injected error is not recovered), so it is reported as
+non-informative rather than used as evidence.
 
 \paragraph{Localisation.}
 The local gauge is a clearly better partial-interval detector. B\_b detects 5/5 clips at 10\,\%
