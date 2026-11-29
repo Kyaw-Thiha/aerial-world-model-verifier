@@ -203,3 +203,16 @@ the sim manifest. No Modal app, volume or R2 write was created and no detached j
 | 2026-11-25 | P | P2 envelope (20 real flights, 222 paths) | — | 0 (CPU ~11 s) | **0.00** | local CPU |
 
 **P spend: 0.00 USD** of the 3 USD ceiling. No billing check was needed.
+
+## Track S — drift-robust Check B (2026-11-29)
+
+Ceiling for this track: **3 USD** (handoff 35). Nothing needed a GPU: S1 is a reanalysis of
+stored truth paths, stored DPVO rotations and the sim manifest. No Modal app, volume or R2 write
+was created and no detached job was run.
+
+| date | track | job | GPU | hours | USD | notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 | S | S1 five variants + controls + 45° diagnosis (454 units) | — | 0 (CPU ~3.5 min) | **0.00** | local CPU |
+| 2026-11-29 | S | S1 secondary (LOO, mount strata, step errors, mount control) | — | 0 (CPU ~35 s) | **0.00** | local CPU |
+
+**S spend: 0.00 USD** of the 3 USD ceiling. No billing check was needed.

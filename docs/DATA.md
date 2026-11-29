@@ -260,3 +260,21 @@ Inputs, all read through the shared gitignored `data/` tree (a symlink to
 (the six development flights only), `data/n04/poses/gen/fov90` (234 SolarWM clips), and read-only
 from `awmv-h3` `results/h04/paths/paths.npz`. The 100 held-out simulated clips and TII 13p/07a
 were never opened.
+
+## 14. Track S artefacts (2026-11-29)
+
+Branch `track-s-drift-robust-b` (off `track-p-rate-envelope` at `24b5eb8`). CPU only: no new
+reader run, no new DPVO run, no Modal app or volume, no R2 write. Inputs are the same shared
+read-only `data/` tree as Track P plus the read-only H04 path file.
+
+| path | size | what | rebuild |
+| --- | --- | --- | --- |
+| `results/s/s1/per_clip.csv` | 270 KB | every variant's clip score, lag, gauge fit, testability, labels | `experiments/s1_drift_robust_b.py` |
+| `results/s/s1/windows.csv` | 7.4 MB | 38k window rows for the five variants | `experiments/s1_drift_robust_b.py` |
+| `results/s/s1/segments.csv` | 480 KB | every 2 s segment gauge fit and spread | `experiments/s1_drift_robust_b.py` |
+| `results/s/s1/uzh_45_diagnosis.json` | 12 KB | 45°-down drift-versus-mount diagnosis | `experiments/s1_drift_robust_b.py` |
+| `results/s/s1/secondary.json` | 24 KB | forward-only and all-four LOO, within-mount points, step errors, synthetic mount-error control, jit+B_b | `experiments/s1_secondary.py` |
+| `results/s/s1/summary.json` | 25 KB | all headline tables and criteria inputs | `experiments/s1_drift_robust_b.py` |
+
+Held out and never opened: the 100 held-out simulated clips (field_settlement, coastal_cliff) and
+TII flights 13p and 07a.

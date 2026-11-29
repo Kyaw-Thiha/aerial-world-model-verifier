@@ -1,0 +1,126 @@
+% Track S — candidate section for the report.
+% Numbers from results/s/s1/summary.json and secondary.json at commit a23515d.
+% Pre-registration configs/s1_drift_robust_b_prereg.yaml at commit a983e49.
+% Do not edit the main LaTeX files from this branch.
+
+\section{A drift-robust body-rate check: local gauges fix the drift, not the extractor}
+\label{sec:drift-robust-b}
+
+\paragraph{Question.}
+The body-rate check compares the thrust-axis rate the path requires with the rate the video
+depicts after a per-clip rotation gauge. It works on 0$^\circ$/15$^\circ$ camera mounts but fails
+pooled because the rotation estimate's world attitude drifts at 30$^\circ$/45$^\circ$, while its
+frame-to-frame increments stay accurate. Can a gauge that is local in time, or fitted on
+increments rather than axis positions, make the check work pooled without a reader or a start
+attitude---and what does it cost in detection? The five variants and all criteria were
+pre-registered in \texttt{configs/s1\_drift\_robust\_b\_prereg.yaml} (commit \texttt{a983e49})
+before any variant was scored.
+
+\paragraph{Setup.}
+The population is the 200 simulated development clips (80 feasible, 120 labelled camera
+defects) with DPVO draw~1 at 30\,fps, and the four outdoor UZH sequences at 15.07\,fps. The
+statistic is P0/P1: a 100\,Hz Savitzky--Golay path (0.31\,s, cubic), the same three-point
+central difference on both sides, 0.5\,s windows with a 0.25\,s hop, and the window median
+$|r_b-r_d|$ in deg/s. A clip is testable when at least 60\,\% of frames are finite and the
+median required rate exceeds three times the P0 null floor (6.60\,deg/s for sim, 3.21 for
+UZH). The operating point is the handoff's matched false-reject: the 4th largest clip score
+among feasible development clips, i.e.\ exactly four flags of 80.
+
+\textbf{B\_0} is the P1 reference: one Kabsch fit of the thrust axes
+$c_k=R_{\mathrm{est},k}R_{cb}^{\top}e_3$ onto $b^3_{\mathrm{req},k}$ over the clip.
+\textbf{B\_a} fits one Procrustes rotation on the angular-rate vectors $u_k=dc_k/dt$ instead.
+\textbf{B\_b} fits the axis gauge independently on each 2.0\,s segment and scores each 0.5\,s
+window with its midpoint segment's gauge. \textbf{B\_c} adds N3C's label-free jitter
+abstention (the worst 20 of 200 clips, 10\,\%). \textbf{B\_d} is B\_a with a 2\,s rate gauge.
+The 2\,s length is one fifth of the $\sim$10\,s drift timescale N06 measured; 1\,s and 4\,s are
+reported as descriptive sensitivity only. The real criterion uses the three outdoor-forward
+sequences with a forward-only leave-one-sequence-out threshold; the broken 45$^\circ$-down rig
+is excluded from threshold construction and reported descriptively.
+
+\begin{table}[t]
+\centering
+\caption{Check B at the pre-registered matched 4/80 on the simulated development set.
+Detection is on judged testable dynamic (peak required tilt $\ge 15^\circ$) whole-clip
+defects; $k/n$ is printed in every cell. B\_b and B\_d are identical in every detection cell;
+B\_a is identical to B\_0. The scale family is split by magnitude. No variant meets the 70\,\%
+scale and 40\,\% mirror bars.}
+\label{tab:checkb-variants}
+\begin{tabular}{lccccccc}
+\hline
+variant & $\tau$ (deg/s) & removal & mirror & scale & $\times0.5$ & $\times1.5$ & partial \\
+\hline
+B\_0 & 40.18 & 2/16 & 1/16 & 0/21 & 0/8 & 0/13 & 0/12 \\
+B\_a & 37.66 & 2/16 & 1/16 & 0/21 & 0/8 & 0/13 & 0/12 \\
+B\_b & 11.52 & \textbf{14/16} & 5/16 & 10/21 & 3/8 & 7/13 & 5/12 \\
+B\_c & 28.07 & 5/13 & 2/15 & 0/19 & 0/8 & 0/11 & 1/10 \\
+B\_d & 12.06 & \textbf{14/16} & 5/16 & 10/21 & 3/8 & 7/13 & 5/12 \\
+\hline
+\end{tabular}
+\end{table}
+
+\paragraph{Result.}
+Table~\ref{tab:checkb-variants} is the main table. The per-clip gauge's failure is drift:
+its median thrust-axis fit residual is 6.34$^\circ$ at 30$^\circ$ and 16.96$^\circ$ at
+45$^\circ$, against 1.14$^\circ$ and 2.65$^\circ$ for the 2\,s gauge. That fixes the residual,
+and removal detection jumps from 2/16 to 14/16 at the same four-of-eighty false-reject. But the
+scale and mirror families do not follow. After windowing, the extractor's own per-step error
+sets the floor: median step errors of 0.050$^\circ$, 0.074$^\circ$, 0.171$^\circ$ and
+0.366$^\circ$ at 0$^\circ$/15$^\circ$/30$^\circ$/45$^\circ$ imply rate noise of 1.5, 2.2, 5.1
+and 11.0\,deg/s at 30\,fps. The pooled B\_b threshold, 11.5\,deg/s, is the 45$^\circ$ noise
+floor. A factor-0.5 lean scaling and a mirrored roll sit below it. The budget curve confirms
+the diagnosis: at an 8/57 false-reject B\_b reaches 17/21 scale, but mirror never exceeds 5/16
+at any point on the curve.
+
+Increments-only gauge fitting alone does nothing: B\_a's threshold is 37.7\,deg/s and its
+detection cells are B\_0's. A rate gauge per segment (B\_d) is cell-for-cell identical to the
+axis gauge per segment (B\_b). Jitter abstention (B\_c) makes things worse---it abstains 20
+clips (44/50 dynamic clips remain, 88\,\% coverage) but removes high-scoring defects and
+detects 5/13 removals, 2/15 mirrors and 0/19 scale. The yaw control is at the feasible rate
+(4/57 for B\_b) and the null edit at 2-3/57 for every variant.
+
+\paragraph{Real flight and a correction to P1.}
+With a forward-only leave-one-out threshold, B\_0 rejects 1/107, 5/109 and 8/54 windows of
+\texttt{outdoor\_forward\_1/3/5}; B\_b rejects 3/101, 5/107 and 7/54. The last cell fails the
+5\,\% bar (13.0\,\%, 95\,\% binomial interval 5.4-24.9\,\%), and its clip score (7.06\,deg/s)
+is also above the forward clip threshold (4.43). P1 reported 1/54 for the same sequence; that
+number used a leave-one-out threshold pooled over all four outdoor sequences, and the broken
+45$^\circ$-down rig raises the threshold to 31-44\,deg/s. The check does not have a 5\,\%
+false-reject on that flight. We report the correction rather than the P1 number.
+
+On the 45$^\circ$-down rig the per-clip gauge is wrong by a median 24.4$^\circ$ of thrust-axis
+angle (p90 40.8$^\circ$); the 2\,s gauge reduces that to 2.9$^\circ$ (p90 15.1$^\circ$), a ratio
+of 0.117. The 20 feasible 45$^\circ$ simulated clips, whose mount is exact by construction,
+show a median ratio of 0.112. The real rig therefore behaves like an exact-mount flight whose
+estimate drifts, not like a rig with a mount error. Its window false-reject falls from 93.1\,\%
+to 55.4\,\% and its clip score from 25.7 to 11.7\,deg/s, but it is not rescued: its DPVO
+increments are also poor (median step error 0.324$^\circ$, p90 7.9$^\circ$). A pre-registered
+constant mount-refit test failed its positive control---a synthetic 5$^\circ$ mount error is
+largely absorbed by the gauge---so it is reported as non-informative rather than used as
+evidence.
+
+\paragraph{Localisation.}
+The local gauge is a clearly better partial-interval detector. B\_b detects 5/5 clips at 10\,\%
+coverage, 2/3 at 25\,\% and 3/4 at 50\,\%, with median IoU 0.19, 0.61 and 0.78. G06's residual
+scan detects 0/5 at 25\,\% and 1/5 at 50\,\% with IoU 0.09-0.20. The denominators are 3-4
+clips per cell, so this is a localisation gain, not a criterion pass, but it is the strongest
+new result in this track.
+
+\paragraph{Verdict.}
+No variant passes the pre-registered criteria: B\_b and B\_d meet removal (87.5\,\%) and the
+controls but miss scale (37.5\,\% at $\times0.5$, 53.8\,\% at $\times1.5$), mirror (31.3\,\%)
+and the real per-sequence false-reject. Check B therefore remains a stable-mount-only check.
+At the 0$^\circ$/15$^\circ$ mounts the reference B\_0 gives 1/21 false-reject, 3/3 removals,
+4/10 mirrors and 16/16 scale defects; B\_b gives the same except 3/10 mirrors. On the high
+mounts the windowed gauge makes whole-clip removals detectable (13/13 at per-mount thresholds
+against 3/13 for B\_0), but scale and mirror remain below the extractor's noise floor. The
+single measurement that would change the verdict is a better rotation estimator at high mounts,
+not another gauge.
+
+\paragraph{Caveats.}
+Four real outdoor sequences, three forward; the leave-one-out threshold has two clusters and is
+descriptive. Detection denominators are 16 removal, 16 mirror, 21 scale and 12 partial, so one
+clip moves a cell by 5-8 points. The SolarWM generator test remains negative: at the sim
+threshold the physically consistent arm is flagged 49/78, and the arm medians
+(14.1/23.2/20.1\,deg/s) are unchanged from P1, because the generator's own rotation noise, not
+the verifier's gauge, is the binding limit. The held-out simulated block and TII 13p/07a were
+never opened.

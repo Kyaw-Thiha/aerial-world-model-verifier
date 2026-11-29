@@ -911,3 +911,41 @@ Every row below was read from the project's own repo/HF card on 2026-11-10. "ver
   (physical / level / mirrored) score 14-26 deg/s, against 0.97-1.25 deg/s for feasible simulated
   clips at the 0°/15° mounts; the generator's own rotation drift (N04: 6.7° at 5 s) is larger than
   the arm effect. Nothing was tuned on these clips.
+
+## Track S — drift-robust Check B (2026-11-29, branch `track-s-drift-robust-b`)
+
+- [S-a] **P1's real false-reject on `outdoor_forward_5` was a leave-one-out threshold artefact.**
+  P1's pre-registered rule built each sequence's threshold from the other three outdoor sequences,
+  which includes `outdoor_45_1`. That broken rig has a rotation estimate with a 0.324° median
+  per-step error and raises the window threshold to 31-44 deg/s, so `outdoor_forward_5` scored
+  1/54 (1.9 %). Under the handoff's "outdoor-forward windows" population with a forward-only
+  leave-one-out threshold (~10 deg/s), the same B_0 statistic gives **8/54 (14.8 %)**, and B_b
+  gives 7/54 (13.0 %). The check does not have a 5 % real false-reject on that flight; the P1
+  number should not be quoted without the threshold construction. This corrects the interpretation,
+  not the stored P1 result (which is reproducible from its own rule).
+- [S-b] **The 30°/45° failure is orientation drift, and a 2 s gauge removes it.** The median
+  thrust-axis fit residual of the per-clip gauge is 6.34° at 30° and 16.96° at 45°; a 2 s Kabsch
+  gauge gives 1.14° and 2.65°. The exact-mount 45° sim control shows the same 8.9× reduction as
+  `outdoor_45_1` (ratio 0.117 vs 0.112), so the real 45°-down failure is the estimator, not a
+  mount-geometry error in the gauge. A synthetic 5° mount error is largely absorbed and the
+  pre-registered mount-refit test failed its positive control; the report says so.
+- [S-c] **Increments-only gauge fitting (a) does nothing; the window is what matters (b).** A
+  clip-level Procrustes fit on the rate vectors gives exactly the B_0 detection cells (2/16, 1/16,
+  0/21) and a slightly lower threshold (37.7 vs 40.2). The same rate fit per 2 s segment (d) is
+  cell-for-cell identical to the axis fit per segment (b). B_c's `jit` abstention makes detection
+  worse (5/13, 2/15, 0/19) because it removes high-scoring defects and does not lower the
+  threshold enough.
+- [S-d] **After windowing, the limit is the extractor's increment noise, not the gauge.** Feasible
+  sim median per-step error is 0.050°/0.074°/0.171°/0.366° at 0°/15°/30°/45° mounts, implying
+  1.5/2.2/5.1/11.0 deg/s of rate noise. The pooled B_b threshold (11.5 deg/s) sits on the 45°
+  floor. Scale x0.5 (3/8) and mirrors (5/16) are below it; only a better rotation estimate can
+  recover them. The stable-mount operating point (0°/15°, B_0): 1/21 false-reject, 3/3 removals,
+  4/10 mirrors, 16/16 scale.
+- [S-e] **A local gauge is a better partial-interval detector but does not rescue the pooled
+  check.** B_b detects 5/5 at 10 %, 2/3 at 25 % and 3/4 at 50 % coverage with median IoU
+  0.19/0.61/0.78, against G06's 0/5 at 25 % and 1/5 at 50 %. The denominators are 3-4 clips per
+  cell; this is reported as a gain in localisation, not as a criterion pass.
+- [S-f] **The SolarWM generator test stays negative after drift correction.** At B_b's sim
+  threshold the physically consistent arm is flagged 49/78 and the arm medians (14.1/23.2/20.1
+  deg/s) are unchanged from B_0 (14.2/25.9/22.2). The generator's own rotation noise, not the
+  verifier's gauge, is the binding limit.

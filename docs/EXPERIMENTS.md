@@ -523,3 +523,27 @@ median 10.2 and 16.5 deg/s, threshold 40.2 deg/s), where detection collapses to 
 0/22. The mirrored roll is invisible to a rate check even with a perfect extractor. The
 path-envelope check detects 13/13 path-side defects at 0/80 false positives but its 60°/2.0 g
 physics bound rejects 11/20 real flights, i.e. it is a dataset design envelope, not a physical one.
+
+## Track S — drift-robust Check B (2026-11-29, branch `track-s-drift-robust-b`)
+
+| id | what | results | report | pre-registration |
+| --- | --- | --- | --- | --- |
+| S1 | five gauge variants for Check B on the 200 dev sim clips and the four outdoor UZH sequences: B_0 (P1 reference), B_a (clip increments-only gauge), B_b (2 s axis gauge), B_c (jit abstention), B_d (2 s rate gauge); yaw/null controls; 45°-down drift-vs-mount diagnosis; 234 SolarWM clips | `results/s/s1/{per_clip.csv,windows.csv,segments.csv,uzh_45_diagnosis.json,secondary.json,summary.json}` | `reports/S1_drift_robust_b.md` | `s1_drift_robust_b_prereg.yaml` |
+
+Regenerate (CPU, about 4 minutes, zero spend):
+
+```
+PYTHONPATH=. pixi run python experiments/s1_drift_robust_b.py
+PYTHONPATH=. pixi run python experiments/s1_secondary.py
+PYTHONPATH=. pixi run python experiments/s_checks.py
+```
+
+Headline: the per-clip gauge's 30°/45° failure is drift (axis residual 6.3°/17.0° → 1.1°/2.7° with
+a 2 s gauge) and the windowed gauge lifts pooled dynamic detection at 4/80 from 2/16 removals, 1/16
+mirrors, 0/21 scale to 14/16, 5/16, 10/21. It still fails the 70 % scale and 40 % mirror bars: after
+windowing the 45° residual is at the extractor's 11.0 deg/s increment-noise floor. The real
+forward-only false-reject is 13.0 % on `outdoor_forward_5` (7/54), correcting P1's 1.9 % (which used
+a threshold inflated by the broken 45°-down rig). No variant passes, so Check B remains a
+stable-mount-only check (0°/15°: 1/21 false-reject, 3/3 removals, 4/10 mirrors, 16/16 scale).
+The local gauge is, however, a much better partial-interval detector (2/3 at 25 %, 3/4 at 50 %,
+IoU 0.61/0.78) than G06's residual scan (0/5, 1/5).
