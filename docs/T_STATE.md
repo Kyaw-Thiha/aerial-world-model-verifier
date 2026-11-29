@@ -70,7 +70,7 @@ Branch `track-t-generator-scaleup` (worktree `~/Documents/Projects/awmv-t`), fro
 ## Spend
 
 Estimate posted in the pre-registration: 30.0 USD including the 4.0 replacement attempt; ceiling
-35. **Actual: 25.11 USD** (SolarWM 4.60, SANA 6.76, ANWM 8.39, readers 2.24, rotations 1.33,
+35. **Actual: 25.24 USD** (SolarWM 4.60, SANA 6.76, ANWM 8.52, readers 2.23, rotations 1.33,
 Voyager 1.77, collect 0.02) from `modal billing report`, snapshot in `results/t/billing.json`.
 
 ## Exact resume command

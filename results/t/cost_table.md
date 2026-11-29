@@ -22,11 +22,11 @@ A cluster is a path. `testable` paths are in X01's design envelope with a peak r
 
 | app | USD | note |
 | --- | --- | --- |
-| awmv-t-anwm | 8.21 | 110 clips |
+| awmv-t-anwm | 8.52 | 110 clips |
 | awmv-t-sana | 6.76 | 55 clips |
 | awmv-t-solarwm | 4.60 | 105 campaign clips (the probe clip is in this app too) |
 | awmv-t-readers | 2.23 | GeoCalib on every delivered clip |
 | awmv-t-voyager | 1.77 | Part-2 attempt: weights download, image builds, containers stopped at the flash-attn ABI and package-mirror failures; no clip produced |
-| awmv-t-rotations | 0.85 | DPVO on every delivered clip |
+| awmv-t-rotations | 1.33 | DPVO on every delivered clip |
 | awmv-t-collect | 0.02 | manifest reader |
-| **Track T total** | **24.46** | ceiling 35 |
+| **Track T total** | **25.24** | ceiling 35 |

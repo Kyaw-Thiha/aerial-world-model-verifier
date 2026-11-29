@@ -3,7 +3,7 @@
 **Decision.** The hover-start path set works and is large enough: 50 designed paths give **43
 (SolarWM-5B), 43 (SANA-WM) and nominally 45 (ANWM) independent in-envelope testable path
 clusters**, against X01's 8-9, with 25 of them at a requested peak lean of at least 15 deg, at
-**25.11 USD of the 35 USD ceiling**. Two of the three generators delivered usable clips —
+**25.24 USD of the 35 USD ceiling**. Two of the three generators delivered usable clips —
 SolarWM 105/105 and SANA-WM 55/55, both decodable, 81 frames, correct conditioning. **ANWM
 delivered 110/110 clips that are entirely black**, and the same defect is present in X01's ANWM
 clips on `awmv-x-results`, so **ANWM is reported as not usable and X01's ANWM column is not
@@ -93,7 +93,7 @@ pre-registration restores it only if the first shard measures <= 0.12 USD per cl
 **0.123 USD per clip**, so the cut stands.
 
 Cost per delivered clip from `modal billing report` (authoritative), with the wall-time estimate
-in parentheses: SolarWM **0.044 USD** (0.054 from X01), SANA-WM **0.123** (0.167), ANWM **0.076**
+in parentheses: SolarWM **0.044 USD** (0.054 from X01), SANA-WM **0.123** (0.167), ANWM **0.077**
 (0.070). Caches: GeoCalib reader 270 clips, DPVO 270 clips.
 
 ## Results
@@ -104,7 +104,7 @@ in parentheses: SolarWM **0.044 USD** (0.054 from X01), SANA-WM **0.123** (0.167
 | --- | --- | --- | --- | --- | --- | --- |
 | SolarWM-5B (seeds 42, 43) | 105 | 105 | 105/105 | 105/105 | 4.60 | 0.044 |
 | SANA-WM (seed 42) | 55 | 55 | 55/55 | 55/55 | 6.76 | 0.123 |
-| ANWM (seeds 0, 1) | 110 | 110 | 110/110 | **0/110** | 8.39 | 0.076 |
+| ANWM (seeds 0, 1) | 110 | 110 | 110/110 | **0/110** | 8.52 | 0.077 |
 
 Every SolarWM and SANA clip decodes to 81 frames at 16 fps in the model's native geometry
 (864x480 and 1280x704), carries a recorded mp4 sha256, first-frame sha256, the conditioning frame

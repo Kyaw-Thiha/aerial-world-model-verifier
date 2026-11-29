@@ -405,8 +405,8 @@ reader 0.011, DPVO 0.0045), not wall-time arithmetic.
 | 2026-11-29 | T | Voyager image build + one conditioning-render attempt (MoGe missing `utils3d.pt`) | T4 / build | ~0.3 | ~0.15 | recorded as a build failure, not a model failure |
 
 **Track T actual (from `modal billing report --start 2026-11-29 --end 2026-11-30` at the
-cut-off): USD 25.11 total** — SolarWM 4.60 (105 clips, 0.0438/clip), SANA-WM 6.76 (55 clips,
-0.1229/clip), ANWM 8.39 (110 clips, 0.0763/clip, all black, see `reports/T1`), GeoCalib readers
+cut-off): USD 25.24 total** — SolarWM 4.60 (105 clips, 0.0438/clip), SANA-WM 6.76 (55 clips,
+0.1229/clip), ANWM 8.52 (110 clips, 0.0775/clip, all black, see `reports/T1`), GeoCalib readers
 2.24, DPVO rotations 1.33, the Voyager replacement attempt 1.77 (no clip), collect 0.02. That is
 72 % of the 35 USD ceiling. The wall-time estimate above (30.0 USD) overstated the billing by
 1.2x, consistent with the project note that wall-time arithmetic overstates real spend; the
