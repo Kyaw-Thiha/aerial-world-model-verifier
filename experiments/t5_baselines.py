@@ -1,9 +1,5 @@
 """T5: compare the tilt gain with rotation-error and camera-path baselines.
-
-Pre-registration: configs/t5_baselines_prereg.yaml. Rebuilds results/t5/ from the H04
-known-answer clips and the T01 hover-start clips; no GPU, no video decode.
-
-    OMP_NUM_THREADS=4 PYTHONPATH=. pixi run python experiments/t5_baselines.py
+Pre-registration: configs/t5_baselines_prereg.yaml; rebuilds results/t5/ (CPU only, no video decode).
 """
 from __future__ import annotations
 
@@ -57,14 +53,6 @@ def required_eligible(x, tilt) -> bool:
         return False
     spread = np.degrees(np.sqrt(np.linalg.eigvalsh(np.cov(x.T))[-1]))
     return bool(spread >= 2 and (tilt >= 10).sum() >= 12 and (tilt >= 10).mean() >= .2)
-
-
-def r2_rotation_threshold() -> tuple[float, int]:
-    """R2's real-flight 10 % false-reject operating point applied to median rotation error."""
-    rows = [r for r in csv.DictReader(open(REAL_POSE))
-            if r["condition"] == "real" and r["rot_med_deg"]]
-    vals = np.array([float(r["rot_med_deg"]) for r in rows], float)
-    return float(np.quantile(vals, 0.90)), len(vals)
 
 
 def h04_reader_leans() -> dict:
@@ -190,11 +178,6 @@ def _pair_matrix(gc: dict, gw: dict, tokens: list, idx: int):
     return P, nc, nw
 
 
-def _auc_from_P(P, nc, nw):
-    den = nc.sum() * nw.sum()
-    return float((nc @ P @ nw) / den) if den > 0 else np.nan
-
-
 def boot_auc_and_diff(corr: list[dict], wrong: list[dict], col1: str, col2: str | None = None):
     """Path-cluster bootstrap AUROC (col1) and AUROC difference col1-col2 on identical clips."""
     gc, gw = _finite_pair_groups(corr, wrong, col1, col2 if col2 is not None else col1)
@@ -204,7 +187,8 @@ def boot_auc_and_diff(corr: list[dict], wrong: list[dict], col1: str, col2: str 
     if len(tokens) < 2 or n_c < 3 or n_w < 3:
         return {"n_correct": n_c, "n_wrong": n_w, "n_paths": len(tokens)}
     P1, nc, nw = _pair_matrix(gc, gw, tokens, 0)
-    auc1 = _auc_from_P(P1, nc, nw)
+    den = nc.sum() * nw.sum()
+    auc1 = float((nc @ P1 @ nw) / den) if den > 0 else np.nan
     Q1 = nc[:, None] * P1 * nw[None, :]
     rng = np.random.default_rng(SEED)
     counts = rng.multinomial(len(tokens), np.full(len(tokens), 1.0 / len(tokens)),
@@ -219,7 +203,7 @@ def boot_auc_and_diff(corr: list[dict], wrong: list[dict], col1: str, col2: str 
         return {"n_correct": n_c, "n_wrong": n_w, "n_paths": len(tokens),
                 "auc1": auc1, "auc1_lo": lo1, "auc1_hi": hi1}
     P2, _, _ = _pair_matrix(gc, gw, tokens, 1)
-    auc2 = _auc_from_P(P2, nc, nw)
+    auc2 = float((nc @ P2 @ nw) / den) if den > 0 else np.nan
     Q2 = nc[:, None] * P2 * nw[None, :]
     diffs = np.einsum("bi,ij,bj->b", counts, Q1 - Q2, counts) / np.where(ok, denom, 1.0)
     diffs = diffs[ok]
@@ -276,7 +260,7 @@ def h04_auroc_tables(rows_by_focal: dict) -> tuple[list[dict], list[dict]]:
     return auroc_rows, diff_rows
 
 
-def _accept_existing(row: dict, score_name: str, window: str, thr_rot: float) -> float:
+def _accept_existing(row: dict, score_name: str, window: str, thr_rot: float) -> bool | None:
     if score_name == "a_rot_command":
         v = row["rot_err_command_deg"] if window == "all" else row.get("rot_err_command_w_deg")
         return None if v is None else bool(np.isfinite(v) and v <= thr_rot)
@@ -285,11 +269,6 @@ def _accept_existing(row: dict, score_name: str, window: str, thr_rot: float) ->
         return None if v is None else bool(np.isfinite(v) and v <= thr_rot)
     v = row["auc30_trans"] if window == "all" else row.get("auc30_trans_w")
     return None if v is None else bool(np.isfinite(v) and (1.0 - v) <= AUC_R2_LIMIT)
-
-
-def _accept_gain(row: dict, source: str) -> float:
-    g = row.get("reader_gain" if source == "reader" else "cam_gain", np.nan)
-    return None if g is None or not np.isfinite(g) else bool(GAIN_LO <= g <= GAIN_HI)
 
 
 def t01_focal_rows(pose_dir: Path, reader: dict, req: dict) -> tuple[list[dict], list[dict]]:
@@ -351,7 +330,8 @@ def t01_counts(rows: list[dict], focal: str, thr_rot: float) -> list[dict]:
                     n_missing = 0
                     for r in sub:
                         ex = _accept_existing(r, score_name, window, thr_rot)
-                        ours = _accept_gain(r, source)
+                        g = r.get("reader_gain" if source == "reader" else "cam_gain", np.nan)
+                        ours = None if g is None or not np.isfinite(g) else bool(GAIN_LO <= g <= GAIN_HI)
                         if ex is None or ours is None:
                             n_missing += 1
                             continue
@@ -375,7 +355,10 @@ def t01_counts(rows: list[dict], focal: str, thr_rot: float) -> list[dict]:
 
 def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
-    thr_rot, n_real = r2_rotation_threshold()
+    real = [r for r in csv.DictReader(open(REAL_POSE))
+            if r["condition"] == "real" and r["rot_med_deg"]]
+    vals = np.array([float(r["rot_med_deg"]) for r in real], float)
+    thr_rot, n_real = float(np.quantile(vals, 0.90)), len(vals)  # R2's 10 % real-flight false-reject point
     thresholds = {
         "r2_auc30_translation_rule": {
             "rule": "1 - auc30_trans <= 0.29", "threshold": AUC_R2_LIMIT,

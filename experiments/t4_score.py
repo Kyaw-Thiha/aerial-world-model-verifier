@@ -1,10 +1,5 @@
 """Score Task 4: corrected tilt gain before and after generator VAE compression.
-
-    pixi run python experiments/t4_score.py [READINGS_DIR]     # default results/t4/readings
-
-READINGS_DIR holds the pulled JSONL files ``<model>_<before|after>_<clip_id>.jsonl`` from
-awmv-t4-results /t4/<tag>/depicted/.  Rebuilds results/t4/clips.csv, gain.csv, per_scene.csv
-and summary.json; every number in reports/T4_reader_after_compression.md comes from them.
+Usage: pixi run python experiments/t4_score.py [READINGS_DIR]  (default results/t4/readings)
 """
 from __future__ import annotations
 
@@ -36,6 +31,7 @@ def _median(v):
 
 
 def _boot(v, c):
+    """Scene-cluster median and interval summary; None fields when no finite values."""
     v, c = np.asarray(v, float), np.asarray(c)
     ok = np.isfinite(v)
     if not ok.any():

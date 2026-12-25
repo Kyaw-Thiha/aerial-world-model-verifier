@@ -1,10 +1,5 @@
 """T3: tilt from DPVO camera motion, a second method to test the reader's tilt gain.
-
-Pre-registration: configs/t3_second_method_prereg.yaml. Scores H04 known arms (control),
-T01 agreement with the reader, path following and SolarWM's accel-brake example; rebuilds
-results/t01/second_method.csv and results/t3/*.csv|json.
-
-    OMP_NUM_THREADS=4 PYTHONPATH=. pixi run python experiments/t3_second_method.py
+Pre-registration: configs/t3_second_method_prereg.yaml; rebuilds results/t01/second_method.csv and results/t3/*.
 """
 from __future__ import annotations
 
@@ -114,11 +109,13 @@ def propagated(R: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 
 
 def rot_steps(R: np.ndarray) -> np.ndarray:
+    """Per-step rotation angle (deg) between consecutive rotations."""
     rel = np.einsum("nji,njk->nik", R[:-1], R[1:])
     return np.degrees(np.linalg.norm(Rotation.from_matrix(rel).as_rotvec(), axis=1))
 
 
 def frozen_flag(R_est: np.ndarray, R_cmd: np.ndarray) -> tuple[bool, float, float]:
+    """True when estimated rotation step is near zero despite commanded motion."""
     if len(R_est) < 2 or len(R_cmd) < 2:
         return False, float("nan"), float("nan")
     est = float(np.median(rot_steps(R_est)))
@@ -164,7 +161,7 @@ def reproduce_reader(req: dict) -> dict:
     out = {"rows_reproduced": int(len(t)), "rows_original": int(len(orig)),
            "columns_match": same_shape, "max_abs_diff_by_column": diffs,
            "exact_match_4dp": bool(same_shape and all(v == 0.0 for v in diffs.values()))}
-    # reproduce the Task 1 interval output as well
+    # also reproduce the Task 1 intervals
     ints = {}
     for model, g in t[t.eligible & t.in_envelope].groupby("model"):
         for label, col in (("both axes", "gain"), ("roll only", "roll_gain")):
@@ -249,6 +246,7 @@ def agreement(rows: list[dict], reader: pd.DataFrame, models=("sana", "solarwm")
 
 # ------------------------------------------------------------------ H04 control
 def h04_token(path: str) -> str:
+    """H04 path token: drop the main_/swap_ prefix and _F<k> suffix."""
     q = path[5:] if path.startswith(("main_", "swap_")) else path
     return re.sub(r"_F\d+$", "", q)
 

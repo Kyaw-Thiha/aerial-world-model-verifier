@@ -1,16 +1,5 @@
-"""T5 post hoc: yaw-free tilt-only angle error as a harder rival to the tilt gain.
-
-Post hoc check requested after T5 was accepted; not in configs/t5_baselines_prereg.yaml.
-Tilt-only angle error is the angle between the shown and target world-up direction in the
-camera frame, per clip median over frames (degrees); the score is minus that median so higher
-is better. Targets are the commanded attitude per arm and the required attitude (the correct
-arm's path attitude, as in T5 score c). Shown attitudes are the reader (raw and with the
-per-axis lean offset removed as the gain does) and camera motion at fov122 and fov90.
-
-    OMP_NUM_THREADS=4 PYTHONPATH=. pixi run python experiments/t5_tilt_only.py
-
-Reads eligible clips and primary gain rows from results/t5/h04_scores_*.csv and writes
-results/t5/tilt_only.csv.
+"""T5 post hoc (not pre-registered): yaw-free tilt-only angle error as a harder rival to the tilt gain.
+Reads results/t5/h04_scores_*.csv; writes results/t5/tilt_only.csv.
 """
 from __future__ import annotations
 
@@ -53,20 +42,6 @@ SCORE_COLS = [f"tilt_only_{source}_{target_label}"
 def unit(v: np.ndarray) -> np.ndarray:
     n = np.linalg.norm(v, axis=-1, keepdims=True)
     return v / np.where(n > 0, n, 1.0)
-
-
-def up_from_attitude(R: np.ndarray) -> np.ndarray:
-    """World-up direction in the camera frame for c2w rotations R (n,3,3)."""
-    return np.einsum("nij,j->ni", np.asarray(R, float).transpose(0, 2, 1), E3)
-
-
-def up_from_lean(lean: np.ndarray) -> np.ndarray:
-    """Camera-frame world up from yaw-free body lean (inverse of depicted_lean_from_gravity)."""
-    roll, pitch = lean_to_roll_pitch(lean)
-    u_b = np.column_stack([-np.sin(pitch),
-                           np.sin(roll) * np.cos(pitch),
-                           np.cos(roll) * np.cos(pitch)])
-    return unit(u_b @ R_CB)
 
 
 def angle_deg(u: np.ndarray, v: np.ndarray) -> np.ndarray:
@@ -112,13 +87,7 @@ def h04_targets(hp, token: str, arm: str) -> tuple[np.ndarray, np.ndarray]:
 
 def lean_error_metrics(shown: np.ndarray, target: np.ndarray,
                        required: np.ndarray) -> tuple[float, float]:
-    """(offset-removed median lean error deg, offset-removed RMS / required RMS spread).
-
-    Follows the coordinator's quick check: per axis center shown and target separately
-    (the same per-axis offset removal as the gain's score), then d = shown_c - target_c.
-    The median is in degrees norm(d) per frame; the ratio is sqrt(sum d^2 / sum required_c^2),
-    where required_c is the centered REQUIRED lean on the same finite frames.
-    """
+    """Offset-removed median lean error (deg) and RMS error over required RMS spread."""
     if shown is None:
         return float("nan"), float("nan")
     n = min(len(shown), len(target), len(required))
@@ -146,7 +115,8 @@ def tilt_only_row(hp, token: str, clip: str, arm: str, reader_up: np.ndarray,
     cam_lean = propagated(pose["R"])[0] if pose is not None else None
     out = {}
     for target_label, key in TARGETS:
-        up_t = up_from_attitude(R_cmd if key == "cmd" else R_req)
+        R_t = R_cmd if key == "cmd" else R_req
+        up_t = np.einsum("nij,j->ni", np.asarray(R_t, float).transpose(0, 2, 1), E3)
         # raw reader: angle between shown up_cam and target up_cam
         if reader_up is None:
             out[f"reader_raw_{key}_err_deg"] = float("nan")
@@ -162,7 +132,10 @@ def tilt_only_row(hp, token: str, clip: str, arm: str, reader_up: np.ndarray,
             ok = np.isfinite(reader_lean).all(1) & np.isfinite(t_lean).all(1)
         if ok.sum() >= 3:
             delta = np.mean(reader_lean[ok] - t_lean[ok], axis=0)
-            up_corr = up_from_lean(reader_lean - delta)
+            roll, pitch = lean_to_roll_pitch(reader_lean - delta)
+            u_b = np.column_stack([-np.sin(pitch), np.sin(roll) * np.cos(pitch),
+                                   np.cos(roll) * np.cos(pitch)])
+            up_corr = unit(u_b @ R_CB)
             out[f"reader_offset_{key}_err_deg"] = float(
                 np.nanmedian(angle_deg(up_corr, up_t)))
         else:
@@ -176,18 +149,13 @@ def tilt_only_row(hp, token: str, clip: str, arm: str, reader_up: np.ndarray,
         else:
             out[f"camera_{key}_err_deg"] = float("nan")
         out[f"camera_{key}"] = -out[f"camera_{key}_err_deg"]
-        # offset-removed lean metrics: target required = the gain's required lean series
-        # (lean_req_w037); commanded = the commanded-attitude lean for this arm.
+        # target lean is the gain's required series, or this arm's commanded attitude lean
         target_lean = required_lean if key == "req" else t_lean
         for source_label, shown_lean in (("reader", reader_lean), ("camera", cam_lean)):
             off_med, ratio = lean_error_metrics(shown_lean, target_lean, required_lean)
             out[f"lean_offset_{source_label}_{key}"] = -off_med
             out[f"lean_norm_{source_label}_{key}"] = -ratio
     return out
-
-
-def score_label(source_key: str, target_label: str) -> str:
-    return f"tilt_only_{source_key}_{target_label}"
 
 
 def merge_scores() -> dict:
@@ -219,7 +187,7 @@ def merge_scores() -> dict:
             }
             for source_key, _ in SOURCES:
                 for target_label, target_key in TARGETS:
-                    row[score_label(source_key, target_label)] = extra[
+                    row[f"tilt_only_{source_key}_{target_label}"] = extra[
                         f"{source_key}_{target_key}"]
             for metric_key, _, _ in LEAN_METRICS:
                 for source_key, _ in LEAN_SOURCES:
@@ -229,13 +197,6 @@ def merge_scores() -> dict:
             rows.append(row)
         rows_by_focal[focal] = rows
     return rows_by_focal
-
-
-def _f(v) -> float:
-    try:
-        return float(v)
-    except (TypeError, ValueError):
-        return float("nan")
 
 
 def main() -> int:
@@ -281,7 +242,10 @@ def main() -> int:
         rows = rows_by_focal[focal]
         for r in rows:
             for k in ("reader_gain", "reader_roll_gain", "cam_gain", "cam_roll_gain"):
-                r[k] = _f(r[k])
+                try:
+                    r[k] = float(r[k])
+                except (TypeError, ValueError):
+                    r[k] = float("nan")
         for contrast, wrong_arm in CONTRASTS:
             corr = [r for r in rows if r["eligible"] and r["arm"] == "A_flatness"]
             wrong = [r for r in rows if r["eligible"] and r["arm"] == wrong_arm]
@@ -291,7 +255,7 @@ def main() -> int:
                 for target_label, target_key in TARGETS:
                     add_rows(focal, contrast, reader_gain_col, cam_gain_col, corr, wrong,
                              "gravity_angle_median_deg", source_label, target_label,
-                             score_label(source_key, target_label))
+                             f"tilt_only_{source_key}_{target_label}")
             for metric_key, metric_label, metric_name in LEAN_METRICS:
                 for source_key, source_label in LEAN_SOURCES:
                     for target_label, target_key in TARGETS:

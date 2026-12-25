@@ -1,13 +1,5 @@
 """Task 4: VAE encode-decode of known-tilt development clips, then the T01 tilt reader.
-
-Each of the 48 selected development clips (results/t4/clips.csv) is cut to its pre-registered
-81-frame window at 16 fps, resized to the generator's input size, encoded and decoded with that
-generator's own video autoencoder, saved before and after as PNG, and read by the same GeoCalib
-reader as T01 (224 centre square crop, focal prior 199.111 px at 224).  No diffusion is run.
-
-    set -a; . ./.env; set +a
-    pixi run modal run remote/t4_compress.py::main --model solarwm --limit 1 --tag test
-    pixi run modal run remote/t4_compress.py::main --model solarwm --tag run1
+Run: set -a; . ./.env; set +a; pixi run modal run remote/t4_compress.py::main --model solarwm --tag run1
 """
 from __future__ import annotations
 

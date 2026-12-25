@@ -1,7 +1,5 @@
-"""Secondary T01 results promised by docs/scoring_rule_t01.md, from the stored tilt-gain CSV.
-
-Usage:  pixi run python experiments/t01_secondary.py REPO
-Writes REPO/results/t01/tilt_gain_secondary.csv. The main result stays results/t01/tilt_gain.csv.
+"""Secondary T01 tilt-gain tables from results/t01/tilt_gain.csv.
+Writes results/t01/tilt_gain_secondary.csv; the main result stays results/t01/tilt_gain.csv.
 """
 import json, sys
 from collections import defaultdict

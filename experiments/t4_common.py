@@ -1,8 +1,5 @@
 """Clip selection, 81-frame window and T01 eligibility for Task 4 (tilt reader after VAE).
-
-Every rule here is fixed in ``configs/t4_reader_compression_prereg.yaml`` before any reader row
-is seen; the window is chosen from the commanded (ground-truth) lean only.  Development split
-only: any clip whose frozen split is not ``dev`` raises, and no held-out artefact is read.
+Rules fixed in configs/t4_reader_compression_prereg.yaml; dev split only, no held-out reads.
 """
 from __future__ import annotations
 

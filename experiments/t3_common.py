@@ -1,8 +1,5 @@
 """Shared gain scoring for the second-method tasks (T3 and later T4/T5).
-
-The maths is identical to experiments/t01_score_tilt_gain.py, which runs at import; this
-module lets later scripts reuse it without side effects. The equality is checked by
-reproducing results/t01/tilt_gain.csv.
+Same maths as experiments/t01_score_tilt_gain.py, without its import side effects.
 """
 from __future__ import annotations
 

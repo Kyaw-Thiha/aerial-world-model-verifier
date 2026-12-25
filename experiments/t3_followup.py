@@ -1,10 +1,5 @@
 """Post hoc checks for Task 3: command yaw flip, image motion, focal, path following, drift.
-
-Exploratory only; no registered verdict changes. Reads the T01 pose files, reader rows and
-the cached T01 clip.mp4s (scratch/t3/t01_clips) and writes results/t3/followup.json and
-results/t3/followup.csv, then records the summary in results/t3/summary.json.
-
-    OMP_NUM_THREADS=4 PYTHONPATH=. pixi run -e gpu python experiments/t3_followup.py
+Exploratory only (no verdict changes); writes results/t3/followup.{json,csv} and updates results/t3/summary.json.
 """
 from __future__ import annotations
 
@@ -32,30 +27,13 @@ from experiments.r02_pose_adherence import pose_metrics  # noqa: E402
 from experiments.t3_common import interval, score  # noqa: E402
 from experiments.t3_second_method import (H04_PATHS, H04_POSES, H04_POSES_90, R_CB,  # noqa: E402
                                           T01_POSES, T01_POSES_90, body_rotation,
-                                          h04_token, load_pose, propagated, t01_path_table)
+                                          h04_token, load_pose, propagated, t01_path_table,
+                                          write_csv, write_json)
 from src.verdict.lean import depicted_lean_from_gravity  # noqa: E402
 
 OUT = ROOT / "results/t3"
 CLIPS = ROOT / "data/t01/clips"
 E3 = np.array([0.0, 0.0, 1.0])
-
-
-def write_json(path: Path, obj) -> None:
-    path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(obj, indent=1, default=float))
-
-
-def write_csv(path: Path, rows: list[dict]) -> None:
-    keys = []
-    for r in rows:
-        for k in r:
-            if k not in keys:
-                keys.append(k)
-    with open(path, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=keys)
-        w.writeheader()
-        for r in rows:
-            w.writerow(r)
 
 
 def t01_manifest() -> list[dict]:
@@ -177,9 +155,8 @@ def command_fault_sensitivity(req: dict) -> dict:
         for mask_name, mf in masks.items():
             keep = mf(v)
             for source, yy in sources.items():
-                yy2 = yy[:len(x)] if len(yy) < len(x) else yy
-                n = min(len(x), len(yy2))
-                s = score(x[:n][keep[:n]], yy2[:n][keep[:n]], tilt[:n][keep[:n]])
+                n = min(len(x), len(yy))
+                s = score(x[:n][keep[:n]], yy[:n][keep[:n]], tilt[:n][keep[:n]])
                 recs.append({"model": model, "tag": tag, "clip_id": cid, "path": key.replace("__S2", ""),
                              "source": source, "mask": mask_name, "gain": s["gain"],
                              "roll_gain": s["roll_gain"]})

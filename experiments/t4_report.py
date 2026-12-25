@@ -1,8 +1,5 @@
-"""Render reports/T4_reader_after_compression.md from results/t4/ (summary.json, clips.csv).
-
-    pixi run python experiments/t4_report.py [RESULTS_DIR] [OUT_MD]
-
-Every number in the report is read from the results files; nothing is typed by hand.
+"""Render reports/T4_reader_after_compression.md from results/t4/ (all numbers read from files).
+Usage: pixi run python experiments/t4_report.py [RESULTS_DIR] [OUT_MD]
 """
 from __future__ import annotations
 
@@ -12,7 +9,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-ARMS = (("correct", "correct"), ("tilt_removed", "tilt_removed"), ("mirrored_roll", "mirrored_roll"))
+ARMS = (("correct", "correct"), ("tilt_removed", "tilt removed"), ("mirrored_roll", "mirrored roll"))
 MODELS = (("solarwm", "SolarWM-5B (Wan2.2 VAE)"), ("sana", "SANA-WM (LTX-2 VAE)"))
 
 
@@ -32,10 +29,6 @@ def ci(e):
     if e.get("lo") is None or e.get("hi") is None:
         return f"**{f3(e.get('median'))}**"
     return f"**{f3(e.get('median'))}** [{f3(e.get('lo'))}, {f3(e.get('hi'))}]"
-
-
-def arm_label(arm):
-    return {"correct": "correct", "tilt_removed": "tilt removed", "mirrored_roll": "mirrored roll"}[arm]
 
 
 def build(res: Path) -> str:
@@ -175,7 +168,7 @@ def build(res: Path) -> str:
             mb = s["medians"][model]["before"][arm]
             ma = s["medians"][model]["after"][arm]
             diff = s["before_after"][model][arm]
-            w(f"| {arm_label(arm)} | {ma['n_clips']} | {ci(mb)} | {ci(ma)} | "
+            w(f"| {name} | {ma['n_clips']} | {ci(mb)} | {ci(ma)} | "
               f"{f3(ma.get('pitch_median'))} / {f3(ma.get('roll_median'))} | "
               f"{ci(diff)} (n={diff['n_paired']}) |")
         w("")

@@ -516,3 +516,17 @@ was created and no detached job was run.
 | 2026-11-29 | S | S1 secondary (LOO, mount strata, step errors, mount control) | — | 0 (CPU ~35 s) | **0.00** | local CPU |
 
 **S spend: 0.00 USD** of the 3 USD ceiling. No billing check was needed.
+
+## Tasks 3 and 4: second tilt method and reader after compression (2026-12-25)
+
+Ceiling for the handoff: **10 USD**. Costs are from `modal billing report --for today --resolution h`.
+
+| date | task | job | GPU | clips | USD |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-25 | 3 | `awmv-t3-rotations`, T01 camera motion at the picture's focal length | A10 | 160 | **0.52** |
+| 2026-12-25 | 3 | `awmv-n-rotation --which gen --fov 121.89`, H04 control | A10 | 234 | **0.22** |
+| 2026-12-25 | 4 | `awmv-t4-compress`, one-clip tests | A100-80GB, A10 | 2 | **0.27** |
+| 2026-12-25 | 4 | `awmv-t4-compress`, SolarWM and SANA-WM autoencoders and tilt reading | A100-80GB, A10 | 96 | **5.28** |
+
+**Spend: 6.29 USD** of the 10 USD ceiling. Tasks 1, 2, 5, 6 and 7 used no GPU. New Modal volume:
+`awmv-t4-results`. New folders on existing volumes: `t01/poses_fov122`, `poses/gen/fov122`.

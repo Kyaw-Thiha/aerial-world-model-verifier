@@ -1,10 +1,5 @@
 """T6 dev rule choice: compare two clip-level rules on the 200 simulated development clips.
-
-Pre-registration: configs/t6_heldout_prereg.yaml (selection section, written before any gain
-was computed). Development split only: every clip id is asserted split == "dev" in
-configs/sim_splits_frozen.json, and this file contains no held-out inputs or runner.
-
-    OMP_NUM_THREADS=4 PYTHONPATH=. pixi run python experiments/t6_clip_rule_dev.py
+Pre-registration: configs/t6_heldout_prereg.yaml; development split only, no held-out inputs.
 """
 from __future__ import annotations
 
@@ -35,15 +30,9 @@ N_BOOT = 5000
 SEED = 1
 
 
-def frozen() -> dict[str, dict]:
-    """Frozen split record per clip id."""
-    doc = json.loads(SPLIT_FILE.read_text())
-    return {c["clip_id"]: c for c in doc["clips"]}
-
-
 def dev_rows() -> list[dict]:
     """The 200 development clip rows, each checked split == 'dev'."""
-    fr = frozen()
+    fr = {c["clip_id"]: c for c in json.loads(SPLIT_FILE.read_text())["clips"]}
     rows = list(csv.DictReader(open(CLIPS)))
     assert len(rows) == 200 and len({r["clip_id"] for r in rows}) == 200
     out = []
