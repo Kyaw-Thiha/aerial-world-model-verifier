@@ -30,7 +30,7 @@ CLIPS = {"feasible": "i01_feasible_pinhole_prior.json",
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--i-dir", default="../awmv-track-i/results/i01_spike")
+    ap.add_argument("--i-dir", default="results/i01_spike")
     ap.add_argument("--out", default="results/g05_spike_pilot")
     args = ap.parse_args()
     i_dir = Path(args.i_dir)
