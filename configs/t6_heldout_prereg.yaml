@@ -1,0 +1,77 @@
+# T6 — Pre-registration: final clip rule on the 100 held-out simulated clips.
+#
+# Selection section written before any gain is computed on the 200 development clips.
+# Held-out section is completed only after the coordinator replies "committed"; the
+# development script never reads held-out data and no held-out runner is part of this unit.
+
+prereg_version: 1
+date: 2026-12-25
+tag: "[T6]"
+task: "Choose the clip-level acceptance rule on the 200 simulated development clips; prepare the one final held-out run."
+dev_script: experiments/t6_clip_rule_dev.py
+status: "SELECTION PRE-REGISTERED. Dev results not yet computed; held-out not run."
+
+selection:
+  purpose: >
+    Compare exactly two clip-level acceptance rules on eligible development clips and choose
+    the one with the higher balanced accuracy before the 100 held-out clips are ever read.
+  split_hygiene: >
+    Only the 200 development ids in results/n05/clips.csv are scored; experiments/t6_clip_rule_dev.py
+    asserts split == "dev" in configs/sim_splits_frozen.json for every id.  The 100 held-out
+    clips are never opened, counted or scored by this script; results/g07/ is never read.
+  data:
+    split_file: "configs/sim_splits_frozen.json"
+    clip_rows: "results/n05/clips.csv (200 dev clips; condition is the frozen defect_family)"
+    truth: "data/n05/gt/<clip_id>.npz (t, lean_req, tilt_req)"
+    reader_rows: "data/n05/scores/<clip_id>.npz (frame, lean_est)"
+  scoring:
+    function: "experiments/t3_common.py::score(x, y, tilt)"
+    whole_clip: "all rows of data/n05/scores/<clip_id>.npz; no time window"
+    required_lean: "x: gt lean_req columns 0,1 linearly interpolated at t = frame / 30 s"
+    required_tilt_deg: "tilt: gt tilt_req linearly interpolated at the same t"
+    shown_lean: "y: reader lean_est (n, 2) from data/n05/scores/<clip_id>.npz"
+    gain: "combined gain and per-axis pitch_gain (axis 0) / roll_gain (axis 1) from score(); an axis gain is NaN when that axis's required-lean std is below 2 deg"
+  eligibility:
+    rule: >
+      score()['eligible'] on the whole clip: at least 24 rows with finite required and shown
+      lean, principal spread of required lean at least 2 deg, at least 12 rows and at least
+      20 % of rows with required tilt at least 10 deg.
+    use: "rules are evaluated on eligible clips only; ineligible clips are counted and excluded from all denominators"
+  rules:
+    A:
+      text: "eligible and combined gain within [0.5, 1.5] (both bounds inclusive)."
+    B:
+      text: >
+        eligible and every axis whose required-lean std is at least 2 deg (score() reports a
+        finite pitch_gain or roll_gain) has its own gain within [0.5, 1.5] (inclusive).
+      no_axis: "if no axis reaches the 2 deg required-spread threshold, rule B falls back to the combined gain test of rule A (gain within [0.5, 1.5])."
+  selection_criterion:
+    primary_conditions: [feasible, tilt_removed, mirrored_roll]
+    descriptive_conditions: [tilt_scaled, partial, thrust_limit]
+    counts_definition:
+      correct_wrongly_rejected: "eligible feasible clips rejected by the rule"
+      tilt_removed_missed: "eligible tilt_removed clips accepted by the rule"
+      mirrored_roll_missed: "eligible mirrored_roll clips accepted by the rule"
+    balanced_accuracy: >
+      Mean of three rates over eligible clips: feasible accepted / eligible feasible,
+      tilt_removed rejected / eligible tilt_removed, mirrored_roll rejected / eligible
+      mirrored_roll.  If a primary condition has no eligible clip in the data or a bootstrap
+      resample, that term is omitted from the mean; if no term is defined the rule defaults
+      to A.
+    decision: "the higher balanced accuracy wins; an exact tie goes to A, the simpler rule."
+    bootstrap: >
+      Scene-cluster bootstrap over the 6 scene seeds 101..106: 5000 resamples with replacement
+      of the 6 scenes using numpy random.default_rng(1), percentile 2.5 / 97.5 intervals.
+      Reported intervals are descriptive only with 6 scenes, not a pass/fail threshold;
+      per-scene counts are tabulated without per-scene intervals.
+    other_conditions: "tilt_scaled, partial and thrust_limit are reported descriptively."
+  outputs:
+    - "results/t6/clip_scores.csv (all 200 dev clips: eligibility, combined and axis gains, both rule decisions)"
+    - "results/t6/rule_summary.csv (per condition and rule: counts out of eligible, accepted counts and rates with scene-cluster bootstrap intervals)"
+    - "results/t6/by_scene.csv (per rule, condition and scene_seed counts out of eligible)"
+    - "results/t6/rule_choice.json (criterion, balanced accuracy for A and B with bootstrap intervals, counts and chosen rule)"
+    - "reports/T6_rule_choice_dev.md"
+
+# ------------------------------------------------------------------ held-out run
+# Completed after the coordinator's "committed" reply and the dev run.
+heldout_run: null
