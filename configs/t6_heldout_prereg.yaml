@@ -9,7 +9,7 @@ date: 2026-12-25
 tag: "[T6]"
 task: "Choose the clip-level acceptance rule on the 200 simulated development clips; prepare the one final held-out run."
 dev_script: experiments/t6_clip_rule_dev.py
-status: "SELECTION PRE-REGISTERED. Dev results not yet computed; held-out not run."
+status: "NOT RUN. Waits for Kevin."
 
 selection:
   purpose: >
@@ -72,6 +72,97 @@ selection:
     - "results/t6/rule_choice.json (criterion, balanced accuracy for A and B with bootstrap intervals, counts and chosen rule)"
     - "reports/T6_rule_choice_dev.md"
 
+# ------------------------------------------------------------------ dev outcome (after the committed run)
+dev_result:
+  run_on: 2026-12-25
+  command: "OMP_NUM_THREADS=4 PYTHONPATH=. pixi run python experiments/t6_clip_rule_dev.py"
+  script: experiments/t6_clip_rule_dev.py
+  outputs_dir: results/t6
+  eligibility:
+    feasible: "24/80"
+    tilt_removed: "10/27"
+    mirrored_roll: "8/27"
+    tilt_scaled: "10/33"
+    partial: "6/20"
+    thrust_limit: "0/13"
+    total_eligible: "58/200"
+  rule_A:
+    balanced_accuracy: 0.833333
+    balanced_accuracy_interval: [0.617284, 0.972222]
+    feasible_accepted: "21/24"
+    feasible_wrongly_rejected: "3/24"
+    tilt_removed_rejected: "10/10"
+    tilt_removed_missed: "0/10"
+    mirrored_roll_rejected: "5/8"
+    mirrored_roll_missed: "3/8"
+  rule_B:
+    balanced_accuracy: 0.833333
+    balanced_accuracy_interval: [0.617284, 0.972222]
+    feasible_accepted: "21/24"
+    feasible_wrongly_rejected: "3/24"
+    tilt_removed_rejected: "10/10"
+    tilt_removed_missed: "0/10"
+    mirrored_roll_rejected: "5/8"
+    mirrored_roll_missed: "3/8"
+    tilt_scaled_accepted: "8/10"
+  other_conditions_rule_A: "tilt_scaled accepted 9/10; partial accepted 4/6; thrust_limit 0 eligible of 13"
+  chosen_rule: "A"
+  reason: "balanced accuracy tied at 0.833333; the pre-registered tie rule goes to A, the simpler rule (B also accepted one fewer tilt_scaled descriptive clip: 8/10 vs 9/10)."
+
 # ------------------------------------------------------------------ held-out run
-# Completed after the coordinator's "committed" reply and the dev run.
-heldout_run: null
+heldout_run:
+  status: "NOT RUN. Waits for Kevin."
+  chosen_rule: "A"
+  rule_definition: >
+    A clip is accepted when it is eligible by the same T01 whole-clip rule and its combined
+    tilt gain from experiments/t3_common.py::score (pitch and roll pooled, each axis weighted
+    by its required variance) is within [0.5, 1.5], inclusive of both bounds.  Chosen by the
+    pre-registered tie rule: A and B both scored balanced accuracy 0.833333 on the dev set
+    and a tie goes to A.
+  run_once: >
+    Run once, change nothing after.  The rule, eligibility, denominators, bootstrap and
+    report tables are fixed here before the held-out data are read; no threshold, rule,
+    aggregation or cohort may be changed after seeing the held-out outcome.
+  disclosure: >
+    These 100 set-aside held-out simulated clips were scored once before, on 23 November, in
+    report G07, with an earlier version of the evaluation.  This pre-registered run is the
+    final run on them; it is run once and nothing is changed after seeing its result.
+  inputs:
+    split_file: >
+      configs/sim_splits_frozen.json: select the 100 clips with split == "heldout"; each
+      record supplies clip_id, defect_family (the condition), family and scene_seed.  Assert
+      split == "heldout" for every loaded id; never read a dev id in this run.
+    scores: >
+      results/g07/scores/<clip_id>_score.json for each of the 100 clips: per-frame rows with
+      fields frame (source frame at 30 fps), lean_est_x and lean_est_y (shown reader lean),
+      lean_req_x and lean_req_y (required commanded-path lean), in the row schema read by
+      experiments/g07_heldout.py::load_split via experiments/g3_data.py::load_clip.
+    time_base: "t = frame / 30 (experiments/g3_data.py::FPS)"
+    nothing_else: "no other held-out artefact, video, truth directory or report enters the run"
+  scoring:
+    function: "experiments/t3_common.py::score"
+    required_lean: "rows lean_req_x, lean_req_y at t = frame / 30"
+    required_tilt_deg: "degrees(arcsin(clip(norm(required lean), 0, 1))) as in experiments/g3_data.py::load_clip"
+    shown_lean: "rows lean_est_x, lean_est_y"
+    eligibility: >
+      score()['eligible'] on the whole clip, identical to selection: at least 24 finite rows,
+      principal spread of required lean at least 2 deg, at least 12 rows and at least 20 % of
+      rows with required tilt at least 10 deg.  Ineligible clips are counted and excluded
+      from rule denominators.
+    rule_A: "eligible and 0.5 <= combined gain <= 1.5."
+  reporting:
+    counts: >
+      Per condition, report counts out of eligible: feasible correct clips wrongly rejected
+      (rejected / eligible), tilt_removed and mirrored_roll clips caught (rejected / eligible)
+      and missed (accepted / eligible); also report n_total, n_eligible and the number
+      ineligible for every condition present (including the other descriptive conditions).
+    per_scene: >
+      Counts out of eligible per condition and scene seed, with the same scene-cluster
+      bootstrap (5000 resamples, seed 1, percentile 2.5 / 97.5), marked descriptive with
+      6 scenes.
+  outputs:
+    - "results/t6/heldout_clip_scores.csv (all 100 held-out clips: clip_id, family, scene_seed, condition, eligible, gain, pitch_gain, roll_gain, rule_A_accept)"
+    - "results/t6/heldout_rule_summary.csv (per condition: n_total, n_eligible, n_accepted, n_rejected, accepted_rate and scene-cluster bootstrap intervals)"
+    - "results/t6/heldout_by_scene.csv (per condition and scene_seed counts out of eligible)"
+    - "results/t6/heldout_rule_choice.json (chosen rule, counts, balanced accuracy over primary conditions, bootstrap intervals, inputs read)"
+    - "reports/T6_heldout_final.md"

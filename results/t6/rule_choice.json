@@ -1,0 +1,162 @@
+{
+ "criterion": {
+  "primary_conditions": [
+   "feasible",
+   "tilt_removed",
+   "mirrored_roll"
+  ],
+  "descriptive_conditions": [
+   "tilt_scaled",
+   "partial",
+   "thrust_limit"
+  ],
+  "balanced_accuracy": "mean of feasible accepted, tilt_removed rejected, mirrored_roll rejected rates",
+  "tie": "A",
+  "bounds_inclusive": [
+   0.5,
+   1.5
+  ],
+  "rule_B_no_axis": "falls back to rule A combined gain",
+  "bootstrap": {
+   "n": 5000,
+   "seed": 1,
+   "cluster": "scene_seed",
+   "scenes": [
+    101,
+    102,
+    103,
+    104,
+    105,
+    106
+   ]
+  }
+ },
+ "n_clips": 200,
+ "eligibility": {
+  "feasible": {
+   "n_total": 80,
+   "n_eligible": 24
+  },
+  "tilt_removed": {
+   "n_total": 27,
+   "n_eligible": 10
+  },
+  "mirrored_roll": {
+   "n_total": 27,
+   "n_eligible": 8
+  },
+  "tilt_scaled": {
+   "n_total": 33,
+   "n_eligible": 10
+  },
+  "partial": {
+   "n_total": 20,
+   "n_eligible": 6
+  },
+  "thrust_limit": {
+   "n_total": 13,
+   "n_eligible": 0
+  }
+ },
+ "rules": {
+  "A": {
+   "balanced_accuracy": 0.833333,
+   "balanced_accuracy_lo": 0.617284,
+   "balanced_accuracy_hi": 0.972222,
+   "counts": {
+    "feasible": {
+     "n_eligible": 24,
+     "n_accepted": 21,
+     "n_rejected": 3,
+     "n_no_axis": 0,
+     "wrongly_rejected": 3
+    },
+    "tilt_removed": {
+     "n_eligible": 10,
+     "n_accepted": 0,
+     "n_rejected": 10,
+     "n_no_axis": 0,
+     "missed": 0
+    },
+    "mirrored_roll": {
+     "n_eligible": 8,
+     "n_accepted": 3,
+     "n_rejected": 5,
+     "n_no_axis": 0,
+     "missed": 3
+    },
+    "tilt_scaled": {
+     "n_eligible": 10,
+     "n_accepted": 9,
+     "n_rejected": 1,
+     "n_no_axis": 0,
+     "missed": 9
+    },
+    "partial": {
+     "n_eligible": 6,
+     "n_accepted": 4,
+     "n_rejected": 2,
+     "n_no_axis": 0,
+     "missed": 4
+    },
+    "thrust_limit": {
+     "n_eligible": 0,
+     "n_accepted": 0,
+     "n_rejected": 0,
+     "n_no_axis": 0,
+     "missed": 0
+    }
+   }
+  },
+  "B": {
+   "balanced_accuracy": 0.833333,
+   "balanced_accuracy_lo": 0.617284,
+   "balanced_accuracy_hi": 0.972222,
+   "counts": {
+    "feasible": {
+     "n_eligible": 24,
+     "n_accepted": 21,
+     "n_rejected": 3,
+     "n_no_axis": 0,
+     "wrongly_rejected": 3
+    },
+    "tilt_removed": {
+     "n_eligible": 10,
+     "n_accepted": 0,
+     "n_rejected": 10,
+     "n_no_axis": 0,
+     "missed": 0
+    },
+    "mirrored_roll": {
+     "n_eligible": 8,
+     "n_accepted": 3,
+     "n_rejected": 5,
+     "n_no_axis": 0,
+     "missed": 3
+    },
+    "tilt_scaled": {
+     "n_eligible": 10,
+     "n_accepted": 8,
+     "n_rejected": 2,
+     "n_no_axis": 0,
+     "missed": 8
+    },
+    "partial": {
+     "n_eligible": 6,
+     "n_accepted": 4,
+     "n_rejected": 2,
+     "n_no_axis": 0,
+     "missed": 4
+    },
+    "thrust_limit": {
+     "n_eligible": 0,
+     "n_accepted": 0,
+     "n_rejected": 0,
+     "n_no_axis": 0,
+     "missed": 0
+    }
+   }
+  }
+ },
+ "chosen": "A"
+}
