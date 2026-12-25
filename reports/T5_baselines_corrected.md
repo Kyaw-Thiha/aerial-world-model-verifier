@@ -35,9 +35,11 @@ gain.** The strongest required-attitude rival is the clip-normalised offset-remo
 error from camera motion at fov90: AUROC **0.910** [0.816, 0.986] (level) and **0.921**
 [0.871, 0.966] (mirrored), with the reader's normalised form at 0.757 / 0.772 and
 offset-removed median lean error 0.558–0.796 / 0.621–0.731. Command-following scores miss the
-defect even without yaw (best AUROC 0.312 level, 0.500 mirrored); comparing with the REQUIRED
-attitude is what gives most of the separation (up to about 0.91 when normalised), and the gain
-is the best of the ways tried. Every paired path-bootstrap difference in the 56 post hoc rows
+defect even without yaw (best AUROC 0.312 level, 0.500 mirrored); raw error against
+the REQUIRED attitude is also near chance, but once the constant offset is removed and the error
+is scaled by the required tilt it separates the arms well (0.91 to 0.92 at 90 deg, 0.66 to 0.77
+at 240 px). So the comparison with the required attitude matters, and so does how it is scored;
+the gain is the best of the ways tried. Every paired path-bootstrap difference in the 56 post hoc rows
 against both primary gain rows (112 comparisons) is negative with its 95 % interval below
 zero; no paired interval includes 0 (closest upper bound −0.014). Because (ii), the required
 attitude, still does not do as well as the gain by the pre-registered definition, the
