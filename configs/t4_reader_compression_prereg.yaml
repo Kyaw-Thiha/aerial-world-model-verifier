@@ -1,0 +1,166 @@
+# T4 — Pre-registration: the tilt reader on footage with known tilt, after generator VAE compression
+#
+# Committed BEFORE any compression or reader row is computed.  Clip choice, 81-frame window,
+# resize, focal prior, scoring and pass limits are fixed here; anything not fixed here is
+# descriptive.  A change after an outcome would be an amendment labelled exploratory.
+prereg_version: 1
+date: 2026-12-25
+tag: "[T4]"
+task: "Task 4 (HANDOFF_cleanup_and_paper.md): check the tilt reader on footage with known tilt after a generator's video autoencoder."
+data_source: "development split only: configs/sim_splits_frozen.json"
+
+# ---------------------------------------------------------------- data and split hygiene
+data:
+  split_file: configs/sim_splits_frozen.json
+  split_sha256: cdf66e28387178be9767a2da1f5f24cb4a5c6df2e7a1c013ecdaa6166c120dbd   # the script checks every selected id has split == dev
+  development_clips: 200         # results/n05/clips.csv, all 100 held-out ids are disjoint and never read
+  videos: data/n05/videos        # 640x360, 30 fps, checked by sha256 against results/n05/clips.csv
+  truth: data/n05/gt             # gt lean_req (commanded required lean) on the source frame grid
+  heldout_rule: >
+    No clip whose split in configs/sim_splits_frozen.json is not "dev" may be selected or opened.
+    experiments/t4_common.py asserts split == "dev" for every selected clip and never reads
+    results/g07/.  No held-out id appears in configs/t4*, results/t4/.
+
+# ---------------------------------------------------------------- clip list rule
+clip_selection:
+  correct:
+    rule: >
+      The 24 feasible development clips that report Q3 / results/q/q3 found eligible
+      (results/q/q3/budget.json, sim.per_clip[*].clip = 24 ids); all have condition == "feasible".
+    count: 24
+  defect:
+    rule: >
+      For each development scene (101..106) and each condition in (tilt_removed, mirrored_roll),
+      rank that scene's clips of that condition by (T01 required-lean eligibility on the whole
+      clip sampled at 16 fps descending, clip_id ascending) and take the first 2.  This gives
+      2 tilt_removed + 2 mirrored_roll per scene = 24 defect clips, balanced by scene and
+      by defect type.  Eligibility here uses commanded lean only (no reader output).
+    count: 24
+    composition: "12 tilt_removed + 12 mirrored_roll, 4 per scene (101..106)"
+  total_selected: 48
+  selected_list: results/t4/clips.csv
+  selected_list_sha256: a291c06e026bfe8138ebf062931fbb03ae7900e9ab662be3ddeb18feff481b3a
+
+# ---------------------------------------------------------------- 81-frame window rule
+window:
+  output_frames: 81
+  output_fps: 16
+  seconds: 5.0625
+  source_fps: 30
+  source_size: "640x360 (90 deg HORIZONTAL field of view, focal 320 px at width 640)"
+  start_rule: >
+    Candidate starts t0 = j/30 s for integer j in [0, n_frames - 1 - 150] (the window's last
+    source frame is then j + 150 <= n_frames - 1).  For each candidate, sample the commanded
+    required lean (gt lean_req, linearly interpolated over gt t) at the 81 output times
+    t_k = t0 + k/16 (k = 0..80), and compute the principal spread of those 81 (n,2) rows
+    (sqrt of the largest covariance eigenvalue, in degrees).  Choose the candidate with the
+    largest spread; ties go to the lowest j.  The rule reads only the commanded lean, never a
+    reader row.
+  frame_sampling: >
+    Output frame k uses source frame index floor(30 * (t0 + k/16) + 0.5) (nearest source frame,
+    half up); no pixel interpolation between source frames.
+  chosen_windows: "t0_s and frame_first/frame_last per clip in results/t4/clips.csv"
+
+# ---------------------------------------------------------------- eligibility
+eligibility:
+  rule: >
+    T01 rule (experiments/t01_score_tilt_gain.py, score.eligible) applied to the 81-frame
+    window's required lean: n >= 24 frames (81 here), principal spread of required lean >= 2 deg,
+    at least 12 frames and at least 20 % of frames with required tilt >= 10 deg, where required
+    tilt = degrees(arcsin(|required lean|)).
+  count_remaining: 36
+  by_arm:
+    correct: "24 of 24"
+    tilt_removed: "6 of 12"
+    mirrored_roll: "6 of 12"
+  eligible_scenes:
+    correct: "101: 3, 102: 6, 103: 3, 104: 6, 105: 2, 106: 4"
+    tilt_removed: "102: 2, 104: 2, 105: 2"
+    mirrored_roll: "101: 2, 102: 2, 105: 2"
+  use: "the pass limits and gains use eligible clips only; ineligible clips are reported as counts."
+
+# ---------------------------------------------------------------- generator prep and VAE
+compression:
+  generator_input_resize:
+    rule: >
+      Scale to the generator's input height keeping aspect (PIL bicubic, width = round(640*H/360)),
+      then edge-pad to the target width exactly as experiments/x01_common_paths.py prepare_image
+      does: SolarWM 864x480 (853 then 5/6 px edge pad); SANA-WM 1280x704 (1252 then 14/14 px).
+      Scaling is isotropic by height, so the centre square and the 199.111 px focal prior at 224
+      stay exact; no anisotropic squeeze.
+  aspect_check: "source 640x360 = 1.778; 864x480 = 1.800; 1280x704 = 1.818; edge pad only outside the centre square"
+  solarwm:
+    vae_weights: "Modal volume awmv-h2-weights: solarwm/SolarWM-5B-base/vae/Wan2.2_VAE.pth"
+    vae_class: "solar.backends.wan22.runtime.components.Wan5BVAE (SolarWM dataset repo Junchao-cs/SolarWM, commit bef02908b22264c530efff11645be02dbbf6e45a)"
+    settings: "Wan2.2 VAE, z_dim 48, dim 160, dim_mult [1,2,4,4], temperal_downsample [False,True,True]; bfloat16; encode 81 frames in [-1,1] to the posterior mean; decode with the same class"
+    frames: "81 -> 21 latent frames -> 81 decoded frames"
+  sana:
+    vae_weights: "Modal volume awmv-x-weights: sana/vae (diffusers AutoencoderKLLTX2Video, LTX2VAE_diffusers)"
+    vae_class: "diffusion.model.builder get_vae / vae_encode / vae_decode (NVlabs/Sana commit 3c6650a6f47d41de2fd50a216cd138951d7cbafa)"
+    settings: "weight_dtype bfloat16, enable_tiling, use_framewise_encoding=True, use_framewise_decoding=True, tile_sample_stride_num_frames 64, tile_sample_min_num_frames 96; vae_encode posterior mode; vae_decode"
+    frames: "81 -> 11 latent frames -> 81 decoded frames"
+  no_generation: "Only the VAE encode-decode pair is tested; no diffusion/denoising is run."
+  saving: "before (resized) and after (decoded) frames saved as lossless 8-bit PNG (uint8 from [-1,1]) on awmv-t4-results"
+
+# ---------------------------------------------------------------- reader and focal prior
+reader:
+  same_as_T01: "remote/t01_readers.py feed: GeoCalib commit 1dedb29f94fc11b896c5f572005978aeebccd67f, weights='pinhole', 224x224 centre square crop, cv2.INTER_AREA resize, standard gate_row fields"
+  focal_prior_px_at_224: 199.111111   # 320 * 224 / 360
+  focal_reason: >
+    The clips are 640x360 with a 90 deg horizontal view, so f = 320 px at 640 width.  A centre
+    square crop keeps f = 320 px in the 360-px square; resized to 224 it is 320*224/360 = 199.111.
+    The isotropic resize to generator input size and back to 224 leaves this value unchanged.
+  fov_deg_arg: "fov_deg = 2 * degrees(atan((224/2) / 199.111111)) = 58.72 deg, so the reader's f = (size/2)/tan(fov/2) = 199.111 px"
+  used_on: "before and after frames, identical settings"
+  caveat: "this camera view (90 deg horizontal on 640x360) is narrower than the generators' own input view (90 deg square scaled to frame height over the full generator frame)."
+
+# ---------------------------------------------------------------- scoring
+scoring:
+  required_lean: "gt lean_req linearly interpolated at the 81 window source-frame times t = frame_index / 30"
+  shown_lean: "depicted_lean_from_gravity(gravity_up_cam, R_cb) with R_cb from gt (camera_to_body_pitched(mount))"
+  gain: >
+    Corrected signal-weighted tilt gain, experiments/t3_common.py score (same maths as score in
+    experiments/t01_score_tilt_gain.py): sum over pitch and roll of cov(required, shown) /
+    sum over axes of var(required), each axis with its own intercept; axis slope reported only
+    where required lean std >= 2 deg.
+  reported: "per clip before and after compression: gain, pitch_gain, roll_gain, frames, eligible; joined to arm, scene_seed, family, maneuver"
+  aggregation: >
+    Median over clips per arm (correct, tilt_removed, mirrored_roll) and per scene, before and
+    after.  Bootstrap by clip-group scene_seed (resample the 6 scene clusters with replacement),
+    5000 draws, seed 1, 2.5-97.5 percentile, via experiments/t3_common.interval.  Descriptive
+    only where fewer than 10 clusters (6 scenes): label descriptive.
+  secondary_descriptive:
+    - "per-scene medians of the correct arm before vs after"
+    - "pitch-only and roll-only medians"
+    - "tilt_removed arm: gain near 0; mirrored_roll arm: roll_gain below 0"
+    - "before vs after difference per clip"
+
+# ---------------------------------------------------------------- pass limits (unchanged)
+limits:
+  source: "HANDOFF_cleanup_and_paper.md Task 4 and HANDOFF_part2_tonight.md section 4 (wins where they differ)"
+  text: "after compression the median gain on correct clips is at least 0.7, and scenes differ by no more than 0.2."
+  median_gain_correct_after_min: 0.7
+  scenes_differ_max: 0.2
+  scenes_differ_definition: >
+    max minus min of the per-scene median gain on eligible correct clips after compression,
+    over the six development scenes (all six have eligible correct clips; scene 105 has 2,
+    others 3-6).
+  evaluation: "both applied after compression to the eligible correct clips; before-compression numbers are reported for comparison only."
+  verdict:
+    pass: "median gain after >= 0.7 AND scenes_differ <= 0.2"
+    fail: "otherwise; report each criterion separately"
+
+# ---------------------------------------------------------------- compute, cost, hygiene
+compute:
+  modal_app: awmv-t4-compress
+  gpu_compress: "A100-80GB (Modal list price $0.000747/s = 2.69 USD/h), 48 clips x 2 models, VAE encode+decode only"
+  gpu_reader: "A10 (Modal list price $0.000275/s = 0.99 USD/h), 48 clips x 2 passes (before, after) x 2 models"
+  output_volume: awmv-t4-results, prefix /t4/<tag>/
+  estimate_usd: "compress about 0.6-1.2, reader about 0.8-1.2, total under 2.5 (target under 3)"
+  stop_rule: "target under 3 USD total for this task; do not start the full run if the one-clip test exceeds 0.15 USD estimated"
+  skip_if_done: "compressed clip directories and reader summaries are skipped when present; a test run uses its own --tag"
+
+results_files:
+  readings: "results/t4/readings/<model>_<pass>.jsonl (pulled from awmv-t4-results /t4/<tag>/depicted/)"
+  tables: "results/t4/ per-clip before/after scores, medians, bootstrap intervals, verdict json; every report number is in results/t4/"
+  report: reports/T4_reader_after_compression.md
