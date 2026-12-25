@@ -53,7 +53,7 @@ def dev_clips() -> dict[str, dict]:
     return out
 
 
-def _required(cid: str, t: np.ndarray) -> np.ndarray:
+def required(cid: str, t: np.ndarray) -> np.ndarray:
     """Commanded lean (n, 2) on ground-truth frames at times t (s)."""
     gt = np.load(ROOT / f"data/n05/gt/{cid}.npz")
     return np.column_stack([np.interp(t, gt["t"], gt["lean_req"][:, k]) for k in range(2)])
@@ -81,7 +81,7 @@ def window(cid: str, n_frames: int) -> tuple[float, np.ndarray]:
     max_j = n_frames - 1 - int(round(SRC_FPS * (WIN - 1) / OUT_FPS))
     j = np.arange(max(max_j, 0) + 1)
     t = j[:, None] / SRC_FPS + np.arange(WIN)[None, :] / OUT_FPS
-    x = _required(cid, t.ravel()).reshape(len(j), WIN, 2)
+    x = required(cid, t.ravel()).reshape(len(j), WIN, 2)
     xc = x - x.mean(axis=1, keepdims=True)
     cov = np.einsum("nki,nkj->nij", xc, xc) / (WIN - 1)
     spread = np.linalg.eigvalsh(cov)[:, -1]
@@ -92,7 +92,7 @@ def window(cid: str, n_frames: int) -> tuple[float, np.ndarray]:
 def full_eligible(cid: str, n_frames: int) -> bool:
     """T01 eligibility on the whole clip sampled at 16 fps (used only to rank defect clips)."""
     t = np.arange(0.0, (n_frames - 1) / SRC_FPS + 1e-9, 1.0 / OUT_FPS)
-    return eligible(_required(cid, t))[0]
+    return eligible(required(cid, t))[0]
 
 
 def select() -> list[dict]:
