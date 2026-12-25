@@ -1532,3 +1532,27 @@ Branch `track-q-start-power` (worktree `~/Documents/Projects/awmv-q`), from
   threshold the physically consistent arm is flagged 49/78 and the arm medians (14.1/23.2/20.1
   deg/s) are unchanged from B_0 (14.2/25.9/22.2). The generator's own rotation noise, not the
   verifier's gauge, is the binding limit.
+
+## Task 2: the camera SolarWM assumes is not the camera of its input picture (2026-12-25)
+
+**Finding.** Our input picture has a focal length of 240 px at 864x480 (121.9 deg horizontal view).
+SolarWM conditions on a fixed camera of about 436 px horizontally and 431 px vertically (89.4 deg
+horizontal view), 1.8 times longer. We pass it poses and no intrinsics, so this default applied to
+every SolarWM clip in H02, H04, X01 and T01.
+
+Source: `Junchao-cs/SolarWM` at `bef02908b22264c530efff11645be02dbbf6e45a`.
+
+- `remote/t01_solarwm.py:102-115` and `remote/x01_solarwm.py:100-113` write `c2w` and no intrinsics.
+- `solar/backends/wan22/runtime/data.py:34-35` sets `FX_NORM = 969.697/1920` and
+  `FY_NORM = 969.697/1080`; `:529-536` gives that matrix to every token.
+- `solar/backends/wan22/runtime/modeling/camera_prope.py:203-216` uses it with no rescaling to the
+  frame size.
+- `configs/solar_wm/wan22_ti2v_5b/infer_stage2_sgf_camera_length.yaml` has no intrinsics key.
+
+**What we do.** Camera motion is scored at 240 px, which matches the picture. SolarWM is also scored
+at 432 px from the poses already saved at 90 deg, within 1% of its own default, and both are
+reported. The paper must state the mismatch. It could affect SolarWM's tilt; we have not tested
+whether it does. SANA-WM is told 352 px, which matches its picture.
+
+**Earlier reports affected.** N04 and R2 used camera motion made at 90 deg horizontal view, which
+does not match the input picture.
