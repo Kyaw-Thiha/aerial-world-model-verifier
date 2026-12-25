@@ -403,3 +403,80 @@ scripts in `docs/EXPERIMENTS.md`.
 
 Local development data reused read-only by symlink: `data/uzh` and `data/raw/anwm_frames` from the
 `awmv-x` worktree. No held-out simulated clip and no held-out real flight was read.
+## 11. Track N2 artefacts (2026-11-23)
+
+Branch `track-n2-sim-tiers` (off `track-n-rotation`). Everything here is a CPU reanalysis of
+Track N's stored inputs; no new reader run, no new DPVO run, no Modal app, no R2 write.
+
+| path | size | what | rebuild |
+| --- | --- | --- | --- |
+| `results/n2/n07/` | 560 KB | N07 per-clip tier scores for 5 arms × 4 tiers × 2 draws, the full census, the detection curves, and the thresholds | `experiments/n07_sim_tiers.py` |
+| `results/n2/n08/` | 36 KB | N08 two-draw aggregation: per-clip drift and disagreement, criteria | `experiments/n08_mount_draws.py` |
+| `results/n2/n09/` | 24 KB | N09 absolute and relative errors for the oracle / reader-start / reader arms on the H04 clips | `experiments/n09_part4_provenance.py` |
+| `results/n2/inputs/manifest.csv` | 95 KB | read-only staging of Track I's `results/i02/manifest.csv` from `track-i-simset@272bb93`, sha256 `50aacbb2…ce6794` | `git show track-i-simset:results/i02/manifest.csv` |
+
+Inputs are the Track N caches, read through read-only symlinks from `awmv-n`:
+`data/n05/{gt,scores,poses}` (200 clips, reader scores, two DPVO draws), `data/n04/poses/gen/fov90`
+(H04 generated poses) and, read-only from `awmv-h3`, `results/h04/{depicted_main/depicted.jsonl,
+paths/paths.npz}`. The 100 held-out simulated clips are not present and were never opened.
+
+**Cache integrity note.** `data/n06/poses_repeat/scale1` no longer holds the third DPVO draw N06
+reported as "run 2": it now duplicates draw 1 on 188/200 clips. `data/n05/poses/sim200/scale1_rep2`
+does reproduce N05's draw-2 C2 values exactly and is the second draw N08 uses. N06's published
+run-2 numbers are not recomputed. Recorded in `docs/decisions.md`.
+
+## 12. Track N3 artefacts (2026-11-24)
+
+Branch `track-n3-anchored-start` (off `track-n2-sim-tiers`). CPU reanalysis only: no new reader
+run, no new DPVO run, no Modal app, no volume, no R2 write.
+
+| path | size | what | rebuild |
+| --- | --- | --- | --- |
+| `results/n3/n3a/` | < 700 KB | every number in N3A: per-unit window rows, the threshold × duration surface, the summary | `experiments/n3a_anchor.py` |
+| `results/n3/n3b/` | < 300 KB | per-clip tier scores for 10 arms × 2 draws, the matched/curve/criteria summary | `experiments/n3b_anchored_tiers.py` |
+| `results/n3/n3c/` | < 100 KB | per-clip flag statistics, the budget sensitivity table, the after-abstaining operating point | `experiments/n3c_drift_flag.py` |
+| `results/n3/n3d/` | < 50 KB | the no-anchor coverage table | `experiments/n3d_fallbacks.py` |
+
+Inputs are the Track N caches read through the shared gitignored `data/` tree:
+`data/n05/{gt,scores,poses/sim200/scale1,scale1_rep2}`, `data/uzh/<seq>/{truth.npz,meta.json}`,
+`data/raw/tii/{autonomous,piloted}/mocap_*.csv`, and the staged Track I manifest
+`results/n2/inputs/manifest.csv` (sha256 `50aacbb2…ce6794`). This worktree's `data/` is a symlink to
+`~/Documents/Projects/aerial-world-model-verifier/data`; nothing under `data/` was written.
+
+## 13. Track P artefacts (2026-11-25)
+
+Branch `track-p-rate-envelope` (off `track-n3-anchored-start`). CPU only: no new reader run, no
+new DPVO run, no Modal app or volume, no R2 write.
+
+| path | size | what | rebuild |
+| --- | --- | --- | --- |
+| `results/p/p0/` | 320 KB | error budget: per-unit and per-window floors, the stop-rule rows, the scale-detection curve | `experiments/p0_error_budget.py` |
+| `results/p/p1/` | 6 MB | per-clip scores, 38k window rows, summary | `experiments/p1_rate_consistency.py` |
+| `results/p/p2/` | 60 KB | per-flight peaks, per-path peaks, summary | `experiments/p2_envelope_gate.py` |
+
+Inputs, all read through the shared gitignored `data/` tree (a symlink to
+`~/Documents/Projects/aerial-world-model-verifier/data`, read-only):
+`data/n05/{gt,scores,poses/sim200/{scale1,scale1_rep2}}` (200 dev clips, 30 fps poses),
+`data/n01/poses/uzh` (14 sequences, 450/223 frames at 15.07 fps), `data/uzh/<seq>/{truth.npz,meta.json}`,
+`data/raw/tii/{autonomous,piloted}/mocap_*.csv` + `data/raw/dpvo/<flight>_stride8_fov100_s0.5/poses.npz`
+(the six development flights only), `data/n04/poses/gen/fov90` (234 SolarWM clips), and read-only
+from `awmv-h3` `results/h04/paths/paths.npz`. The 100 held-out simulated clips and TII 13p/07a
+were never opened.
+
+## 14. Track S artefacts (2026-11-29)
+
+Branch `track-s-drift-robust-b` (off `track-p-rate-envelope` at `24b5eb8`). CPU only: no new
+reader run, no new DPVO run, no Modal app or volume, no R2 write. Inputs are the same shared
+read-only `data/` tree as Track P plus the read-only H04 path file.
+
+| path | size | what | rebuild |
+| --- | --- | --- | --- |
+| `results/s/s1/per_clip.csv` | 270 KB | every variant's clip score, lag, gauge fit, testability, labels | `experiments/s1_drift_robust_b.py` |
+| `results/s/s1/windows.csv` | 7.4 MB | 38k window rows for the five variants | `experiments/s1_drift_robust_b.py` |
+| `results/s/s1/segments.csv` | 480 KB | every 2 s segment gauge fit and spread | `experiments/s1_drift_robust_b.py` |
+| `results/s/s1/uzh_45_diagnosis.json` | 12 KB | 45°-down drift-versus-mount diagnosis | `experiments/s1_drift_robust_b.py` |
+| `results/s/s1/secondary.json` | 24 KB | forward-only and all-four LOO, within-mount points, step errors, synthetic mount-error control, jit+B_b | `experiments/s1_secondary.py` |
+| `results/s/s1/summary.json` | 25 KB | all headline tables and criteria inputs | `experiments/s1_drift_robust_b.py` |
+
+Held out and never opened: the 100 held-out simulated clips (field_settlement, coastal_cliff) and
+TII flights 13p and 07a.

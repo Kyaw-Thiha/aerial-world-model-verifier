@@ -1339,3 +1339,196 @@ Branch `track-q-start-power` (worktree `~/Documents/Projects/awmv-q`), from
   the environment (`sync-r2 --check` reports all four names MISSING and `.env` is absent), and
   the rule is to take secrets from the environment and never work around a gate. Clips live on
   `awmv-t-results:/t01/` with the manifest committed, which is how X01's Stage 1 was stored.
+- [N2] **Part A: F0 and the sign tier added; the forest criterion fails because the reader is
+  saturated.** At a matched 8/80 pooled feasible false-reject, F0 on the propagated lean detects
+  13/27 removals (reader start), 13/27 (oracle) and 14/27 (oracle+2°) against the reader's 22/27;
+  forest is 4/9 against 9/9. The reader is at 9/9 forest removals at every pooled point from 5/80
+  to 10/80, so the pre-registered "+3 of 9" forest criterion could not be met by any arm; it is
+  reported as failed and not repaired. The high-mount criterion passes (13/13 vs 13/13 at 8/40,
+  ΔFR 0). The propagated constant is a 45° feasible tail: 5–6 of 80 feasible clips (all high mount)
+  exceed 20° under reader-start/oracle/2° starts, 0 under the reader, which lifts the cut from ~4°
+  to 16–18°.
+- [N2] **A reader start imports the forest bias; a 2° external attitude does not.** F0 forest
+  feasible medians: reader 8.73°, reader start 8.39°, oracle 1.73°, oracle+2° 2.49°. At a pooled
+  10/80 the 2° arm matches the reader's 9/9 forest removals with 2/26 instead of 10/26 forest
+  false-rejects and 9/9 instead of 6/9 forest mirrors; the reader-start arm gives 4/9 removals.
+  A 2° start error costs +0.8° on feasible clips and nothing on the defect conditions, so N05's
+  open question (does a 1–3° start help?) is answered: yes, it reaches the oracle residual; what
+  remains is the 45° drift.
+- [N2] **The M04 sign sub-tier is not usable on the simulated set at a 5–10 % budget.** Its
+  feasible scores are bimodal (`{0: 42, 1: 16}` for the reader, `{0: 35, 1: 28}` for the reader
+  start), so the leave-one-seed-out 95th percentile is the ceiling (1.0) and nothing is flagged.
+  Every scoreable removal and mirror clip scores exactly 1.0. At a fixed 0.5 cut it flags 18/80
+  feasible and detects 15/27 removals and 23/27 mirrors — a ~22–29 % false-reject tier. M04's
+  real-clip point (4/56) does not transfer: the simulated reader is quiet enough that a fully
+  removed tilt has no sign-bearing frame.
+- [N2] **A reader start recovers C2 exactly to the oracle-start arm** (6/27 removals at 7/80 for
+  both), confirming that N05's level-start failure was the start and that a small (reader-scale)
+  error is absorbed by C2's offset fit while a 10–30° level error is not. C2 still loses to the
+  reader (16/27) because the offset absorbs constant-bank removals. Coherence reproduces N05
+  (reader 10/27, propagated 6/27).
+- [N2] **Part A pre-registered criteria could not discriminate, and that is reported.** The
+  `primary_forest` and `upper_bound_forest` criteria required a removal gain over a reader that was
+  already at 9/9 in forest; both are recorded as FAIL and the substantive reading is left to the
+  pre-registered 5/7/10 pooled curve and the descriptive within-forest curve. Part D's gate (any
+  deployable arm meeting `primary_forest` under any tier) is therefore not met and Part D is not
+  run, as pre-registered.
+- [N2] **Part B(iii): two-draw averaging does not reduce the high-mount drift.** Pre-registered
+  c1 fails: 45° forest aggregate 8.65° against the mean of the two single medians 8.95° (−3.4 %,
+  needs −25 %), and 30° aggregate 8.30° is +81 % worse than the better draw (4.58°). c2 passes:
+  the worst 45° forest clip falls from 41.5° to 19.7°. The two draws disagree by a median 15.6° at
+  45° in forest, with every forest 45° clip above 15° at some samples. The reading is that a
+  common, clip-correlated error dominates; the deployable remedy is repeats plus a validity flag,
+  not averaging.
+- [N2] **Part C: the Part 4 comparison is not like for like.** N04 compares the propagated
+  **relative** 1 s error (3.54°, oracle start) with the reader's **absolute** per-frame error
+  (9.07°). On the same 78 clips: relative 1 s — propagated 3.62° (oracle) / 3.70° (reader start)
+  vs reader 7.39°; absolute — oracle 4.41°, reader start 9.56°, reader 9.07° (medians over
+  frames), and at a matched 1 s horizon the reader-start arm is worse (5.21° vs 4.71°). So the
+  propagation tracks rotation changes better, but its absolute advantage requires a start better
+  than the reader's first frame. N04's numbers are not recomputed or replaced; the provenance note
+  is the correction. The pre-registered binary rule passed on a horizon-mismatched comparison and
+  is reported as passed but not relied on.
+- [N2] **Data integrity: one DPVO draw is no longer in the cache.** `data/n06/poses_repeat/scale1`
+  now duplicates draw 1 on 188/200 clips; it does not hold the third draw N06 reported as "run 2"
+  (N06's 5.87°/10.37° medians cannot be reproduced from it). `data/n05/poses/sim200/scale1_rep2`
+  does reproduce N05's published draw-2 C2 values exactly (median |diff| 0.0 over 200 clips) and is
+  the second draw N08 uses. N06's published numbers stand as reported, unrecomputed. No file was
+  modified; the observation is recorded here and in N2B/N_STATE.
+
+## Track N3 — path-anchored start (2026-11-24, branch `track-n3-anchored-start`)
+
+- [N3-a] **The anchor route fails on availability, not on accuracy.** With the pre-registered
+  definition (implied thrust-axis tilt `theta_imp = angle(a + g e3 + k_d v, e3) <= 2 deg` held for
+  1 s inside the scored interval) **9 of the 200 simulated development clips** have an anchor
+  (4.5 %), **0 of 131** dynamic clips, and 3 of 26 feasible forest clips. The anchors that exist
+  are exactly the eight hover clips plus one accel-brake clip. On real footage, after excluding
+  rests on a support, UZH gives 0/14 and TII 0/8 at the same tier. The pre-registered
+  `availability_P1` criterion is recorded as FAIL and Part B is descriptive, as pre-registered.
+- [N3-b] **A quiet window cannot be told from a drone on a support without a takeoff test.**
+  UZH's quietest 1 s window has a median max-implied tilt of 0.73 deg and sits at 1-4 % of the
+  sequence; all 12 raw UZH anchors are before the first sustained motion, with a true tilt of
+  0.33-9.24 deg against an implied tilt of <= 0.12 deg, because a normal force replaces thrust
+  while the drone waits. TII's raw anchors are 4 pre-start rests and 2 windows after the last
+  sustained motion. Amendment B adds the rule "the window must lie strictly between the first and
+  the last |v| >= 2 m/s for 0.5 s; a unit that never reaches that speed is airborne throughout",
+  and it is applied to real footage only — the simulated clips are rendered in mid-air and the
+  filter would only discard a valid anchor (exactly one: `i02_dev_056`). Recorded because the
+  criterion was fixed before this problem was visible.
+- [N3-c] **Where an anchor exists the anchored lean is the most accurate lean in the study, and it
+  still detects nothing.** On the 16 feasible clips with a 6 deg anchor, F0 is a median 0.03 deg
+  (max 2.54) against the reader's 1.17 deg (max 9.08) and a reader start's 1.08 deg (max 9.14),
+  i.e. within 0.01 deg of an oracle start. At the matched pooled 8/80 the anchored arm detects
+  6/27 removals and 6/27 mirrors (reader 22/27 and 15/27) because it scores only 16 feasible and 21
+  defect clips; **no forest tilt-removal clip and none of the six drift-tail clips has an anchor at
+  any tier up to 6 deg**, so the forest ceiling is 0/9 by coverage. All five behavioural criteria
+  fail (B4's drift pass is vacuous: the tail clips abstain).
+- [N3-d] **Pre-registered UZH verdict table not identifiable, and it is not printed.** The
+  pre-registration promised a descriptive anchored UZH comparison. After the airborne filter the
+  anchored arm has 0/14 sequences at P1/P2 and 1/14 at P3, so no condition-wise table exists; the
+  substitution of a reader start for the missing anchors is explicitly forbidden, and a table of
+  n = 1 is not printed. The reader reference stays N02b's. This is a narrowing of the promised
+  analysis, recorded rather than silently dropped.
+- [N3-e] **The drift tail is half predictable from one pose draw.** A rotation-increment roughness
+  (`jit`, p90 of |w_k - w_{k-1}|) flags 3 of the 6 oracle-start tail clips at a label-free 10 %
+  budget (20/200 clips; 14 of them at 45 deg mount). Abstaining on those 20 drops the oracle arm's
+  matched cut from 16.44 to 10.92 deg and raises removals from 13/27 to 15/24, at an unchanged
+  8 false-rejects among 74 surviving feasible clips. The pre-registered recall criterion (>= 2/3)
+  fails. The two-draw disagreement is the better flag (8/8 forest removals after abstaining) at
+  double the pose cost, and `cover` and the polynomial rotation residual are uninformative.
+
+## Track P — rate consistency and thrust envelope (2026-11-25, branch `track-p-rate-envelope`)
+
+- [P-a] **The handoff-literal body-rate formula is not yaw-gauge invariant, and the fix is a
+  per-clip gauge fit.** The brief specifies `rd = (R_mount omega_cam) x b3_req` with
+  `R_mount` the camera mount. `omega_cam` is only known in the camera frame, and mapping it to
+  the world needs the camera's absolute attitude, of which only the thrust-axis direction is
+  known (yaw about `b3` is unconstrained, by the project's own premise). Writing the true rate as
+  `db3/dt = omega_world x b3` and `omega_world = R_wb omega_body`, the substitution
+  `R_wb -> R_ref` with *any* rotation whose third column is `b3_req` introduces an error
+  `R_ref[((Rz(psi) omega_body) x e3) - (omega_body x e3)]`, i.e. first order in the yaw offset
+  `psi` and in `|omega_perp|`, not second order. A test on a synthetic tilt-and-spin attitude
+  with the path-yaw convention fails by 0.63 rad/s on the literal form and passes at 1e-8 with
+  the gauge fit (tests/test_rate.py). **Fix:** estimate the single constant rotation `G` that
+  maps the video-gauge thrust axis `c_k = R_est[k] (R_cb^T e3)` onto `b3_req[k]` (Kabsch, one
+  fit per clip, 3 DoF, no start attitude), then `rd = G R_est R_cb^T (omega_body x e3)`. This is
+  exactly `omega_world x b3` under the fitted attitude and is invariant to any time-varying
+  rotation about `b3` (a unit test checks 1e-3 rad/s, the central-difference truncation). The
+  literal form is still measured and reported as the substitution error the brief asks for.
+- [P-b] **Both rates are formed by the same 3-point central difference on the video grid.** A
+  100 Hz Savitzky-Golay derivative of the path and a 30 Hz finite difference of the video have
+  different bandwidths, which would put a filter mismatch into every residual. The path axis is
+  smoothed at 0.31 s on the 100 Hz grid (n3a's convention) and then both sides are differentiated
+  by the identical stencil at the frame times; the 100 Hz rate is used only for the rate-magnitude
+  distribution. The noiseless self-consistency residual is reported as the pipeline floor.
+- [P-c] **Generated-clip inventory mismatch: the 234 cached H04 clips are all SolarWM.** The
+  handoff describes H04 as ANWM + LingBot-World + SolarWM-5B; `results/n04/clips.csv` and
+  `data/n04/poses/gen/fov90` hold 234 SolarWM clips (22 paths x 3 arms x 3 draws + swap paths).
+  N04 found ANWM two-frame rotation usable on 20/80 clips and LingBot frames not local. Part 3
+  therefore scores SolarWM and reports the other two as not measurable from cached rotations.
+- [P-d] **"UZH-FPV (4 sequences)" is read as the four outdoor sequences** (`outdoor_forward_1`,
+  `_3`, `_5`, `outdoor_45_1`); they are exactly four and are the dynamic outdoor stratum. The ten
+  indoor sequences are reported descriptively.
+- [P-e] **The rate statistic is not robust to a drifting rotation estimate, and that is measured,
+  not fixed.** DPVO's *increments* on the 30°/45° simulated mounts stay accurate but its
+  orientation drifts 10-60° over a clip (30° mount: median 0.49 deg/step, 36° trajectory
+  residual); because `omega x b3` is a vector, an orientation error rotates it without changing
+  its length, so the rate magnitudes agree (22.7 vs 22.1 deg/s on `i02_dev_018`) and the
+  directions do not (median cosine 0.22). The pre-registered pooled 5 % threshold is therefore
+  40.2 deg/s and detection collapses; the within-mount numbers (0°/15°: 6/6 removals, 16/16
+  scales, 1/21 false-reject) are reported as exploratory because choosing a mount-conditional
+  operating point after seeing the pooled failure is not a pre-registered decision.
+- [P-f] **Mirrored roll is invisible to a rate-magnitude check.** A reflection of a planar lean
+  trajectory is a rotation, and the per-clip gauge fit absorbs it. Measured on the video:
+  mirrored-roll clips score a median 4.3 deg/s against 5.8 for feasible clips and 25.2 for
+  removals — below the null. The coherence tier cannot see it either (0/16) because a mirror
+  preserves the correlation between the required and depicted rate directions.
+- [P-g] **The 60°/2.0 g physics envelope is a dataset design bound, not a physical one.** Real
+  development flight reaches 122.5° of required tilt, 6.05 g thrust ratio, 781 deg/s and
+  457 m/s³; two autonomous TII racing flights sustain 6.3 g and 91°. Applying Track I's frozen
+  limits to real flight rejects 11/20 flights, so C1 fails and the gate is reported as a
+  set-membership test for the simulated design envelope.
+- [P-h] **The generated-clip arm test is uninformative on SolarWM.** All three commanded arms
+  (physical / level / mirrored) score 14-26 deg/s, against 0.97-1.25 deg/s for feasible simulated
+  clips at the 0°/15° mounts; the generator's own rotation drift (N04: 6.7° at 5 s) is larger than
+  the arm effect. Nothing was tuned on these clips.
+
+## Track S — drift-robust Check B (2026-11-29, branch `track-s-drift-robust-b`)
+
+- [S-a] **P1's real false-reject on `outdoor_forward_5` was a leave-one-out threshold artefact.**
+  P1's pre-registered rule built each sequence's threshold from the other three outdoor sequences,
+  which includes `outdoor_45_1`. That broken rig has a rotation estimate with a 0.324° median
+  per-step error and raises the window threshold to 31-44 deg/s, so `outdoor_forward_5` scored
+  1/54 (1.9 %). Under the handoff's "outdoor-forward windows" population with a forward-only
+  leave-one-out threshold (~10 deg/s), the same B_0 statistic gives **8/54 (14.8 %)**, and B_b
+  gives 7/54 (13.0 %). The check does not have a 5 % real false-reject on that flight; the P1
+  number should not be quoted without the threshold construction. This corrects the interpretation,
+  not the stored P1 result (which is reproducible from its own rule).
+- [S-b] **The 30°/45° failure is orientation drift, and a 2 s gauge removes it.** The median
+  thrust-axis fit residual of the per-clip gauge is 6.34° at 30° and 16.96° at 45°; a 2 s Kabsch
+  gauge gives 1.14° and 2.65°. The exact-mount 45° sim control shows the same 8.9× reduction as
+  `outdoor_45_1` (ratio 0.117 vs 0.112), so the real 45°-down failure is the estimator, not a
+  mount-geometry error in the gauge. The mount-refit method is exact on noiseless data (5°
+  recovered as 4.999°, residual 3e-9°) but its positive control on the drifting data fails (a 5°
+  injected error is not recovered: median 26.9° correction, -1.6 % residual change), so the
+  pre-registered test is reported as non-informative rather than used as evidence.
+- [S-c] **Increments-only gauge fitting (a) does nothing; the window is what matters (b).** A
+  clip-level Procrustes fit on the rate vectors gives exactly the B_0 detection cells (2/16, 1/16,
+  0/21) and a slightly lower threshold (37.7 vs 40.2). The same rate fit per 2 s segment (d) is
+  cell-for-cell identical to the axis fit per segment (b). B_c's `jit` abstention makes detection
+  worse (5/13, 2/15, 0/19) because it removes high-scoring defects and does not lower the
+  threshold enough.
+- [S-d] **After windowing, the limit is the extractor's increment noise, not the gauge.** Feasible
+  sim median per-step error is 0.050°/0.074°/0.171°/0.366° at 0°/15°/30°/45° mounts, implying
+  1.5/2.2/5.1/11.0 deg/s of rate noise. The pooled B_b threshold (11.5 deg/s) sits on the 45°
+  floor. Scale x0.5 (3/8) and mirrors (5/16) are below it; only a better rotation estimate can
+  recover them. The stable-mount operating point (0°/15°, B_0): 1/21 false-reject, 3/3 removals,
+  4/10 mirrors, 16/16 scale.
+- [S-e] **A local gauge is a better partial-interval detector but does not rescue the pooled
+  check.** B_b detects 5/5 at 10 %, 2/3 at 25 % and 3/4 at 50 % coverage with median IoU
+  0.19/0.61/0.78, against G06's 0/5 at 25 % and 1/5 at 50 %. The denominators are 3-4 clips per
+  cell; this is reported as a gain in localisation, not as a criterion pass.
+- [S-f] **The SolarWM generator test stays negative after drift correction.** At B_b's sim
+  threshold the physically consistent arm is flagged 49/78 and the arm medians (14.1/23.2/20.1
+  deg/s) are unchanged from B_0 (14.2/25.9/22.2). The generator's own rotation noise, not the
+  verifier's gauge, is the binding limit.

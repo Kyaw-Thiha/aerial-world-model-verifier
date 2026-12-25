@@ -457,3 +457,62 @@ cut-off): USD 25.24 total** — SolarWM 4.60 (105 clips, 0.0438/clip), SANA-WM 6
 72 % of the 35 USD ceiling. The wall-time estimate above (30.0 USD) overstated the billing by
 1.2x, consistent with the project note that wall-time arithmetic overstates real spend; the
 Voyager line came in under its 4.00 USD allowance because it stopped at the build.
+## Track N2 — verdict tiers on the propagated lean (2026-11-23)
+
+Ceiling for this track: **25 USD** (handoff 28). Track N had spent 4.45 USD before this branch
+(0.41 round 1 + 4.04 round 2, above). No new GPU job, volume or R2 write was created: every N2
+number is a CPU reanalysis of the stored N05 reader scores, the stored DPVO poses and the stored
+H04 reader/path data.
+
+| date | track | job | GPU | hours | USD | notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-23 | N2 | N07 (F0/sign/C2/coherence, 5 arms × 2 draws × 200 clips) | — | 0 (CPU ~20 s) | **0.00** | local CPU |
+| 2026-11-23 | N2 | N08 (two-draw aggregation, 80 clips) | — | 0 (CPU ~2 s) | **0.00** | local CPU |
+| 2026-11-23 | N2 | N09 (Part C, 78 H04 clips) | — | 0 (CPU ~2 s) | **0.00** | local CPU |
+
+**N2 spend: 0.00 USD.** Track N total after N2: **4.45 USD** of its 30 USD ceiling; the 25 USD
+ceiling of this handoff is untouched (24.94 USD unspent).
+
+## Track N3 — path-anchored start (2026-11-24)
+
+Ceiling for this track: **15 USD** (handoff 29). Nothing was estimated above 5 USD because nothing
+needed a GPU: every N3 number is a CPU reanalysis of the stored Track N truth, reader scores and
+DPVO poses, the UZH mocap truth and the TII mocap CSVs. No Modal app, volume or R2 write was
+created, and no long job was run detached.
+
+| date | track | job | GPU | hours | USD | notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-24 | N3 | N3A anchor availability (200 clips + 14 UZH + 8 TII) | — | 0 (CPU ~20 s) | **0.00** | local CPU |
+| 2026-11-24 | N3 | N3B anchored tiers (10 arms × 2 draws × 200 clips) | — | 0 (CPU ~12 s) | **0.00** | local CPU |
+| 2026-11-24 | N3 | N3C drift flag (2 draws, 200 clips) | — | 0 (CPU ~17 s) | **0.00** | local CPU |
+| 2026-11-24 | N3 | N3D fallback coverage | — | 0 (CPU ~2 s) | **0.00** | local CPU |
+
+**N3 spend: 0.00 USD.** No billing check was needed (`modal billing report` covers only Modal
+spend, and no Modal resource was created or used). Track N total across N, N2 and N3: **4.45 USD**.
+
+## Track P — rate consistency and thrust envelope (2026-11-25)
+
+Ceiling for this track: **3 USD** (handoff 30). Nothing was estimated above 5 USD because nothing
+needed a GPU: P0, P1 and P2 are CPU reanalyses of stored truth paths, stored DPVO rotations and
+the sim manifest. No Modal app, volume or R2 write was created and no detached job was run.
+
+| date | track | job | GPU | hours | USD | notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | P | P0 error budget (220 units, 8 noise draws) | — | 0 (CPU ~160 s) | **0.00** | local CPU |
+| 2026-11-25 | P | P1 Check B (454 units incl. 234 generated) | — | 0 (CPU ~50 s) | **0.00** | local CPU |
+| 2026-11-25 | P | P2 envelope (20 real flights, 222 paths) | — | 0 (CPU ~11 s) | **0.00** | local CPU |
+
+**P spend: 0.00 USD** of the 3 USD ceiling. No billing check was needed.
+
+## Track S — drift-robust Check B (2026-11-29)
+
+Ceiling for this track: **3 USD** (handoff 35). Nothing needed a GPU: S1 is a reanalysis of
+stored truth paths, stored DPVO rotations and the sim manifest. No Modal app, volume or R2 write
+was created and no detached job was run.
+
+| date | track | job | GPU | hours | USD | notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 | S | S1 five variants + controls + 45° diagnosis (454 units) | — | 0 (CPU ~3.5 min) | **0.00** | local CPU |
+| 2026-11-29 | S | S1 secondary (LOO, mount strata, step errors, mount control) | — | 0 (CPU ~35 s) | **0.00** | local CPU |
+
+**S spend: 0.00 USD** of the 3 USD ceiling. No billing check was needed.

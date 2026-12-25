@@ -63,6 +63,9 @@ results; none of them runs an experiment.
 | N05 | C2 and coherence on the propagated lean, all 200 simulated dev clips, level-body start, no oracle/reader | N | `track-n-rotation` | `results/n05/` | N05 |
 | N06 | 30°/45° mount drift: resolution and two-view relative-pose estimator | N | `track-n-rotation` | `results/n06/` | N06 |
 
+| N07 | F0 and M04 sign tiers on the propagated lean, all 200 dev clips; level/reader/oracle/2° starts; family × mount stratification | N2 | `track-n2-sim-tiers` | `results/n2/n07/` | N2A |
+| N08 | Part B(iii): two-draw robust aggregation against the high-mount drift | N2 | `track-n2-sim-tiers` | `results/n2/n08/` | N2B |
+| N09 | Part C: information-matched start and relative/absolute decomposition for the SolarWM comparison | N2 | `track-n2-sim-tiers` | `results/n2/n09/` | N2C |
 R2 prefixes are `track-a/`, `track-a/a2/`, `track-b/`, `track-c/`, `track-d/`, `track-e/`, `track-h/`, `track-h2/`
 (counts and bytes: `report/data/r2_counts.json`, measured 2026-11-15; verified read-only again
 during consolidation — see `docs/DATA.md` for the current status of listing access).
@@ -697,3 +700,117 @@ confirmatory Check A run.
 | T01c | caches: the frozen GeoCalib reader rows and DPVO c2w poses on every delivered clip | `results/t01/depicted/`, DPVO `.npz` on the volume | T1 | same |
 | T01d | the manifest and cost table: sha256, decoded frame counts, per-clip seconds, USD per clip | `results/t/manifest.csv`, `results/t/cost_table.md` | T1 | same |
 | T01e | one-attempt replacement for LingBot-World | `reports/T1_*` section 4, ledger | T1 | same |
+---
+
+## Track N2 — verdict tiers on the propagated lean over the simulated set (branch `track-n2-sim-tiers`)
+
+Extends Track N (round 3). CPU reanalysis of the Track N caches; no new GPU job. Held-out clips
+never read.
+
+| ID | experiment | stored results | report | configs |
+| --- | --- | --- | --- | --- |
+| N07 | F0 + M04 sign + C2 + coherence on the propagated lean over the 200 dev clips; reader / level / reader-start / oracle / oracle+2° starts; family × mount strata; pre-registered numeric success criteria | `results/n2/n07/{per_clip,census,curve}.csv`, `summary.json` | `reports/N2A_verdict_tiers_propagated_f0.md` | `n07_sim_tiers_prereg.yaml`, `n07_sim_tiers_prereg_amend_a.yaml` |
+| N08 | Part B(iii): two-draw robust aggregation of the oracle-start drift, per mount | `results/n2/n08/{per_clip.csv,summary.json}` | `reports/N2B_mount_drift_draw_aggregation.md` | `n08_mount_draws_prereg.yaml` |
+| N09 | Part C: the SolarWM comparison's start, horizon and like-for-like status; relative vs absolute errors with a reader start | `results/n2/n09/{per_clip.csv,summary.json}` | `reports/N2C_part4_provenance.md` | `n09_part4_provenance_prereg.yaml` |
+
+Regenerate (all CPU, seconds, zero spend):
+
+```
+PYTHONPATH=. python experiments/n07_sim_tiers.py
+PYTHONPATH=. python experiments/n08_mount_draws.py
+PYTHONPATH=. python experiments/n09_part4_provenance.py
+```
+
+Headline: at a matched 8/80 pooled feasible false-reject, F0 detects 13/27 removals on the
+reader-start propagated arm against the reader's 22/27 (forest 4/9 against 9/9), so the
+pre-registered forest criterion fails; the high-mount criterion passes (13/13 vs 13/13 at 8/40).
+The propagated arm's F0 cut (16–18°) is set by a 45° feasible tail (5–6 of 80 clips above 20°)
+that the reader does not have. A reader start imports the forest bias (forest feasible median 8.4°
+against 8.7°); a 2° external attitude behaves like the oracle (2.5° vs 1.7°) and matches the
+reader's forest curve. The M04 sign tier is bimodal (feasible scores 0 or 1) and cannot run at a
+5–10 % budget. Two-draw averaging does not meet its pre-registered reduction. Part D is gated off.
+
+## Track N3 — path-anchored start for the propagated lean (branch `track-n3-anchored-start`)
+
+Extends Track N2. The question: can the start attitude come from the path instead of the pixels?
+A quiet window in the trajectory forces a near-zero lean, so the thrust axis is vertical and the
+world-up in the camera is `R_cb^T e3`; the existing propagation then runs forward and backward from
+that frame. CPU reanalysis of the Track N truth, reader scores and DPVO poses; **no GPU job, no new
+reader run, zero spend**. Held-out clips never read.
+
+| ID | experiment | stored results | report | configs |
+| --- | --- | --- | --- | --- |
+| N3A | anchor availability and accuracy from ground truth alone (no video): implied-tilt windows at 2/4/6 deg x 1 s, selection, anchor error, model check, 200 dev clips + 14 UZH sequences + 8 TII flights | `results/n3/n3a/{windows.csv,surface.csv,summary.json}` | `reports/N3A_anchor_availability.md` | `n3a_anchor_prereg.yaml`, `n3a_amendment_a.yaml` (derivative pipeline), `n3a_amendment_b.yaml` (airborne requirement) |
+| N3B | F0 / C2 / R on the anchor-propagated lean over the 200 dev clips; `anchor1`/`_P2`/`_P3`/`anchor_multi` plus oracle-window and the N2A reference arms; matched 8/80, 5/7/10 curve; pre-registered criteria | `results/n3/n3b/{per_clip.csv,per_clip_draw2.csv,summary.json}` | `reports/N3B_anchored_tiers.md` | `n3b_anchored_tiers_prereg.yaml` |
+| N3C | label-free reliability flag for the 20 deg drift tail (`jit`, `spike`, `rough`, `cover`, two-draw disagreement) at 5/10/20 % budgets, with the after-abstaining operating point | `results/n3/n3c/{flags.csv,sensitivity.csv,summary.json}` | `reports/N3C_drift_flag.md` | `n3c_drift_flag_prereg.yaml` |
+| N3D | Part D fallbacks: what the verdict is for a clip with no anchor (abstain), coverage cost by family/mount/condition | `results/n3/n3d/{coverage.csv,summary.json}` | `reports/N3D_no_anchor_fallbacks.md` | — (rule in the N3A/N3B pre-registrations) |
+| N3-chk | machine checks of every headline report number against the stored results (107 checks) | — | — | — |
+
+Regenerate (all CPU, under a minute total, zero spend):
+
+```
+PYTHONPATH=. pixi run python experiments/n3a_anchor.py
+PYTHONPATH=. pixi run python experiments/n3b_anchored_tiers.py
+PYTHONPATH=. pixi run python experiments/n3c_drift_flag.py
+PYTHONPATH=. pixi run python experiments/n3d_fallbacks.py
+PYTHONPATH=. pixi run python experiments/n3_checks.py   # 107 checks against the report numbers
+```
+
+Headline: the anchor gate **fails on availability** — 9/200 dev clips, 0/131 dynamic clips, 3/26
+feasible forest clips at 2 deg / 1 s (0/14 UZH and 0/8 TII once rests on a support are excluded) —
+so Part B is descriptive. Where an anchor exists it is the most accurate lean in the study (F0
+0.03 deg on the 16 anchored feasible clips against the reader's 1.17 and a reader start's 1.08,
+within 0.01 deg of an oracle start), yet it detects 6/27 removals at the matched 8/80 because no
+forest removal and none of the six drift-tail clips has an anchor. The drift tail is half
+predictable from one pose draw (3/6 at a 10 % abstention budget), which lets the oracle arm's cut
+fall from 16.4 to 10.9 deg.
+
+## Track P — rate consistency and thrust envelope (2026-11-25, branch `track-p-rate-envelope`)
+
+| id | what | results | report | pre-registration |
+| --- | --- | --- | --- | --- |
+| P0 | error budget for the body-rate check on ground truth + synthetic noise matched to the measured DPVO step error; required-rate distribution; minimum detectable rate error; the stop rule | `results/p/p0/{budget.csv,stop_rule.csv,scale_sweep.csv,summary.json}` | `reports/P0_error_budget.md` | `p0_error_budget_prereg.yaml` |
+| P1 | Check B on video rotation: 200 dev sim clips (draw 1), the null edit (draw 2), the yaw control, the four outdoor UZH sequences leave-one-out, the six TII development flights, and the 234 SolarWM clips | `results/p/p1/{per_clip.csv,windows.csv,summary.json}` | `reports/P1_rate_consistency.md` | `p1_rate_consistency_prereg.yaml` |
+| P2 | Check C: thrust-envelope admissibility of the commanded path (physics + leave-one-flight-out data envelope), 20 real flights, 200 sim paths, 22 H04 paths, the 13 thrust-limit defects | `results/p/p2/{real_flights.csv,paths.csv,summary.json}` | `reports/P2_envelope_gate.md` | `p2_envelope_prereg.yaml` |
+
+Regenerate (CPU, about 4 minutes total, zero spend):
+
+```
+PYTHONPATH=. pixi run python experiments/p0_error_budget.py
+PYTHONPATH=. pixi run python experiments/p1_rate_consistency.py
+PYTHONPATH=. pixi run python experiments/p2_envelope_gate.py
+PYTHONPATH=. pixi run python experiments/p_checks.py
+```
+
+Headline: the body-rate check has signal on real and simulated flight wherever the rotation
+extractor is stable — at the 0°/15° simulated mounts it detects 6/6 removals, 4/10 mirrors and
+16/16 scale defects at a 1/21 false-reject, and no outdoor forward UZH sequence is rejected — but
+the pre-registered pooled 5 % operating point is set by the 30°/45° mount DPVO drift (feasible
+median 10.2 and 16.5 deg/s, threshold 40.2 deg/s), where detection collapses to 2/19, 1/16 and
+0/22. The mirrored roll is invisible to a rate check even with a perfect extractor. The
+path-envelope check detects 13/13 path-side defects at 0/80 false positives but its 60°/2.0 g
+physics bound rejects 11/20 real flights, i.e. it is a dataset design envelope, not a physical one.
+
+## Track S — drift-robust Check B (2026-11-29, branch `track-s-drift-robust-b`)
+
+| id | what | results | report | pre-registration |
+| --- | --- | --- | --- | --- |
+| S1 | five gauge variants for Check B on the 200 dev sim clips and the four outdoor UZH sequences: B_0 (P1 reference), B_a (clip increments-only gauge), B_b (2 s axis gauge), B_c (jit abstention), B_d (2 s rate gauge); yaw/null controls; 45°-down drift-vs-mount diagnosis; 234 SolarWM clips | `results/s/s1/{per_clip.csv,windows.csv,segments.csv,uzh_45_diagnosis.json,secondary.json,summary.json}` | `reports/S1_drift_robust_b.md` | `s1_drift_robust_b_prereg.yaml` |
+
+Regenerate (CPU, about 4 minutes, zero spend):
+
+```
+PYTHONPATH=. pixi run python experiments/s1_drift_robust_b.py
+PYTHONPATH=. pixi run python experiments/s1_secondary.py
+PYTHONPATH=. pixi run python experiments/s_checks.py
+```
+
+Headline: the per-clip gauge's 30°/45° failure is drift (axis residual 6.3°/17.0° → 1.1°/2.7° with
+a 2 s gauge) and the windowed gauge lifts pooled dynamic detection at 4/80 from 2/16 removals, 1/16
+mirrors, 0/21 scale to 14/16, 5/16, 10/21. It still fails the 70 % scale and 40 % mirror bars: after
+windowing the 45° residual is at the extractor's 11.0 deg/s increment-noise floor. The real
+forward-only false-reject is 13.0 % on `outdoor_forward_5` (7/54), correcting P1's 1.9 % (which used
+a threshold inflated by the broken 45°-down rig). No variant passes, so Check B remains a
+stable-mount-only check (0°/15°: 1/21 false-reject, 3/3 removals, 4/10 mirrors, 16/16 scale).
+The local gauge is, however, a much better partial-interval detector (2/3 at 25 %, 3/4 at 50 %,
+IoU 0.61/0.78) than G06's residual scan (0/5, 1/5).
