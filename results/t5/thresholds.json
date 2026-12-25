@@ -1,0 +1,17 @@
+{
+ "r2_auc30_translation_rule": {
+  "rule": "1 - auc30_trans <= 0.29",
+  "threshold": 0.29,
+  "source": "reports/R2_generated_pass_fail.md"
+ },
+ "r2_rotation_error_rule": {
+  "rule": "rot_med_deg <= q90 over real feasible clips (results/r/pose_real.csv condition == 'real')",
+  "threshold_deg": 68.55809526930082,
+  "n_real_clips": 82,
+  "note": "R2 report gives no numeric rotation-error line; its real-flight 10% false-reject rule applied to the rotation-error column"
+ },
+ "gain_band": [
+  0.5,
+  1.5
+ ]
+}

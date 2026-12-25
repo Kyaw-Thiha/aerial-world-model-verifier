@@ -1,0 +1,378 @@
+{
+ "thresholds": {
+  "r2_auc30_translation_rule": {
+   "rule": "1 - auc30_trans <= 0.29",
+   "threshold": 0.29,
+   "source": "reports/R2_generated_pass_fail.md"
+  },
+  "r2_rotation_error_rule": {
+   "rule": "rot_med_deg <= q90 over real feasible clips (results/r/pose_real.csv condition == 'real')",
+   "threshold_deg": 68.55809526930082,
+   "n_real_clips": 82,
+   "note": "R2 report gives no numeric rotation-error line; its real-flight 10% false-reject rule applied to the rotation-error column"
+  },
+  "gain_band": [
+   0.5,
+   1.5
+  ]
+ },
+ "h04": {
+  "n_clips": 234,
+  "failures": {
+   "fov122": 0,
+   "fov90": 0
+  },
+  "total_per_arm": {
+   "A_flatness": 78,
+   "B_level": 78,
+   "C_mirrored_roll": 78
+  },
+  "eligible_per_arm_by_focal": {
+   "fov122": {
+    "A_flatness": 72,
+    "B_level": 72,
+    "C_mirrored_roll": 72
+   },
+   "fov90": {
+    "A_flatness": 72,
+    "B_level": 72,
+    "C_mirrored_roll": 72
+   }
+  },
+  "paths_eligible_by_focal": {
+   "fov122": 20,
+   "fov90": 20
+  },
+  "median_gains_by_focal": {
+   "fov122": {
+    "A_flatness": {
+     "reader_gain": 0.8703145015654021,
+     "reader_roll_gain": 0.620046771335454,
+     "cam_gain": 0.8887015210687497,
+     "cam_roll_gain": 0.8189291711598831
+    },
+    "B_level": {
+     "reader_gain": 0.01136429484231319,
+     "reader_roll_gain": 0.0014019701254334082,
+     "cam_gain": -0.00036967817288002537,
+     "cam_roll_gain": -0.002831005898932085
+    },
+    "C_mirrored_roll": {
+     "reader_gain": 0.3514526530588087,
+     "reader_roll_gain": -0.579499718251984,
+     "cam_gain": 0.373321574683848,
+     "cam_roll_gain": -0.7862597107366099
+    }
+   },
+   "fov90": {
+    "A_flatness": {
+     "reader_gain": 0.8703145015654021,
+     "reader_roll_gain": 0.620046771335454,
+     "cam_gain": 0.8780040627043373,
+     "cam_roll_gain": 0.7478035272617258
+    },
+    "B_level": {
+     "reader_gain": 0.01136429484231319,
+     "reader_roll_gain": 0.0014019701254334082,
+     "cam_gain": -0.0029394369112366323,
+     "cam_roll_gain": -0.011453272368158705
+    },
+    "C_mirrored_roll": {
+     "reader_gain": 0.3514526530588087,
+     "reader_roll_gain": -0.579499718251984,
+     "cam_gain": 0.287309779477182,
+     "cam_roll_gain": -0.7287166831889631
+    }
+   }
+  }
+ },
+ "t01": {
+  "common_eligible_by_focal": {
+   "fov122": 105,
+   "fov90": 105
+  },
+  "paths_common_eligible_fov122": 33,
+  "failures": {
+   "fov122": 0,
+   "fov90": 0
+  },
+  "camera_gain_max_abs_diff_vs_second_method_fov122": 4.9087319536192386e-05,
+  "n_checked_against_second_method": 105
+ },
+ "primary_h04_auroc": {
+  "fov122|correct_vs_level|a_rot_command": {
+   "auroc": 0.41473765432098764,
+   "lo": 0.3423624707444414,
+   "hi": 0.48800331863053975,
+   "role": "baseline"
+  },
+  "fov122|correct_vs_level|b_auc30": {
+   "auroc": 0.42920524691358025,
+   "lo": 0.35651341597796143,
+   "hi": 0.5005373365151704,
+   "role": "baseline"
+  },
+  "fov122|correct_vs_level|b_auc30_trans": {
+   "auroc": 0.49016203703703703,
+   "lo": 0.3973908163265306,
+   "hi": 0.5769920213411974,
+   "role": "baseline"
+  },
+  "fov122|correct_vs_level|b_auc30_rot": {
+   "auroc": 0.39467592592592593,
+   "lo": 0.32297495726495723,
+   "hi": 0.4677922453703703,
+   "role": "baseline"
+  },
+  "fov122|correct_vs_level|c_rot_required": {
+   "auroc": 0.5470679012345679,
+   "lo": 0.474724637473217,
+   "hi": 0.6301267605428363,
+   "role": "baseline"
+  },
+  "fov122|correct_vs_level|d_reader_gain": {
+   "auroc": 0.9944058641975309,
+   "lo": 0.9807160940210183,
+   "hi": 1.0,
+   "role": "primary"
+  },
+  "fov122|correct_vs_level|d_reader_roll": {
+   "auroc": 0.917034236504936,
+   "lo": 0.8336453392290368,
+   "hi": 0.9855595988237764,
+   "role": "secondary"
+  },
+  "fov122|correct_vs_level|d_reader_dist": {
+   "auroc": 0.9940200617283951,
+   "lo": 0.9800457422654105,
+   "hi": 1.0,
+   "role": "secondary"
+  },
+  "fov122|correct_vs_level|d_cam_gain": {
+   "auroc": 1.0,
+   "lo": 1.0,
+   "hi": 1.0,
+   "role": "primary"
+  },
+  "fov122|correct_vs_level|d_cam_roll": {
+   "auroc": 0.9640831758034026,
+   "lo": 0.904081712698952,
+   "hi": 1.0,
+   "role": "secondary"
+  },
+  "fov122|correct_vs_level|d_cam_dist": {
+   "auroc": 0.9984567901234568,
+   "lo": 0.9946666666666667,
+   "hi": 1.0,
+   "role": "secondary"
+  },
+  "fov122|correct_vs_mirrored|a_rot_command": {
+   "auroc": 0.4050925925925926,
+   "lo": 0.3441813675213675,
+   "hi": 0.45704219515993755,
+   "role": "baseline"
+  },
+  "fov122|correct_vs_mirrored|b_auc30": {
+   "auroc": 0.45167824074074076,
+   "lo": 0.3990222588020119,
+   "hi": 0.5086137497374501,
+   "role": "baseline"
+  },
+  "fov122|correct_vs_mirrored|b_auc30_trans": {
+   "auroc": 0.5256558641975309,
+   "lo": 0.4610375059803029,
+   "hi": 0.5904759000994796,
+   "role": "baseline"
+  },
+  "fov122|correct_vs_mirrored|b_auc30_rot": {
+   "auroc": 0.4115547839506173,
+   "lo": 0.34239903503725616,
+   "hi": 0.4727783564814815,
+   "role": "baseline"
+  },
+  "fov122|correct_vs_mirrored|c_rot_required": {
+   "auroc": 0.5239197530864198,
+   "lo": 0.46122643508992534,
+   "hi": 0.5952041017888636,
+   "role": "baseline"
+  },
+  "fov122|correct_vs_mirrored|d_reader_gain": {
+   "auroc": 0.8072916666666666,
+   "lo": 0.7181177273682,
+   "hi": 0.8971556290174472,
+   "role": "secondary"
+  },
+  "fov122|correct_vs_mirrored|d_reader_roll": {
+   "auroc": 0.9884478050829658,
+   "lo": 0.9692617787855883,
+   "hi": 1.0,
+   "role": "primary"
+  },
+  "fov122|correct_vs_mirrored|d_reader_dist": {
+   "auroc": 0.7544367283950617,
+   "lo": 0.6299295500459137,
+   "hi": 0.8673575213675214,
+   "role": "secondary"
+  },
+  "fov122|correct_vs_mirrored|d_cam_gain": {
+   "auroc": 0.8323688271604939,
+   "lo": 0.7458464608275572,
+   "hi": 0.9122085048010974,
+   "role": "secondary"
+  },
+  "fov122|correct_vs_mirrored|d_cam_roll": {
+   "auroc": 0.9968494013862634,
+   "lo": 0.9909682839739551,
+   "hi": 1.0,
+   "role": "primary"
+  },
+  "fov122|correct_vs_mirrored|d_cam_dist": {
+   "auroc": 0.7918595679012346,
+   "lo": 0.6635148147283787,
+   "hi": 0.8939393939393939,
+   "role": "secondary"
+  }
+ },
+ "primary_h04_as_well_fov122": {
+  "correct_vs_level|a_rot_command_vs_d_reader_gain": {
+   "diff": -0.5796682098765432,
+   "lo": -0.6533333333333333,
+   "hi": -0.5082965763495064,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_level|a_rot_command_vs_d_cam_gain": {
+   "diff": -0.5852623456790124,
+   "lo": -0.6576375292555585,
+   "hi": -0.5119966813694603,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_level|b_auc30_vs_d_reader_gain": {
+   "diff": -0.5652006172839505,
+   "lo": -0.6388888888888888,
+   "hi": -0.49506079395085073,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_level|b_auc30_vs_d_cam_gain": {
+   "diff": -0.5707947530864197,
+   "lo": -0.6434865840220385,
+   "hi": -0.49946266348482965,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_level|b_auc30_trans_vs_d_reader_gain": {
+   "diff": -0.5042438271604939,
+   "lo": -0.5994583368161379,
+   "hi": -0.4156413039485767,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_level|b_auc30_trans_vs_d_cam_gain": {
+   "diff": -0.509837962962963,
+   "lo": -0.6026091836734694,
+   "hi": -0.42300797865880246,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_level|b_auc30_rot_vs_d_reader_gain": {
+   "diff": -0.5997299382716049,
+   "lo": -0.672107480812838,
+   "hi": -0.5280029197283022,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_level|b_auc30_rot_vs_d_cam_gain": {
+   "diff": -0.6053240740740741,
+   "lo": -0.6770250427350427,
+   "hi": -0.5322077546296298,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_level|c_rot_required_vs_d_reader_gain": {
+   "diff": -0.4473379629629629,
+   "lo": -0.5192889197530864,
+   "hi": -0.36730546572443806,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_level|c_rot_required_vs_d_cam_gain": {
+   "diff": -0.45293209876543206,
+   "lo": -0.525275362526783,
+   "hi": -0.36987323945716366,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_mirrored|a_rot_command_vs_d_reader_roll": {
+   "diff": -0.5818105440033607,
+   "lo": -0.6496800644964981,
+   "hi": -0.5200609410430839,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_mirrored|a_rot_command_vs_d_cam_roll": {
+   "diff": -0.5902121403066583,
+   "lo": -0.6538683796296296,
+   "hi": -0.5343364763114516,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_mirrored|b_auc30_vs_d_reader_roll": {
+   "diff": -0.5350766645662677,
+   "lo": -0.5945742312528578,
+   "hi": -0.47520661157024796,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_mirrored|b_auc30_vs_d_cam_roll": {
+   "diff": -0.5434782608695652,
+   "lo": -0.5995482300716355,
+   "hi": -0.4862626756226541,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_mirrored|b_auc30_trans_vs_d_reader_roll": {
+   "diff": -0.46208779668136946,
+   "lo": -0.5311226908541195,
+   "hi": -0.39340474690191135,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_mirrored|b_auc30_trans_vs_d_cam_roll": {
+   "diff": -0.4704893929846671,
+   "lo": -0.5374253902662994,
+   "hi": -0.40348328837437797,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_mirrored|b_auc30_rot_vs_d_reader_roll": {
+   "diff": -0.5718336483931947,
+   "lo": -0.6485879335311153,
+   "hi": -0.5026450025504846,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_mirrored|b_auc30_rot_vs_d_cam_roll": {
+   "diff": -0.5802352446964925,
+   "lo": -0.6528607755880483,
+   "hi": -0.5161100346565848,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_mirrored|c_rot_required_vs_d_reader_roll": {
+   "diff": -0.4574669187145558,
+   "lo": -0.5180466512345678,
+   "hi": -0.3887293944971033,
+   "as_well": false,
+   "d_role": "primary"
+  },
+  "correct_vs_mirrored|c_rot_required_vs_d_cam_roll": {
+   "diff": -0.4658685150178534,
+   "lo": -0.5274755555555555,
+   "hi": -0.3937996031746032,
+   "as_well": false,
+   "d_role": "primary"
+  }
+ }
+}
