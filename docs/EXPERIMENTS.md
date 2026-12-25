@@ -632,3 +632,36 @@ works on the rendered clips and not on real low-altitude footage.
 Data: volume `awmv-v-data` (`v_frames/`, `recon/`), local `data/v/` (frames, units table, the 16
 ANWM and 18 SolarWM climb-clip inputs), R2 not used (credentials rejected, see
 `docs/decisions.md` [V]). Spend **5.02 USD** of the 15 USD ceiling.
+## Track X — final pipeline, generator breadth and one-shot held-out (branch `track-x-final-pipeline`, off `main` `8f404af`)
+
+Handoff 32. Stage 1 runs now; Stages 2-4 are gated on Track P and Track V decision reports and
+were not started (see `docs/X_STATE.md`).
+
+| ID | experiment | stored results | report | configs |
+| --- | --- | --- | --- | --- |
+| X01a | the common path set: 25 paths on four models' native grids, design-verified, per-model inputs | `results/x01/paths.npz`, `results/x01/paths_summary.json` | X1 | `x01_common_paths_prereg.yaml` |
+| X01b | generation: ANWM, LingBot-World (NF4), SolarWM-5B, SANA-WM (new) on the common set | `results/x01/runs/`, Modal `awmv-x-results:/x01/` | X1 | same |
+| X01c | the frozen reader on every generated clip and the tilt-fidelity statistic | `results/x01/depicted/`, `results/x01/score.json` | X1 | same |
+
+Regenerate: `bash scripts/x01_run.sh` (path build is CPU, generation and readers are Modal),
+then `bash scripts/x01_pull.sh` and `pixi run python experiments/x01_score.py`.
+
+## Track Q — start attitude, start error and the gain's power (branch `track-q-start-power`, off `track-x-final-pipeline` `42a0b9e`)
+
+Handoff 33. CPU only; every rotation is a cached artefact (N05 sim, N01 UZH, N04 generated);
+no Modal app, no generation, no new reader pass. Pre-registration
+`configs/q_start_power_prereg.yaml` (sha256 `cd105f0f…`) at `58b1b9f`, before any number.
+
+| ID | experiment | stored results | report | configs |
+| --- | --- | --- | --- | --- |
+| Q1 | start-attitude audit: conditioning frame and start mechanism per population, hover test on every commanded path, start assumed by each earlier analysis, oracle-start flags | `results/q/q1/summary.json`, `tables.md` | `reports/Q1_start_audit.md` | `q_start_power_prereg.yaml` |
+| Q2 | injected start errors 0/2/5/10 deg x 5 draws on the 200 dev sim clips (matched and fixed thresholds, forest and 30/45 strata), the UZH 60-frame blocks, the hover reality of the real flights, and the tilt gain on H04 arm A | `results/q/q2/{sim,uzh,hover,generated_gain}.json`, `per_clip_*.csv`, `azimuths.csv`, `tables.md` | `reports/Q2_start_sensitivity.md` | same |
+| Q3 | the gain's error budget (naive vs 0.56 s block SE), the stop rule, four estimator variants with power/coverage, and the generated-video power curve | `results/q/q3/{budget,power,generated_power}.json` | `reports/Q3_gain_power.md` | same |
+| Q4 | ANWM's 1.53 null diagnosed, the same-estimator null for all three generators, and the range rule with its controls | `results/q/q4/anwm_null.json` | `reports/Q4_anwm_null.md` | same |
+
+Regenerate (all CPU, about 4 minutes):
+`PYTHONPATH=. pixi run python experiments/q1_start_audit.py`,
+`... q2_start_sensitivity.py --part sim|uzh|hover`, `... q2b_generated_gain.py` (first
+`experiments/h04_paths.py --out results/q/cache/h04_paths`), `... q2_tables.py`,
+`... q3_gain_power.py --part budget|power`, `... q3b_generated_power.py`,
+`... q4_anwm_null.py`.

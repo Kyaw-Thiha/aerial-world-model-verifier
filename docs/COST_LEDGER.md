@@ -377,3 +377,39 @@ apps in the same window belong to other tracks and are excluded).
 
 **Track V total: 5.02 USD** against the 15 USD ceiling (`modal billing report` by app name: `awmv-v-recon` 4.83, `awmv-v-render` 0.19). No R2 object and no storage was
 used beyond the `awmv-v-data` volume (frames ~1.2 GB, recon ~200 MB).
+## Track X — common path set and generator breadth (2026-11-25)
+
+Ceiling 35 USD; Stage 1 capped at 30. Estimate posted before any job in
+`configs/x01_common_paths_prereg.yaml`: 20.5 USD (SolarWM 3.3, ANWM 1.8, LingBot 3.6, SANA 8.0
+cap, readers 1.0).
+
+| date | track | job | GPU | hours | USD | notes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-25 | X | SANA-WM image build, DiT + LTX-2 VAE + Gemma-2-2B-IT download (18 GB) | CPU 16 | ~0.5 | ~0.5 | volume `awmv-x-weights`; two duplicate copies of the DiT landed (the download function was re-entered by an argument default) |
+| 2026-11-25 | X | SANA-WM probe, 3 clips (2 of them the same path's two scenes) | A100-80GB | 0.05 | 0.13 | 20 steps, stage 1, 32 s sampling + 3 s VAE per clip |
+| 2026-11-25 | X | SolarWM-5B, draw 42, 26 clips in 4 parallel sub-batches | A100-80GB | 1.5 (4 x 330-345 s wall) | 3.75 | 0.10 USD per clip at list price |
+| 2026-11-25 | X | SolarWM-5B, draw 43, 8 reference paths in 2 sub-batches | A100-80GB | 0.3 | 0.75 | 0.09 per clip |
+| 2026-11-25 | X | ANWM, 26 clips in one A10G container | A10 | 1.55 | 1.70 | 212 s per clip (13.4 s per frame) measured; the job ran 5,568 s wall |
+| 2026-11-25 | X | LingBot-World NF4, three launches, **no clip** | A100-80GB | ~3.0 | ~7.5 | two interface failures (intrinsics shape) then a long model load; the largest single line of this track and a pure loss |
+| 2026-11-25 | X | SANA-WM full campaign, 24 clips over 4 shards | A100-80GB | 1.6 | 4.0 | ~6 min per clip per shard (the model reloads per subprocess and dominates) |
+| 2026-11-25 | X | frozen readers: SolarWM 26+8, SANA 22, ANWM 24 clips (three passes) | A10 | 0.70 | 0.77 | 0.009-0.03 USD per 81-frame clip; the ANWM set was re-read after its job finished |
+| 2026-11-25 | X | contact sheets (labelling kit) | CPU 4 | 0.06 | 0.01 | 27 sheets written, rebuilt after the full clip set landed |
+
+**Track X Stage-1 total (actual): USD 13.62**, from `modal billing report --start 2026-11-25
+--end 2026-11-26 --json` by app: SANA-WM 5.61, LingBot 3.58, SolarWM 1.85, ANWM 1.81, readers 0.77.
+That is 45 % of the 30 USD Stage-1 cap and 39 % of the 35 USD track ceiling. The wall-time estimate
+above (18.4 USD) overstated the billing by 1.5x, consistent with the project's note that wall-time
+arithmetic overstates real spend. LingBot's 3.58 USD bought no clip; that is recorded rather than
+absorbed. Stage 4 (5 USD) was not spent because the held-out pass was not run
+(`reports/X3_heldout_frozen_evaluation.md`).
+
+## Track Q — start attitude and gain power (2026-11-29)
+
+| date | track | job | GPU | hours | USD | note |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 | Q | Q1-Q4: start audit, start-error injection, gain power, ANWM null — CPU only | none | ~0.5 | **0.00** | cached rotations only (N05 `data/n05/poses`, N01 `data/n01/poses/uzh`, N04 `data/n04/poses/gen/fov90`); no Modal app, no generation, no reader pass |
+| — | Q | *not run, priced for the next wave*: test-time yaw averaging needs 76 camera-model clips regenerated + readers | A100-80GB | 2-4 | ~8.5 | 0.08-0.10 USD per clip at the measured X1 rate, plus reader passes |
+
+**Track Q total (actual): USD 0.00** of a 3.00 USD ceiling (0 %). The only future spend this
+track identified is the yaw-averaging regeneration above and a rest-segment regeneration of the
+common path set (about 8 USD), neither of which it ran.

@@ -340,3 +340,30 @@ Nothing is written to R2 (the R2 credentials in `.env` were rejected with
 Commands: `experiments/v_stage_frames.py` (+ `--uzh-all`), `experiments/v_stage_generated.py`,
 `experiments/v_stage_defects.py`, `remote/v_recon.py`, `remote/v_render.py`,
 `experiments/v00_feasibility.py`, `experiments/v10_score.py`.
+## 18. Track X — common path set and generator breadth (2026-11-25)
+
+| location | contents |
+| --- | --- |
+| git `results/x01/paths.npz`, `results/x01/paths_summary.json` | every commanded path on every model's frame grid (pos, vel, acc, yaw, roll, pitch, tilt, lean_req, tilt_req) plus the design checks |
+| git `results/x01/depicted/` | the frozen reader's per-frame rows for every generated clip |
+| git `results/x01/score.json`, `score_table.md` | the tilt-fidelity statistic, its cluster bootstrap, the null and the pairwise model differences |
+| git `results/x01/runs/` | each generation run's JSON (per-clip seconds, frames, VRAM, seed) and manifest |
+| local `data/x01/<model>/<path>__S*/` | per-model inputs (first frame in the model's native geometry, camera poses, intrinsics, prompt, meta); rebuild with `experiments/x01_common_paths.py` |
+| Modal `awmv-x-results:/x01/<model>/<tag>/<clip>/` | `clip.mp4`, `frames/*.png`, `manifest.json` |
+| Modal `awmv-x-weights` | SANA-WM Stage-1 DiT + LTX-2 VAE (`/sana`) and the Gemma-2-2B-IT text encoder (`/hf`); the other three models reuse `awmv-b-weights`, `awmv-h-weights` and `awmv-h2-weights` read-only |
+
+Nothing was written to R2 in Stage 1. The held-out simulated clips and the held-out TII flights
+were not read.
+
+## 8. Track Q additions (2026-11-29)
+
+Track Q added **no data**. It read cached artefacts only: `data/n05/{gt,scores,poses/sim200}`,
+`data/uzh/*/truth.npz`, `data/n01/poses/uzh`, `data/raw/tii/**/mocap_*.csv`,
+`data/n04/poses/gen/fov90`, `data/raw/anwm_full/3KA7…/traj_data.pkl`, `results/n04/clips.csv`,
+`results/h04/depicted_main/depicted.jsonl`, `results/x01/{paths.npz,paths_summary.json,depicted}`,
+`results/n02b/clips.csv`, `data/clips_v3`, `results/i02/manifest.csv`.
+
+New small outputs (all in git): `results/q/q1/`, `results/q/q2/` (JSON/CSV/MD only; the
+`results/**/*.npz` rule keeps arrays out), `results/q/q3/`, `results/q/q4/`, and the regenerated
+H04 path table at `results/q/cache/h04_paths/` (`.npz` is gitignored; regenerate with
+`pixi run python experiments/h04_paths.py --out results/q/cache/h04_paths`).

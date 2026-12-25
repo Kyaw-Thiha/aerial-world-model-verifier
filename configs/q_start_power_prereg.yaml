@@ -1,0 +1,288 @@
+# Q — start attitude, start error and the power of the gain estimate
+#
+# Handoff 33, Track Q.  Branch track-q-start-power from track-x-final-pipeline tip
+# (42a0b9e).  Written and committed BEFORE any Part-A/B/C/D number was computed.  Every
+# population below is development data: no held-out simulated clip (field_settlement,
+# coastal_cliff) and no held-out TII flight (13p, 07a) is read anywhere in this track.
+#
+# Frozen inputs verified at the start of the track (unchanged, read-only):
+#   configs/sim_splits_frozen.json  cdf66e28387178be9767a2da1f5f24cb4a5c6df2e7a1c013ecdaa6166c120dbd
+#   configs/sim_prereg.yaml         245b68bfb34991813636c224445e6d7ec683be0eedc8c2fe580ca6cee83e75fb
+#   configs/x_final_frozen.yaml     0d10597bd8b7d0528bb01a351716a85e73d7691d6667151e6e9d8f0eca9f6d67
+#   configs/g06_eval_frozen.yaml    615f228f40090abdf6fdc13aecaaa151cdaf4e59a79e069cb8bfaf8eda8b7a0f
+#   configs/coherence_frozen.yaml   tau_correlation 0.619653015661502 (read, not refit)
+
+prereg_version: 1
+date: 2026-11-29
+track: Q
+branch: track-q-start-power
+base: track-x-final-pipeline @ 42a0b9e
+handoff: "33 (Parts A-D)"
+
+# ===================================================================== conventions
+conventions:
+  frames: "world z-up, body FLU; lean l = (cos(phi) sin(theta), -sin(theta_roll)) in the
+           yaw-aligned frame, i.e. the horizontal part of the unit thrust axis.  Both sides of
+           every test are lean vectors; yaw is unconstrained."
+  k_d: 0.295            # /s, the frozen drag coefficient of the flatness model
+  g0: 9.80665
+  rng: "numpy.random.default_rng(1) everywhere; draw order fixed and recorded"
+  bootstrap: "5,000 replicates, path/scene/flight-clustered as named in each part;
+              fewer than 10 clusters is labelled descriptive, never a 95 % interval"
+  labelling: "every table cell is marked confirmatory (this file fixed the rule before the
+              number existed) or exploratory (chosen or read after a result)"
+
+# ===================================================================== PART A
+part_A_start_audit:
+  question: >
+    For every population this project scores, how was the conditioning frame and the start
+    attitude set, does the commanded path start from hover, and which start did the earlier
+    analysis assume?
+  populations:
+    - h04_solarwm: "234 generated clips (78 x 3 arms x 3 draws, plus 36 scene swaps and 2
+                    probes) of results/n04/clips.csv"
+    - x01_common_paths: "the 25-path common set of results/x01/paths_summary.json, three
+                         generators (solarwm, sana, anwm), + 2 scene swaps"
+    - real_uzh: "the 4 UZH outdoor sequences (3 forward, 45-down)"
+    - real_tii: "the 6 TII development flights (01a, 04a, 13a, 01p, 07p, 16p)"
+  hover_definition:
+    primary: >
+      A commanded path starts from hover when, at every sample of its first 0.5 s,
+      tilt_equiv(t) = atan( (|a_xy(t)| + k_d |v_xy(t)|) / g0 ) <= 2.0 deg.
+    why: >
+      2.0 deg is the smallest start-attitude error Part B injects and is below the 6-10 deg
+      smallest violation the check is expected to see (handoff), so a path that satisfies it
+      can be started from vertical without the start itself becoming a detectable tilt error.
+      Only the horizontal components enter: a vertical acceleration changes thrust magnitude,
+      not the thrust direction.
+    secondary: >
+      | |a + g e3 + k_d v| / g0 - 1 | <= 0.10 over the first 0.5 s (hover in the literal
+      sense).  Reported beside the primary; it does not change the primary label.
+    sampling: "the commanded path arrays of results/x01/paths.npz (camera models at 16 fps,
+              ANWM at 1 s) and the regenerated H04 path table (81 frames at 16 fps)"
+  conditioning_frame_categories:
+    - sim_truth_frame: "render with the generator's own first frame supplied and the commanded
+                        c2w as conditioning"
+    - level_image: "a still image used as the first frame with a level camera assumed"
+    - real_frame_with_log: "a real flight frame with the truth-log attitude at that frame"
+    - other: "anything else, described in words"
+  start_assumed_by_earlier_analyses:
+    - "G06/G07 verdicts: per-frame reader (GeoCalib) absolute attitude, no propagation"
+    - "N02b: propagation from the reader's first-frame lean"
+    - "N05: propagation from a level body, u_cam(0) = R_cb^T e3, no oracle, no reader"
+    - "N3B: propagation from a 6 deg path anchor where one exists, else abstain"
+    - "N04/H04: propagation from the TRUE commanded c2w at frame 0 (oracle start, stated)"
+    - "X01 gain: per-frame reader absolute attitude; no propagation and no start at all"
+  oracle_flag_rule: >
+    An earlier result is flagged when its start is oracle/truth-derived and the text does not
+    say so.  Flags are recorded in docs/decisions.md, not repaired.
+  output: reports/Q1_start_audit.md
+
+# ===================================================================== PART B
+part_B_start_sensitivity:
+  question: >
+    How much start-attitude error do the frozen Check A tiers (F0, C2, R) and the tilt-gain
+    estimator tolerate before the verdict changes?
+  error_model:
+    definition: >
+      The start attitude is wrong by a rotation tau about a horizontal axis at azimuth phi in
+      the BODY frame: the assumed body up becomes u_b0 = Rot(axis(phi), tau) e3, i.e.
+      u_cam0 = R_cb^T u_b0.  tau is the start error magnitude; phi is uniform on [0, 2 pi).
+    levels_deg: [0, 2, 5, 10]
+    draws_per_level: 5           # tau = 0 is one deterministic draw (phi = 0, the level start)
+    draw_rule: "for clip in sorted(clip_id), for tau in [2, 5, 10], for d in 1..5:
+                phi = rng.uniform(0, 2 pi); azimuths written to results/q/q2/azimuths.csv"
+    propagation: >
+      u_cam(k) = (R_k^T R_0) u_cam0 with R_k the cached rotation estimate at frame k; the
+      depicted lean is depicted_lean_from_gravity(u_cam(k), R_cb).  tau = 0 with a level body
+      reproduces N05's propagated arm exactly (checked against results/n05/per_clip.csv).
+  tiers:
+    F0: "median over frames of the angle between depicted and required lean with
+         k_d = 0.295 fixed and NO offset (e-schema / J03's F0)"
+    C2: "per clip, a 2-vector offset plus k_d on the grid {0.00,0.05,...,0.40} minimising the
+         median residual; statistic = the fitted median residual"
+    R:  "per axis Pearson correlation of depicted on required lean; statistic
+         1 - min(r_x, r_y); the frozen tau 0.619653015661502 is reported beside the fitted
+         reading and is not refit"
+  thresholds:
+    natural: "leave-one-scene-seed-out (sim) / leave-one-sequence-out (UZH) 95th percentile of
+              the feasible-clip scores of the same arm, level and draw"
+    matched: >
+      the per-tier natural false-reject count k of the tau = 0 level-start arm, then a global
+      threshold at the (k+1)-th largest feasible score of each arm/level/draw, so every level
+      is compared at the same false-reject count.  PRIMARY = matched; natural is reported
+      beside it.
+  populations:
+    sim200:
+      clips: "the 200 development clips of results/i02/manifest.csv (80 feasible, 120 defects:
+              tilt_removed 27, mirrored_roll 27, tilt_scaled 33, thrust_limit 13, partial 20)"
+      rotations: "data/n05/poses/sim200/scale1 (cached DPVO, draw 1)"
+      truth: "data/n05/gt (lean_req, vel, yaw, R_bw_cam, R_cb)"
+      reader: "data/n05/scores (lean_est)"
+      strata: [all, forest_ridge, mount_30_45, mount_0_15]
+    uzh:
+      clips: "non-overlapping 60-frame blocks of the 4 UZH outdoor sequences at 15.07 Hz
+              (30 s -> 7 blocks each); 4 flight clusters"
+      rotations: "data/n01/poses/uzh (cached DPVO, full sequence)"
+      truth: "data/uzh/<seq>/truth.npz, required lean with the schema-v3 construction
+              (Savitzky-Golay 0.37 s, k_d = 0.295)"
+      note: "no defects exist on real flights, so every flag is a false-reject by
+             construction; the UZH arm is descriptive (4 clusters)"
+    tii:
+      usable_for: "start-attitude reality only (no usable rotation source: N01)"
+      hover_scan: >
+        hover samples = |v_xy| <= 0.3 m/s and |a_xy| <= 0.3 m/s^2 sustained >= 0.5 s, computed
+        from the mocap truth; report the distribution of the true body lean magnitude at the
+        first sample of every hover episode.  This is the hover assumption's own error.
+        Run on the 6 TII dev flights, the 4 UZH outdoor sequences and the 200 sim dev clips
+        (descriptive, truth only, no rotation).
+    generated:
+      x01_gain_start_free: >
+        The frozen X01 tilt gain regresses reader-absolute depicted lean on required lean with
+        a free per-axis intercept, so a start-attitude offset is absorbed exactly and the
+        estimator has no start input at all: its shift under injected start error is 0 by
+        construction.  This is stated, not measured.
+      generated_video_shift: >
+        To measure what a propagated (hover-start) gain would do instead, the H04 SolarWM
+        clips (234, generated, 81 frames at 16 fps, cached DPVO at fov 90 in
+        data/n04/poses/gen/fov90, H04 commanded path regenerated into results/q/cache) are
+        scored with the same two-parameter per-axis gain on the propagated lean from a
+        level/hover start, under the same tau grid and draws.  Population: the 78 arm-A
+        (physically consistent) clips; cluster = path (22).
+      not_runnable: >
+        SANA-WM (22 clips) and ANWM (24 clips) have no cached rotation estimate, so their
+        propagated gain cannot be measured in this CPU-only track; the cost of obtaining it
+        is stated in the report and the shift is not extrapolated to them.
+  tolerance_metric:
+    definition: >
+      theta_double(tier) = the smallest tau at which the matched-threshold feasible
+      false-reject count exceeds 2 x its tau = 0 value (linear interpolation between the grid
+      points; a value already above 2x at 2 deg is reported as "<= 2 deg").
+    secondary: "theta_double for the natural (LOSSO) threshold, and the same for each stratum"
+  success_criteria:
+    B1: "theta_double is reported for every tier and population with its denominator"
+    B2: "the decision rule for the generator score: the median tilt gain shifts by less than
+         0.10 and its interval keeps the same sign of distance from 0 at tau = 5 deg on the
+         generated-video arm; otherwise the hover start must be treated as a gain nuisance"
+    B3: "F0 must be the most start-sensitive tier and C2 the least (C2's intercept is the
+         designed absorber); a violation is reported, not repaired"
+  stop_rules:
+    - "no new rotation extraction: if a population has no cached rotations it is reported as
+       not runnable, never run on GPU in this track"
+  output: reports/Q2_start_sensitivity.md
+
+# ===================================================================== PART C
+part_C_gain_power:
+  question: >
+    At a matched 5 % false-reject, what gain deviation (depicted tilt = g x required tilt) can
+    the current tilt-gain estimator detect, and do block-bootstrap, sequential or
+    variance-weighted variants do better?
+  estimator_current:
+    definition: >
+      Per clip: per axis OLS slope of depicted on required lean WITH an intercept
+      (X01 amendment 1); eligibility: >= 24 frames (10 for ANWM), required-lean principal
+      spread >= 2 deg, >= 12 frames with required tilt >= 10 deg and >= 20 % of frames above
+      it.  Clip gain = mean of the two slopes.  Campaign gain = median over clusters with a
+      cluster percentile bootstrap.
+  populations:
+    sim: "the 80 feasible development clips, reader lean (data/n05/scores), clusters =
+          (family, maneuver) pairs"
+    uzh: "the 28 UZH 60-frame blocks, reader lean from data/n01/uzh_reader, clusters =
+          sequence (4, descriptive)"
+  gain_injection:
+    definition: >
+      l_dep(g) = l_reader + (g - 1) * lean_true, with lean_true the truth attitude's lean
+      (data/n05/gt up / R_bw for sim; schema-v3 truth for UZH).  At g = 1 the measured reader
+      lean is unchanged; a generator that depicts g x the required tilt produces this series
+      up to the reader's own noise, so the true gain of the series is exactly g.
+  error_budget:
+    per_clip: "SE_gain = 0.5 * sqrt(SE_gx^2 + SE_gy^2) from the two-parameter OLS;
+               MDD = 2.80 * SE_gain (two-sided 5 % test, 80 % power: z_0.975 + z_0.80)"
+    dynamic_clip: "peak required tilt >= 10 deg"
+    stop_rule: >
+      If MDD > 0.5 on more than half of the dynamic dev clips, report the budget, the
+      distribution of MDD, and STOP Part C (no ablation).  Otherwise run the ablations.
+  ablations:
+    i_current: "as estimator_current"
+    ii_block_bootstrap: >
+      circular block bootstrap within each clip with block length 17 frames (0.56 s at
+      30.13 Hz, the measured lean-noise correlation time; stated because a block shorter than
+      the correlation time would understate the SE), 5,000 replicates, then the cluster
+      bootstrap over clip-level SEs; report interval width and coverage against (i)
+    iii_sequential: >
+      per clip, over 12-frame windows with hop 4, the cumulative evidence
+      Z_k = sum_{w<=k} (gain_w - 1) / SE_w^2 * w_scale, a CUSUM-style path whose maximum
+      |Z| is compared with the 95th percentile of the same statistic on g = 1 data; power is
+      the fraction of replicates crossing the boundary.  Detects a PERSISTENT deviation.
+    iv_variance_weighted: >
+      cluster-level gain = sum_i w_i gain_i / sum_i w_i with w_i = sum_frames |l_req|^2
+      (inverse-variance weighting by required-lean magnitude), cluster bootstrap as in (i)
+  power_curve:
+    g_values: [1.0, 1.1, 1.2, 1.3, 1.5, 0.9, 0.8, 0.7, 0.6, 0.5]
+    replicates: 200          # cluster-resample clips within the fixed cluster set
+    decision: "the nominal 95 % interval excludes g = 1"
+    matched_false_reject: "5 %, set by the g = 1 replicate rate of the same variant"
+    reported: "power vs g per variant; the gain deviation at 80 % power; interval width;
+               slope SE against the required-lean range"
+  coverage:
+    definition: >
+      fraction of the 200 replicates at each g whose nominal 95 % interval contains the true
+      g, per variant.  Nominal 95 %; a variant is miscalibrated when coverage < 0.90.
+  ablation_success:
+    rule: >
+      A variant beats the current estimator only if (a) its coverage is in [0.90, 0.98] and
+      (b) its power at |g - 1| = 0.3 exceeds (i)'s by at least 15 percentage points at the
+      same false-reject.  Otherwise it is reported as not better.
+  yaw_averaging: "not run: it needs regeneration of every clip (cost stated, no spend)"
+  output: reports/Q3_gain_power.md
+
+# ===================================================================== PART D
+part_D_anwm_null:
+  question: >
+    ANWM's cross-path null gain is 1.53 (SolarWM 0.00, SANA-WM 0.50).  Why is its median not
+    a measurement, and what estimator rule makes the generator table honest?
+  populations: "the existing X01 clips only (results/x01/depicted, results/x01/paths.npz);
+                no new generation, no re-scoring of images"
+  hypotheses:
+    H1_variance_collapse: "depicted-lean principal spread is far below the required range
+                           (ANWM depicts ~0.8 deg)"
+    H2_small_regressor_range: "per-path required-lean spread is small, so the slope SE is
+                               inflated and the slope is unstable"
+    H3_draw_instability: "the same path across draws (or across the 3 H01 seeds) gives
+                          inconsistent slopes"
+    H4_bug: "the statistic is misaligned or mis-implemented (checked by an independent
+             re-implementation and by a synthetic-gain control)"
+  statistics:
+    - "per clip: depicted-lean principal spread and median |lean_dep|, required-lean principal
+       spread, per-axis slope and SE, R^2, eligibility reason"
+    - "per generator: the ratio of depicted to required spread, the correlation between
+       required spread and slope SE across paths, the spread of the path medians"
+    - "null re-computation: the X01 cross-path null re-derived with the same code path"
+  estimator_rule_pre_registered: >
+    RANGE RULE: report a generator's median gain as a measurement only when at least 3 of its
+    testable paths have a required-lean principal spread >= 3 deg AND the generator's pooled
+    depicted-lean principal spread is >= 1.0 deg.  Otherwise the row is reported as
+    "not a measurement" with its path-clustered interval and cluster count.  Intervals are
+    always path-clustered percentile bootstraps (5,000, default_rng(1)) and are labelled
+    descriptive below 10 clusters.  A point estimate without an interval is never reported.
+  rule_validation:
+    controls:
+      - "synthetic gain 1.0: depicted = required + noise drawn from ANWM's own depicted series
+         (same per-frame covariance), 5 draws"
+      - "synthetic gain 0.0: depicted = a constant lean of ANWM's own median magnitude"
+    criteria: >
+      The rule passes if (a) for gain 1.0 the estimate lies in [0.8, 1.2] with an interval
+      covering 1 for at least 4 of 5 draws, and (b) the gain-0.0 control's interval excludes
+      1.  If it fails, the failure is reported and the rule is not applied to the paper table.
+  output: reports/Q4_anwm_null.md
+
+# ===================================================================== spend and scope
+spend:
+  ceiling_usd: 3.0
+  plan: "CPU only; every rotation is a cached artefact; no Modal app, no generation, no
+         new reader pass."
+scope:
+  never: "held-out sim clips (field_settlement, coastal_cliff) and held-out TII flights
+          (13p, 07a)"
+  no_reinterpretation: "P1, P2, V0, N02, N05, X1 keep their own numbers; this track adds a
+                        sensitivity analysis and reports any mismatch in docs/decisions.md"
