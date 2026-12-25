@@ -2,7 +2,8 @@
 
 Pre-registration `configs/t5_baselines_prereg.yaml` (written before any T5 score was computed).
 Code `experiments/t5_baselines.py`, shared scoring `experiments/t3_common.py` and
-`experiments/r02_pose_adherence.py::pose_metrics`. Results under `results/t5/`.
+`experiments/r02_pose_adherence.py::pose_metrics`. Post hoc yaw-free tilt-only check:
+`experiments/t5_tilt_only.py`, `results/t5/tilt_only.csv`. Results under `results/t5/`.
 
 ## Decision
 
@@ -13,7 +14,8 @@ requires separates correct from level or mirrored roll as well as our tilt gain.
 gives AUROC **0.415** [0.342, 0.488] for correct vs level and **0.405** [0.344, 0.457] for
 correct vs mirrored roll; camera-path AUC@30 (published `min(RRA, RTA)`) gives **0.429**
 [0.356, 0.501] and **0.452** [0.399, 0.509]; rotation error against the required attitude,
-the strongest rival, gives **0.547** [0.475, 0.630] and **0.524** [0.461, 0.595]. Our reader
+the strongest pre-registered rival, gives **0.547** [0.475, 0.630] and **0.524**
+[0.461, 0.595]. Our reader
 gain gives **0.994** [0.981, 1.000] (both axes, level) and **0.988** [0.969, 1.000] (roll,
 mirrored); camera-motion gain gives **1.000** [1.000, 1.000] and **0.997** [0.991, 1.000].
 Every paired path-bootstrap difference between an existing score and the corresponding primary
@@ -26,6 +28,21 @@ against the command does not separate as well as ours (so we do **not** drop "ex
 miss this"), and error against the required attitude does not separate as well as ours (so we
 do **not** say that physics is all that matters and the gain is only one way to score it — raw
 rotation error against the required attitude is itself not as good as the gain).
+
+**Post hoc (not pre-registered), added after acceptance: even after removing yaw drift and the
+camera's level-start offset, the required-attitude rivals still do not do as well as the
+gain.** The strongest required-attitude rival is the clip-normalised offset-removed RMS lean
+error from camera motion at fov90: AUROC **0.910** [0.816, 0.986] (level) and **0.921**
+[0.871, 0.966] (mirrored), with the reader's normalised form at 0.757 / 0.772 and
+offset-removed median lean error 0.558–0.796 / 0.621–0.731. Command-following scores miss the
+defect even without yaw (best AUROC 0.312 level, 0.500 mirrored); comparing with the REQUIRED
+attitude is what gives most of the separation (up to about 0.91 when normalised), and the gain
+is the best of the ways tried. Every paired path-bootstrap difference in the 56 post hoc rows
+against both primary gain rows (112 comparisons) is negative with its 95 % interval below
+zero; no paired interval includes 0 (closest upper bound −0.014). Because (ii), the required
+attitude, still does not do as well as the gain by the pre-registered definition, the
+conditional statement that physics is what matters and the gain is one way to score it is
+**not** triggered; the claim stands.
 
 **T01 is secondary and its accept/reject counts are mixed by the known commanded-yaw defect.**
 On the 105 common eligible T01 clips (33 paths), rotation error against the command accepts and
@@ -161,6 +178,98 @@ all-model reader a/c counts are 20 / 13 / 69 / 3 and b is 0 / 82 / 0 / 23; all r
 clean. The frames 12–78 rows show the effect (rotation-error counts move from 17 / 23 to
 21 / 20 with the reader). We report T01 as a count comparison, not a pass/fail claim.
 
+## Post hoc: tilt-only error
+
+Added after T5 was accepted, at the coordinator's request; **not pre-registered** and labelled
+post hoc. T5's pre-registered rotation error includes yaw drift, which makes the
+required-attitude rival easier to beat. The first post hoc round added the yaw-free
+gravity-angle median: per-frame angle between the shown and target world-up direction in the
+camera frame, per clip median over frames in degrees, scored as minus that median. The second
+round adds two lean-space rivals that remove the camera's level-start constant offset by
+centering the shown and target lean per axis, as the gain does
+(`d = (shown - mean shown) - (target - mean target)`):
+
+1. offset-removed median lean error: per clip median of `degrees(norm(d))`, score minus that
+   median;
+2. offset-removed RMS lean error divided by the RMS spread of the REQUIRED lean:
+   `sqrt(sum(d^2) / sum(required_centered^2))`, score minus that ratio (clip normalised).
+
+Targets are (i) the commanded attitude (A path attitude, B-level zero pitch/roll,
+C-mirrored-roll negated roll) and (ii) the required attitude. For the gravity-angle median,
+required is the correct arm's path attitude (as in T5 score c), unchanged from the first
+round. For the two lean metrics, the required target is the same required lean series the
+gain scores (`lean_req_w037`), and the commanded target is the commanded-attitude lean for
+that arm; the normalised denominator is the RMS spread of the required lean on the same
+finite frames. Sources are the reader (`gravity_up_cam` / depicted lean) and camera motion
+(`propagate` / propagated lean) at fov122 and fov90. Same H04 clips and eligibility as T5
+(72 clips per arm over 20 paths; roll-gain paired comparisons 69 clips over 19 paths, because
+roll gain is undefined on some clips), same path-cluster bootstrap (5,000 resamples, seed 1),
+and paired differences against the primary gain rows at the same focal (both-axes gain for
+level, roll gain for mirrored). Script `experiments/t5_tilt_only.py`, results
+`results/t5/tilt_only.csv`.
+
+### Gravity-angle median rows (first post hoc round, unchanged)
+
+| target | source | level fov122 | level fov90 | mirrored fov122 | mirrored fov90 |
+| --- | --- | --- | --- | --- | --- |
+| commanded (i) | reader raw | 0.312 [0.200, 0.428] | 0.312 [0.200, 0.428] | 0.450 [0.368, 0.540] | 0.450 [0.368, 0.540] |
+| commanded (i) | reader offset | 0.205 [0.123, 0.276] | 0.205 [0.123, 0.276] | 0.471 [0.393, 0.549] | 0.471 [0.393, 0.549] |
+| commanded (i) | camera | 0.128 [0.043, 0.240] | 0.000 [0.000, 0.000] | 0.370 [0.289, 0.456] | 0.384 [0.303, 0.455] |
+| required (ii) | reader raw | 0.463 [0.386, 0.552] | 0.463 [0.386, 0.552] | 0.563 [0.492, 0.650] | 0.563 [0.492, 0.650] |
+| required (ii) | reader offset | 0.694 [0.601, 0.797] | 0.694 [0.601, 0.797] | 0.677 [0.585, 0.783] | 0.677 [0.585, 0.783] |
+| required (ii) | camera | 0.459 [0.356, 0.569] | 0.344 [0.225, 0.459] | 0.581 [0.492, 0.669] | 0.614 [0.517, 0.708] |
+
+### Offset-removed lean metrics (second post hoc round, new)
+
+| metric | target | source | level fov122 | level fov90 | mirrored fov122 | mirrored fov90 |
+| --- | --- | --- | --- | --- | --- | --- |
+| offset-removed median | commanded (i) | reader | 0.193 [0.111, 0.265] | 0.193 [0.111, 0.265] | 0.495 [0.413, 0.576] | 0.495 [0.413, 0.576] |
+| offset-removed RMS norm | commanded (i) | reader | 0.232 [0.142, 0.327] | 0.232 [0.142, 0.327] | 0.476 [0.395, 0.551] | 0.476 [0.395, 0.551] |
+| offset-removed median | commanded (i) | camera | 0.163 [0.083, 0.260] | 0.036 [0.007, 0.076] | 0.372 [0.311, 0.436] | 0.500 [0.427, 0.569] |
+| offset-removed RMS norm | commanded (i) | camera | 0.107 [0.047, 0.184] | 0.040 [0.004, 0.091] | 0.351 [0.280, 0.419] | 0.472 [0.396, 0.544] |
+| offset-removed median | required (ii) | reader | 0.721 [0.622, 0.826] | 0.721 [0.622, 0.826] | 0.707 [0.616, 0.811] | 0.707 [0.616, 0.811] |
+| offset-removed RMS norm | required (ii) | reader | 0.757 [0.646, 0.867] | 0.757 [0.646, 0.867] | 0.772 [0.682, 0.866] | 0.772 [0.682, 0.866] |
+| offset-removed median | required (ii) | camera | 0.558 [0.457, 0.665] | 0.796 [0.694, 0.889] | 0.621 [0.546, 0.696] | 0.731 [0.657, 0.816] |
+| offset-removed RMS norm | required (ii) | camera | 0.657 [0.560, 0.757] | 0.910 [0.816, 0.986] | 0.741 [0.661, 0.818] | 0.921 [0.871, 0.966] |
+
+These reproduce the coordinator's quick camera numbers against the required attitude:
+offset removed fov122 0.558/0.621, fov90 0.796/0.731; normalised fov122 0.657/0.741, fov90
+0.910/0.921 (level/mirrored). Reader rows are the same at both focals.
+
+### Paired differences against the primary gain rows
+
+Every one of the 56 rows in `results/t5/tilt_only.csv` has a paired path-bootstrap difference
+against both primary gain rows at the same focal (112 differences); all are negative with
+95 % intervals below zero, and `as_well = false` for every comparison. **No paired interval
+includes 0**: the closest upper bound is −0.014 (the required-attitude normalised fov90
+camera rival against either gain row). Required-attitude paired differences (tilt-only minus
+primary gain row; negative favours the gain):
+
+| metric | source | focal | level vs reader gain | level vs camera gain | mirrored vs reader roll | mirrored vs camera roll |
+| --- | --- | --- | --- | --- | --- | --- |
+| offset-removed median | reader | fov122 | −0.274 [−0.368, −0.171] | −0.279 [−0.378, −0.174] | −0.269 [−0.365, −0.169] | −0.277 [−0.374, −0.175] |
+| offset-removed median | reader | fov90 | −0.274 [−0.368, −0.171] | −0.269 [−0.363, −0.168] | −0.269 [−0.365, −0.169] | −0.280 [−0.376, −0.177] |
+| offset-removed median | camera | fov122 | −0.437 [−0.536, −0.333] | −0.442 [−0.543, −0.335] | −0.359 [−0.433, −0.280] | −0.367 [−0.441, −0.288] |
+| offset-removed median | camera | fov90 | −0.198 [−0.298, −0.110] | −0.194 [−0.289, −0.110] | −0.257 [−0.339, −0.164] | −0.269 [−0.346, −0.180] |
+| offset-removed RMS norm | reader | fov122 | −0.237 [−0.343, −0.132] | −0.243 [−0.354, −0.133] | −0.219 [−0.311, −0.129] | −0.227 [−0.322, −0.133] |
+| offset-removed RMS norm | reader | fov90 | −0.237 [−0.343, −0.132] | −0.233 [−0.338, −0.130] | −0.219 [−0.311, −0.129] | −0.230 [−0.327, −0.134] |
+| offset-removed RMS norm | camera | fov122 | −0.337 [−0.430, −0.241] | −0.343 [−0.440, −0.243] | −0.232 [−0.304, −0.162] | −0.240 [−0.318, −0.168] |
+| offset-removed RMS norm | camera | fov90 | −0.084 [−0.171, −0.014] | −0.080 [−0.160, −0.014] | −0.063 [−0.112, −0.015] | −0.074 [−0.124, −0.027] |
+
+Commanded-attitude paired differences for both lean metrics are all negative with intervals
+below zero as well; the full set is in `results/t5/tilt_only.csv`.
+
+**Post hoc conclusion.** Command-following scores miss the defect even without yaw: across
+every metric, source and focal the best command-following AUROC is 0.312 on the level contrast
+(below chance) and 0.500 on mirrored (chance). Comparing with the REQUIRED attitude is what
+gives most of the separation, up to 0.910 [0.816, 0.986] on level and 0.921 [0.871, 0.966]
+on mirrored for the clip-normalised camera offset-removed RMS lean error at fov90. The gain
+is the best of the ways tried: every paired interval against both primary gain rows lies
+below zero and no paired interval includes 0 (closest upper bound −0.014). Because the
+strongest required-attitude rival is still below the gain by the pre-registered definition
+(`as_well = false` on every paired comparison), we do not switch the claim to "physics is
+what matters and the gain is one way to score it".
+
 ## Plain verdicts against the pre-registered claim rule
 
 * **Error against the command separates as well as ours? No.** Primary H04: a vs reader/d_cam
@@ -168,21 +277,26 @@ clean. The frames 12–78 rows show the effect (rotation-error counts move from 
   −0.520] and −0.590 [−0.654, −0.534] (mirrored). All intervals exclude 0 and favour the gain.
   Keep "existing metrics miss this".
 * **Error against the required attitude does as well? No on the primary rows.** The strongest
-  rival reaches AUROC 0.547 and 0.524 against 0.994 and 0.988 for the reader gain, and the
-  paired intervals are −0.447 [−0.519, −0.367] to −0.466 [−0.528, −0.394]; both exclude 0 and
-  favour the gain. We do not say physics is what matters and the gain is only one way to score
-  it, because this physics-attitude rotation error is not as good as the gain (its frame-median
-  relative-rotation statistic is dominated by motion the path does not require, while the gain
-  uses the required lean relation and signal weighting).
+  pre-registered rival reaches AUROC 0.547 and 0.524 against 0.994 and 0.988 for the reader
+  gain, and the paired intervals are −0.447 [−0.519, −0.367] to −0.466 [−0.528, −0.394]; both
+  exclude 0 and favour the gain. The post hoc yaw-free and offset-removed lean checks above
+  also fail the "as well" test: their strongest required-attitude form reaches 0.910 and 0.921
+  (clip-normalised camera lean error at fov90), with every paired difference in all 56 rows
+  below zero (112 comparisons, no interval includes 0). We do not say physics is what matters
+  and the gain is only one way to score it, because even the strongest required-attitude rival
+  is not as good as the gain by the pre-registered definition.
+* **Post hoc tilt-only error, command following (i):** it also does not separate as well as
+  the gain (all paired intervals below zero); across all metrics, sources and focals the best
+  command-following AUROC is 0.312 on the level contrast and 0.500 on mirrored.
 * **Sensitivity focal fov90:** primary rows still fail the "as well" test in the same direction;
   one secondary comparison (rotation error vs required against reader `-|gain-1|` on mirrored
   clips) includes 0, as noted above.
 * **What a generator that ignores commands does:** H04's B_level and C_mirrored_roll arms were
   commanded level/mirrored attitudes. A generator ignoring the command can look good on a and
   b for B_level (small rotation error against a level command, positions close to the commanded
-  path) while being wrong for the physics-required attitude; this is why the required-attitude
-  row c is the strongest rival and why the gain is not a command-following score. No score is
-  learned on the H04 arms.
+  path) while being wrong for the physics-required attitude; this is why command following
+  is the wrong target and why the gain is not a command-following score. No score is learned
+  on the H04 arms.
 
 ## Limits
 
