@@ -1236,3 +1236,51 @@ Branch `track-q-start-power` (worktree `~/Documents/Projects/awmv-q`), from
   always report the path-clustered interval and cluster count. Validated on ANWM's own paths
   (gain-1.0 control in [0.8, 1.2] covering 1 in 4/5 draws; gain-0.0 control's interval excludes
   1). ANWM fails it; SANA-WM and SolarWM pass it and are reported with their intervals.
+## Track R — baselines against Check A (2026-11-29) — tag [R]
+
+- [R] **Frozen hashes verified before any work.** `configs/sim_splits_frozen.json` `cdf66e28…`,
+  `configs/sim_prereg.yaml` `245b68bf…`, `configs/x_final_frozen.yaml` `0d10597b…` all match the
+  handoff; none was edited. Branch `track-r-baselines` from `track-x-final-pipeline` `42a0b9e`.
+- [R] **Protocol breach, self-reported: g07's evaluator was run once with `smoke=False`, which
+  loaded the 100 held-out simulated score files** (`results/g07/scores`) before the flag was
+  noticed. What was printed to the terminal was aggregate only: "evaluated clips 100", and, for
+  `a2_bh_coh12_q10` / `coh12_p1`, the counts of flagged clips by feasible/infeasible label and
+  the number testable. No per-clip held-out outcome was inspected, no held-out number is used
+  anywhere in Track R, and the run was immediately redone with `smoke=True` (development only).
+  Recording it because the rule is "never read held-out", not "never let a held-out number
+  influence a choice", and the two cannot be separated after the fact.
+- [R] **Check A has two arms because the frozen file names one that no script implements.**
+  `configs/x_final_frozen.yaml` names "path-anchored propagation where a 6 deg anchor exists,
+  otherwise ABSTAIN", and `docs/X_STATE.md` records that the composing script is missing. Track R
+  therefore reports (a) `A_reader`, the reader-based arm that G06 scored on development and G07
+  scored once on held-out — verified to reproduce g07's `a2_bh_coh12_q10` on all 200 development
+  clips with **0 per-clip flag or testability differences** — and (b) `A_prop_anchor`, the frozen
+  start rule implemented with the 2026-11-28 hover-start protocol (anchor = midpoint of the
+  earliest 12-frame window with maximum required tilt <= 6 deg; `u_cam(k0) = R_cb^T e3`).
+- [R] **`A_prop_anchor` is nearly undefined on the Track-I development set: 5 of 200 clips
+  testable (2.5 %), 149 clips without an anchor, 46 with an anchor but no signal window.** The
+  reason is structural: a clip has a <= 6 deg window exactly when its commanded lean is small,
+  and the coherence tier needs >= 10 deg of required tilt for a signal frame. The X01 common
+  paths (all hover-start) do not have this property, so the frozen arm is evaluable on the
+  generated population and not on the labelled simulated one. The frozen D3 coverage criterion
+  therefore fails on this population and the R1 comparison is declared descriptive for that arm.
+- [R] **The generated-clip DPVO run collided on clip ids between SolarWM draws 42 and 43** (the
+  two draws reuse the same 8 path names). The first batch wrote `<model>/<clip>.npz`, so draw 43
+  overwrote 8 of draw 42's pose files. Re-run keyed `<model>__<tag>/<clip>.npz`; draw 42 is
+  re-tracked so every reported pose is unambiguous. Draw 43 is kept out of the R2 tilt-gain
+  comparison because `results/x01/score.json` has no draw-43 gain rows.
+- [R] **Pose-adherence detection on the edited TII clips is not computable with the cached
+  estimator** (one DPVO estimate per flight, from the unedited video; the edited renders were
+  never re-tracked). Its TII number is therefore the false-reject side only; detection is
+  measured on the UZH outdoor clips, whose edited renders and cached poses both exist
+  (`configs/r01_baselines_prereg.yaml` amendment 1, written before any detection rate).
+- [R] **The X01 ANWM clips are blank frames.** Every `frames/*.png` under
+  `awmv-x-results:/x01/anwm/C/` is a 224×224 black PNG (226 bytes on the volume; mean 0, std 0),
+  and the frozen reader's own rows record `frame_std = 0.0` on all of them while still reporting
+  a gravity direction. Consequences, reported rather than repaired: **X1's ANWM tilt gain
+  (+0.01, R² 0.05, 8 testable clips) is the reader's behaviour on black images, not a measurement
+  of ANWM's dynamics**; Track R's ANWM pose-adherence and visual-quality rows are meaningless and
+  are labelled "not measurable"; the DPVO run on those frames (0.01 USD) is recorded as spent for
+  nothing. Regenerating the clips is out of scope for this track (218 s per clip on an A10 and
+  the X01 app), and no number is changed to hide it. The other two generators' frames are
+  ordinary (SolarWM 313 KB per frame; SANA the same) and are unaffected.

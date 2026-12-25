@@ -192,6 +192,13 @@ Track G/G2 `GNN_`, Track H/H2 `HNN_`, Track J `JNN_`.
 | report | title | status |
 | --- | --- | --- |
 | `V0_feasibility.md` | Commanded vertical motion: feasibility | current — the pre-registered stop rule fired, so no V1 report exists |
+## Track R — baselines against Check A (branch `track-r-baselines`)
+
+| report | title | status |
+| --- | --- | --- |
+| `R1_baselines_sim.md` | Pose adherence, visual quality and the reader verdict against Check A | current; the published trajectory metric is blind to an attitude defect even with a perfect estimator (0.0015 separation); Check A detects 4/5 removals and 5/5 mirrors on the clips it can score; MUSIQ is a proxy that fails the pre-registered specificity bar |
+| `R2_generated_pass_fail.md` | Do the generators pass the baselines while failing the tilt check? | current; 16 of the 19 SolarWM/SANA clips the trajectory baseline accepts are outside the tilt band; ANWM's release clips are black frames and supply no evidence |
+| `R3_quality_vs_dynamics.md` | Visual quality versus tilt fidelity | current, descriptive; within-generator rank agreement with tilt gain is not established (Spearman −0.53 SolarWM, +0.16 SANA, 10-11 paths) |
 
 ## Notes
 

@@ -1,0 +1,65 @@
+% Track R — candidate section for the report.
+% Numbers from results/r/ (r1_rates.csv, r1_detection.csv, r1_agreement.csv, r2_table.csv,
+% r3_quality_vs_gain.csv, pose_sim_oracle.csv) at commit TBD. Pre-registration
+% configs/r01_baselines_prereg.yaml (dc791e68..., commit 8a79aa3). Do not edit the main LaTeX
+% files from this branch.
+
+\section{Why the existing metrics do not substitute for the tilt check}
+\label{sec:baselines}
+
+\paragraph{Question.}
+A reviewer's first question about a physics-based verifier is why an existing camera-pose
+adherence metric or a visual-quality metric would not do the same job. This section implements
+the published baselines as they are defined, on the same clips, with their own acceptance rules,
+and asks where they agree with the tilt check and where they do not.
+
+\paragraph{Setup.}
+Three baselines. \textbf{Pose adherence}: a camera trajectory estimated from each video (DPVO,
+the estimator already cached for the simulated and real populations; the same build on the
+generated clips) is aligned to the commanded trajectory with Sim(3) Umeyama, and scored as ATE,
+AUC@30/AUC@15 over $\min(\mathrm{RRA},\mathrm{RTA})$ relative to the first frame, and the cosine
+similarity of the flattened camera pose, following Captain Safari~\cite{captainsafari2025} and the
+EvoWorld definition it cites~\cite{evoworld2025}. \textbf{Reader tilt}: the GeoCalib reader's own
+verdict, which is the pre-propagation check. \textbf{Visual quality}: MUSIQ and LPIPS on evenly
+spaced frames. Thresholds are set on real feasible development flights, leave-one-flight-out, at
+a 10\,\% false-reject; the six flights and six scene seeds leave every interval descriptive.
+
+\paragraph{The published trajectory metric cannot see an attitude defect.}
+With a \emph{perfect} estimator --- the rendered camera attitude used as the estimate, so the
+number is free of estimator error --- a $5.9^\circ$ tilt-removal defect is fully present in the
+rotation channel (median rotation error $0.0^\circ$ on feasible clips against $5.9^\circ$ on
+removal clips) and yet moves the published AUC@30 from $1.000$ to $0.9985$: a separation of
+$0.0015$ on the metric's own $[0,1]$ scale. The mechanism is the aggregation: AUC@30 takes
+$\min(\mathrm{RRA},\mathrm{RTA})$, the defect leaves the camera path unchanged, and the
+translation channel wins. Ranking still separates the populations perfectly, but the effect size
+is negligible, so any threshold that ``detects'' it is a numerical artefact. StrideWorld reports
+the same failure for scale-fitted trajectory error under pace changes~\cite{strideworld2026}.
+
+\paragraph{Check A detects what the baselines miss, where it is defined.}
+On the simulated development set the scale-free coherence window is defined on 38 of 200 clips
+(a window needs two frames with a required tilt of at least $10^\circ$, and a constant-bank
+manoeuvre never supplies them). On those clips the check flags 4/5 tilt removals and 5/5 mirrored
+rolls at 0/80 feasible false-rejects; the translation baseline flags 2/5 and 1/5, the published
+AUC aggregation 1/5 and 1/5. On the six real development flights, where the commanded lean does
+vary, the same statistic flags 66/82 removals and 64/82 mirrored rolls at 6/82 feasible
+false-rejects and 9/82 yaw controls. The baselines' advantage is coverage, not evidence: they
+score every clip, and on the clips both can score they are the weaker detector.
+
+\paragraph{Generators pass the baselines while failing the tilt check.}
+On the 25-path generator set the trajectory baseline accepts 19 of the 21 measurable SolarWM and
+SANA clips, and 16 of those 19 have a tilt gain outside the pre-declared $[0.5,1.5]$ band (median
+$-0.09$ and $-0.28$ against the $1$ a path-following generator needs); no clip is rejected by the
+baseline and accepted by the gain criterion. Visual quality does not rescue the situation: MUSIQ
+accepts 11/11 SolarWM and 10/10 SANA clips, and within a generator it does not rank-order the tilt
+gain (Spearman $-0.53$ for SolarWM, $+0.16$ for SANA, 10--11 paths, descriptive). ANWM's clips
+turned out to be black frames on the release volume and supply no evidence either way.
+
+\paragraph{What this does not show.}
+MUSIQ is not blind to tilt removal --- it flags 13/27 removals and 5/5 of the clips where the
+tilt check is defined --- but it flags 12.5\,\% of feasible clips, responds to how much the
+rendered view changed rather than to the tilt relation, and fails the pre-registered
+specificity bar; it is a proxy, not a test. The simulated rotation channel is estimator-limited (DPVO heading drift reaches $59^\circ$ on
+feasible clips, ten times the defect), so the estimator-based pose row is a lower bound on the
+baseline; the oracle row is the estimator-free statement. Edited TII renders were never
+re-tracked, so detection on real edited video is measured on the UZH clips only. Eight to eleven
+path clusters per generator: no interval in this section is a 95\,\% interval.
