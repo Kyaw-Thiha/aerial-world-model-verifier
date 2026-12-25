@@ -432,3 +432,28 @@ pose baselines, MUSIQ/LPIPS) runs on local CPU at zero billed cost.
 clip: DPVO 0.0017 USD (81-frame generated clip), MUSIQ+LPIPS 0.0009 USD (simulated clip),
 against 0.009-0.03 USD per clip for the frozen GeoCalib reader row measured on X01. The 0.6 USD
 estimate was an upper bound, and the wall-time arithmetic again overstated billing.
+## Track T — hover-start generator scale-up (2026-11-29)
+
+Ceiling 35 USD. Estimate posted before any job in `configs/t01_prereg.yaml`: 30.0 USD total
+(SolarWM 5.7, ANWM 7.0, SANA 9.2, GeoCalib readers 2.9, DPVO 1.2, replacement-generator attempt
+<= 4.0). Rates are X01's billing-measured USD per clip (SolarWM 0.054, ANWM 0.070, SANA 0.167,
+reader 0.011, DPVO 0.0045), not wall-time arithmetic.
+
+| date | track | job | GPU | hours | USD | note |
+| --- | --- | --- | --- | --- | --- | --- |
+| 2026-11-29 | T | SolarWM-5B, tag `s42`, 55 clips in 6 containers | A100-80GB | est. 1.0 | est. 2.7 | 0.05 USD/clip at X01's measured rate |
+| 2026-11-29 | T | SolarWM-5B, tag `s43`, 50 clips in 5 containers | A100-80GB | est. 1.0 | est. 2.5 | |
+| 2026-11-29 | T | SANA-WM stage 1, tag `s42`, 55 clips in 4 shards | A100-80GB | est. 2.4 | est. 9.2 | 145 s/clip generation measured at the probe |
+| 2026-11-29 | T | ANWM, seed 0 and seed 1, 55 specs each in 3 shards | A10G | est. 7.8 | est. 8.6 | 210-260 s/clip measured in the logs |
+| 2026-11-29 | T | frozen GeoCalib reader on every delivered clip | A10 | est. 1.0 | est. 2.5 | 4 shards per (model, tag) |
+| 2026-11-29 | T | DPVO rotations on every delivered clip | A10 | est. 0.5 | est. 1.2 | N04 settings, 90 deg FOV assumption |
+| 2026-11-29 | T | Voyager weights download (80.9 GB) | CPU 16 | 0.07 | ~0.05 | ungated; `awmv-t-weights/voyager` |
+| 2026-11-29 | T | Voyager image build + one conditioning-render attempt (MoGe missing `utils3d.pt`) | T4 / build | ~0.3 | ~0.15 | recorded as a build failure, not a model failure |
+
+**Track T actual (from `modal billing report --start 2026-11-29 --end 2026-11-30` at the
+cut-off): USD 25.24 total** — SolarWM 4.60 (105 clips, 0.0438/clip), SANA-WM 6.76 (55 clips,
+0.1229/clip), ANWM 8.52 (110 clips, 0.0775/clip, all black, see `reports/T1`), GeoCalib readers
+2.24, DPVO rotations 1.33, the Voyager replacement attempt 1.77 (no clip), collect 0.02. That is
+72 % of the 35 USD ceiling. The wall-time estimate above (30.0 USD) overstated the billing by
+1.2x, consistent with the project note that wall-time arithmetic overstates real spend; the
+Voyager line came in under its 4.00 USD allowance because it stopped at the build.

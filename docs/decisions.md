@@ -1284,3 +1284,58 @@ Branch `track-q-start-power` (worktree `~/Documents/Projects/awmv-q`), from
   nothing. Regenerating the clips is out of scope for this track (218 s per clip on an A10 and
   the X01 app), and no number is changed to hide it. The other two generators' frames are
   ordinary (SolarWM 313 KB per frame; SANA the same) and are unaffected.
+## Track T — hover-start path set and generator scale-up (2026-11-29)
+
+- [T] **The hover-start thresholds are defined here from the physics.** Track Q published no
+  thresholds (no `track-q` branch on the remote when this run started), so a designed path counts
+  as hover-start when, over its first 0.5 s, max speed <= 0.20 m/s, max horizontal acceleration
+  <= 0.20 m/s² and max required lean <= 1.0 deg. 0.20 m/s² is 1.17 deg of lean, small against the
+  3.65 deg airframe-model floor (K02); 0.20 m/s carries k_d v = 0.06 m/s². Every designed path in
+  `results/t01/paths_summary.json` passes all three; a real UZH window keeps its truth-log start
+  and its row says so. If Q later publishes different numbers the paths can be re-screened from
+  the stored arrays without regeneration.
+- [T] **The hover-start profile puts the same sin² envelope on speed and bank.** With
+  `v = V0 sin²(πs)` and `bank = peak·w(s) sin²(πs)`, the coordinated-turn heading rate
+  `g tan(bank)/v` stays finite at the clip ends (it tends to `g·peak/V0`), so the camera does not
+  spin while the aircraft is at rest. Speed and bank both vanish at the ends, so the clip starts
+  and ends in hover; the peak bank coincides with the peak speed, where the required lateral
+  acceleration is exactly `g tan(peak)`.
+- [T] **The design tilt rate is taken over samples at >= 0.2 m/s.** The yaw frame that defines roll
+  and pitch is `atan2` of the velocity, which is ill-conditioned where the design speed is below
+  that floor; without the floor the design label reported 100-1700 deg/s from yaw noise alone.
+  This is a label on the commanded path, not a measurement of any clip, and the floor is recorded
+  per path.
+- [T] **SANA-WM gets one seed per path, not two.** Its measured cost per clip (0.167 USD from
+  X01's billing) is 2.4-3.1x SolarWM's and ANWM's, and the path is the cluster the intervals need,
+  so the second seed is the first cut in the pre-registered order. The pre-registration restores
+  it only if the measured rate at the first shard is <= 0.12 USD per clip.
+- [T] **ANWM cannot be commanded the whole set (carried from X).** Its 1 s action grid saturates on
+  the high-bank arcs (17 of 50 paths miss their requested peak); the achieved peak is reported per
+  path and `expressible` is false there, as in X01. The generator is not rescaled to hide it.
+- [T] **ANWM's X01 column is void: its clips are black.** T01's 110 ANWM clips decode with the
+  right frame count but every frame is exactly zero, and the same is true of X01's ANWM clips on
+  `awmv-x-results` (frame 05 of `x01_arc_10_S1` is all zeros; X01's own manifests record
+  `frame_std` 0.0). H01's ANWM clips on `awmv-h-anwm-results` have content (`frame_std` 0.27-0.33)
+  through byte-identical rollout code, and four diagnostic clips on the T01 `arc_10` path (two
+  start trajectories x two start times) are black as well, so the cause is the X01
+  path-instantiation/rollout combination and not the generator. X01's ANWM gain of 0.01 with
+  R^2 0.05 is what a black clip gives; no ANWM evidence is claimed from T01 and the X01 number is
+  reported as void rather than reinterpreted. The mechanism is visible in the logs: H01's clip on
+  the same trajectory and start time (3KA7, 39 s) has context prior-coverage 0.618, every T01
+  clip 0.038-0.074, so the X01/T01 spec construction leaves the context window almost empty and
+  the rollout degenerates to zeros. The exact frame/scale mismatch is left undiagnosed.
+- [T] **The replacement-generator attempt is logged as not produced, not retried.**
+  HunyuanWorld-Voyager (ungated weights, metric camera-trajectory conditioning) accepted our
+  trajectory at the conditioning interface but never ran a denoising step in the window: missing
+  `tensorboard`, a `huggingface_hub`/`transformers` pin conflict, the checkpoint root resolving to
+  `/root/ckpts`, a missing CLIP tokenizer file, then no loadable flash-attention for cp311+torch
+  2.4, then the Modal package mirror failing `apt-get`. 1.77 USD of the 4.00 USD allowance. Its
+  single-view point-cloud conditioning also cannot render a coordinated turn (2-3 rad/s of yaw),
+  which is recorded as a property of the model's interface.
+- [T] **SANA-WM's second seed is not restored.** The pre-registration restores it only if the
+  first shard measures <= 0.12 USD per clip; the measured rate is 0.123 USD per clip, so the
+  cut stands and SANA's within-path variance is unmeasured.
+- [T] **Clips are stored on the Modal volume, not R2.** This worktree has no R2 credentials in
+  the environment (`sync-r2 --check` reports all four names MISSING and `.env` is absent), and
+  the rule is to take secrets from the environment and never work around a gate. Clips live on
+  `awmv-t-results:/t01/` with the manifest committed, which is how X01's Stage 1 was stored.

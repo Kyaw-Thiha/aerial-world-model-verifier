@@ -682,3 +682,18 @@ Regenerate: `pixi run python experiments/r01_checka.py` (CPU, 1 min); the pose f
 `data/n05/poses` (Track N), `data/raw/dpvo` (Track A), `data/n01/poses/uzh_edits` (Track N) and
 `modal run remote/r_dpvo.py` + `scripts/pull_volume.py` for the X01 clips; quality comes from
 `modal run remote/r_quality.py --which sim|real|gen`; then `pixi run python experiments/r04_tables.py`.
+## Track T — generator scale-up on a hover-start path set (branch `track-t-generator-scaleup`, off `track-x-final-pipeline` `42a0b9e`)
+
+Handoff 36. The question: X01's generator cells had 8-9 testable in-envelope path clusters, fewer
+than a path-clustered interval needs, and its paths did not start from hover. This track rebuilds
+the path set on the hover-start protocol with >= 40 testable paths per generator and generates it
+on the same three generators with the X01 harness. It scores nothing: Track U owns the
+confirmatory Check A run.
+
+| id | experiment | outputs | report | pre-registration |
+| --- | --- | --- | --- | --- |
+| T01a | the hover-start path set: 50 paths, 43 testable camera / 45 testable ANWM, exact rest for 0.6 s, per-model inputs | `results/t01/paths_summary.json`, `results/t01/paths.npz`, `data/t01/` | T1 | `configs/t01_prereg.yaml` |
+| T01b | generation on SolarWM-5B (2 seeds), SANA-WM (1 seed), ANWM (2 seeds) | `results/t01/runs/`, Modal `awmv-t-results:/t01/` | T1 | same |
+| T01c | caches: the frozen GeoCalib reader rows and DPVO c2w poses on every delivered clip | `results/t01/depicted/`, DPVO `.npz` on the volume | T1 | same |
+| T01d | the manifest and cost table: sha256, decoded frame counts, per-clip seconds, USD per clip | `results/t/manifest.csv`, `results/t/cost_table.md` | T1 | same |
+| T01e | one-attempt replacement for LingBot-World | `reports/T1_*` section 4, ledger | T1 | same |
