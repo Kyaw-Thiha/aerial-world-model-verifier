@@ -1,0 +1,43 @@
+\section{Why the path fixes the required tilt}
+\label{sec:physics}
+
+For a quadrotor, the thrust axis is not free: it must balance gravity and the acceleration that
+the motion demands. In a world frame with gravity along $e_3$, a commanded path supplies position,
+velocity $v$ and acceleration $a$ at every instant, and the required thrust direction is the
+direction of
+\begin{equation}
+  u = a + g e_3 + k_d v ,
+  \label{eq:thrust-axis}
+\end{equation}
+where $g$ is gravity and $k_d$ is a small linear drag coefficient; we use $k_d = 0.295$ in both
+the H04 and T01 path constructions (\texttt{experiments/h04\_paths.py} and
+\texttt{experiments/t01\_paths.py}). The unit vector
+$\hat u = u/\|u\|$ is the required thrust axis. Its horizontal part, expressed in the frame that
+follows the path's heading, is the required \emph{lean}; the angle between $\hat u$ and vertical
+is the required tilt. This is the standard differential-flatness relation between a quadrotor's
+thrust direction and its translation~\cite{mellinger2011,faessler2018}.
+Heading about the vertical does not enter the lean, so tilt is observable from gravity and
+motion without knowing world yaw.
+
+The relation explains why a commanded path is the right signal for a tilt check. A banked turn
+requires roll toward the inside of the turn; an accelerate--brake manoeuvre requires pitch; a
+level straight flight requires almost no tilt. Vertical acceleration changes only the size of the
+thrust vector in Eq.~\eqref{eq:thrust-axis} but not its direction when there is no horizontal
+acceleration or horizontal velocity: a purely vertical path is therefore not a tilt signal.
+When horizontal acceleration is present, vertical acceleration changes the magnitude of $u$ and
+hence the direction of the unit thrust axis $\hat u$ and the required tilt. Both pitch and roll
+matter, and each matters in proportion to how much tilt the commanded motion actually requires
+on that axis.
+
+The start attitude is fixed when the initial motion is known. In T01, designed paths begin at
+rest and hover, so the thrust axis is vertical at the start and the camera's initial attitude is
+fixed by the mount rather than by an unknown acceleration. H04 does not start in hover: its
+paths run at cruise speed $V_0 = 2.8$\,m/s from the start with zero acceleration until the active
+window at $T_0 = 1.0$\,s (\texttt{experiments/h04\_paths.py}), so the commanded attitude at frame
+0 already includes a drag pitch of about 4.8 degrees, $\arctan(k_d V_0 / g)$ with $k_d = 0.295$,
+rather than being vertical. The camera-motion second method assumes a level initial thrust axis
+($u_0 = R_{cb}^{\top} e_3$) and propagates camera rotations from there. That assumption matches
+the designed T01 hover-start paths, but is an approximation for H04, whose initial commanded
+thrust axis is tilted by about 4.8 degrees. The H04 control still passes with that approximation;
+it is stated as a limit. What remains unobserved in generated video is not the required tilt but
+the shown tilt, which must be read from the pixels.

@@ -1,0 +1,36 @@
+\section{The score: signal-weighted tilt gain}
+\label{sec:score}
+
+For a clip, let $R_{t,a}$ and $S_{t,a}$ be the required and shown lean on axis $a\in\{\text{pitch},
+\text{roll}\}$ at frame $t$, each after subtracting its own mean over the clip's usable frames.
+The tilt gain is
+\begin{equation}
+  \mathrm{gain} =
+  \frac{\sum_{a,t} (R_{t,a}-\bar R_a)(S_{t,a}-\bar S_a)}
+       {\sum_{a,t} (R_{t,a}-\bar R_a)^2}.
+  \label{eq:tilt-gain}
+\end{equation}
+A gain of 1 is the right amount of tilt, 0 is no tilt, and a negative value is tilt in the wrong
+direction. The score is the share of required tilt that the clip shows, with pitch and roll
+pooled. Each axis carries weight proportional to its required variance, so an axis that barely
+moves cannot dominate the score, and removing each axis's mean removes a constant reader or scene
+bias. The score was written down in \texttt{docs/scoring\_rule\_t01.md} before any tilt score
+was computed on these clips.
+
+A clip is eligible when it has at least 24 frames, at least 2 degrees of spread in required tilt,
+and at least 12 frames and 20\% of frames needing 10 degrees or more, on a path inside the design
+envelope. The unit of inference is the path: each table value is the median over clips and its
+interval is a path-clustered bootstrap with 5,000 resamples and seed 1. A clip fits when its gain
+is between 0.5 and 1.5. At the model level, a model \emph{responds to the path} when its roll-only
+interval is above zero and above its roll score against mismatched paths; it \emph{under-tilts}
+when the upper end of the both-axes interval is below 0.7; it is \emph{about right} when the whole
+interval is within 0.7 to 1.3; otherwise its amount is \emph{unclear}. Roll only is reported
+beside the main score because turning paths share one forward-tilt profile, so only roll shows
+that the tilt follows the particular path.
+
+The earlier score in X1, Q4 and R2 averaged the pitch and roll slopes equally. That average breaks
+when one axis barely moves: on the earlier 25-path set it produced false near-null values,
+whereas the signal-weighted gain reverses that result
+(\texttt{results/x01/tilt\_gain.csv}; values in \texttt{docs/ERRATA.md}). The earlier negative
+result was therefore an averaging artefact. The old score is not used for any verdict in this
+paper.

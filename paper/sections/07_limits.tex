@@ -1,0 +1,58 @@
+\section{Limits}
+\label{sec:limits}
+
+\begin{itemize}
+\item \textbf{Limited population.} Only SANA-WM and SolarWM-5B are measured; the clean H04
+  control uses SolarWM-5B only. The T01 paths are designed, with one eligible real UZH path.
+  ANWM is untested because its stored clips are black frames. The results are not a survey of
+  aerial world models.
+
+\item \textbf{T01 command fault.} Every designed T01 path has a one-frame yaw flip of about 180
+  degrees in the hover segment, between frames 6 and 10, and the faulty command was delivered to
+  both generators. H04 paths are clean. T01 is therefore secondary evidence: its tilt amounts
+  appear only in the clearly marked provisional table (Table~\ref{tab:t01prov}) and are not part
+  of the claim. None of the eligible T01 clips passes the R2 path-following rule, so a
+  follower-only rescore is undefined.
+
+\item \textbf{Reader accuracy and validation.} The reader reads about 0.86 on correct simulated
+  flights, so 0.86 rather than 1 is the amount a correct model would score on those clips. Its
+  behaviour after the generators' video compression is Task~4 and is not yet in this draft;
+  generated-looking video has not been fully validated as a population. The per-axis intercept
+  removes a constant scene bias but not scene-dependent reader error.
+
+\item \textbf{Second method agreement fails on T01.} The camera-motion method passes the clean
+  H04 control limit, but on T01 the reader-based and camera-motion gains fail the pre-registered
+  agreement limit (Table~\ref{tab:t01prov}). The second method assumes a level initial thrust
+  axis; H04 starts at cruise speed with a drag pitch of about 4.8 degrees, so the H04 control
+  includes that starting approximation. The required tilt in both H04 and T01 comes from the
+  commanded path, not from motion recovered from the video; the second method only replaces how
+  the shown tilt is measured. A low gain can therefore mean wrong tilt or a path that was not
+  followed. No T01 amount is substituted for the reader's amount in the claim.
+
+\item \textbf{An averaging error was found and fixed.} The earlier score averaged pitch and roll
+  slopes equally and produced false near-null values on the earlier 25-path set. The
+  signal-weighted gain corrects that result; the old and corrected values and their file are
+  recorded in \texttt{docs/ERRATA.md}. The old score is not used for verdicts.
+
+\item \textbf{The combined score is lenient.} On T01, the combined clip band accepted many clips
+  while the model-level median sat below the target, and the combined mismatched-path null was
+  not zero. The combined score can accept a wrong-path match; the model-level verdict therefore
+  uses the roll-only interval against its roll null.
+
+\item \textbf{SolarWM camera mismatch.} SolarWM conditions on a fixed camera of about 436\,px
+  horizontal focal length while its input picture is 240\,px (1.8$\times$ mismatch); SANA-WM is
+  told 352\,px, matching its picture. This could affect SolarWM's tilt; we have not tested whether
+  it does, and we do not claim it causes the low tilt.
+
+\item \textbf{Earlier use of the held-out clips.} The set-aside simulated clips were scored once
+  before with an earlier version. Task~6 will fix the clip rule on development clips, run once,
+  and disclose that earlier use; those numbers are not in this draft:
+  \GAP{Task 6: final held-out clip-rule decision, eligible count, false-reject and detection
+  counts, and disclosure of the earlier use.}
+
+\item \textbf{Claim status.} The current draft claim is that the check separates level and
+  mirrored flights from correct ones, with no amounts claimed. This claim is marked
+  \textbf{OPEN: Kevin decides}. The reader-after-compression validation (Task~4) and the full
+  existing-metric comparison (Task~5) are not yet in this draft. We make no claim that aerial
+  world models break physics.
+\end{itemize}

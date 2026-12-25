@@ -1,0 +1,49 @@
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xcolor}
+
+\newcommand{\GAP}[1]{\textbf{\textcolor{red}{[GAP: #1]}}}
+\newcommand{\OPEN}[1]{\begin{center}\fbox{\parbox{\linewidth}{\textbf{OPEN: Kevin decides.} #1}}\end{center}}
+
+\title{Tilt gain: does the camera tilt in a generated drone flight fit its commanded path?}
+
+\author{\GAP{Author names and affiliations}}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We ask whether the camera tilt shown in a generated drone flight fits the motion the flight was
+commanded to fly. Command-following and visual-quality scores do not answer this question: a
+camera can follow a path and still stay level when the path requires a bank. We define a
+signal-weighted tilt gain in which each tilt axis is weighted by how much tilt the commanded
+motion requires and has its own offset removed. On clean commanded control clips from SolarWM-5B
+(72 clips and 20 paths per arm), a tilt estimate propagated from camera motion separates the
+physically correct arm (median gain 0.889 [0.842, 1.064]) from a level arm ($-0.0004$ [$-0.024$,
+0.029]) and a mirrored-roll arm (median roll gain $-0.786$). The draft claim, marked open for the
+project lead, is that the check separates level and mirrored flights from correct ones, with no
+amounts. A pre-registered test on 160 T01 hover-start clips is reported only as provisional: all
+designed T01 paths contain a one-frame about 180-degree yaw command fault in hover between frames
+6 and 10, delivered to both generators, and reader and camera-motion gains disagree on T01. We
+state the limits, including that a reader validation is pending, a camera-model mismatch for
+SolarWM, and an earlier scoring error corrected here. We do not claim that aerial world models
+break physics.
+\end{abstract}
+
+\begin{IEEEkeywords}
+aerial world models, camera tilt, quadrotor physics, evaluation, tilt gain
+\end{IEEEkeywords}
+
+\input{sections/01_problem}
+\input{sections/02_why_path}
+\input{sections/03_score}
+\input{sections/04_reader_second_method}
+\input{sections/05_generators}
+\input{sections/06_existing_metrics}
+\input{sections/07_limits}
+
+\IfFileExists{references.bib}{\bibliographystyle{IEEEtran}\bibliography{references}}{}
+
+\end{document}

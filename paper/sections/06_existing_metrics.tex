@@ -1,0 +1,39 @@
+\section{Comparison with existing metrics and closest work}
+\label{sec:metrics}
+
+A reviewer will ask why an existing trajectory or visual-quality score is not enough. Those
+scores answer different questions. Camera-pose adherence compares the recovered camera
+trajectory with the commanded one, and visual-quality scores judge appearance; neither asks
+whether the direction of gravity relative to acceleration is right. A camera that follows the
+commanded positions while remaining level still has a small trajectory error and can look sharp.
+
+The closest published works measure adjacent quantities but not this relation. VehDyn
+\cite{vehDyn2026} compares recovered vehicle roll, pitch and planar acceleration with
+CARLA--CarSim ground truth and a friction-circle acceleration bound in generated driving videos;
+it uses a simulator as the reference, whereas here the required tilt comes from the commanded
+drone path through the flatness relation. Aero-World \cite{aeroWorld2026} checks alignment between
+commanded inertial actions and actions inferred by a learned probe or optical flow, not camera
+tilt against the tilt a path requires. GimbalDiffusion \cite{gimbalDiffusion2026} measures
+generated camera orientation against a commanded orientation (its PitchErr and GravityErr), which
+is a command-following error, not a test that tilt fits translational acceleration. Other
+physics-consistency benchmarks and recent aerial world models evaluate appearance, object
+physics, action following or geometric consistency without this check
+\cite{physQ2QBench2026,kineBench2026,egoGenEval2026,motionScape2026,airScape2025,anwm2025}.
+A search through December 2026 found no published check of drone tilt against path acceleration.
+
+On the earlier 25-path set, R2 reported that the trajectory-adherence baseline accepted 19 of 21
+measurable SolarWM/SANA clips, and that 16 of those 19 failed the tilt acceptance band under the
+old equal-weight score. Recounting from \texttt{results/x01/tilt\_gain.csv} joined to
+\texttt{results/r/r2\_clips.csv}, 8 of the 19 accepted measurable clips fail the corrected band
+(the join uses SANA-WM tag \texttt{full} and SolarWM-5B tag \texttt{d42}, both seed 42: 1
+SANA-WM, 7 SolarWM-5B; see \texttt{docs/ERRATA.md}). The direction of that disagreement must be
+read with the corrected score, not the old one.
+
+The full baseline comparison is Task~5 and is not in this draft:
+\GAP{Task 5: AUROC on the H04 control clips for rotation error against the command, AUC@30,
+rotation error against the required attitude, and tilt gain from the reader and from camera
+motion; count of T01 clips accepted by each baseline and rejected by the gain, and the reverse.
+State whether error against the command separates the H04 control clips as well as the gain does;
+if it does, remove the claim that existing metrics miss this.}
+This section therefore makes no final claim that existing metrics cannot see the defect. The
+current draft claim remains the narrow one in Section~\ref{sec:problem}.

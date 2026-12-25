@@ -1,0 +1,32 @@
+\section{Reader and second method}
+\label{sec:reader}
+
+\paragraph{Tilt reader.}
+Each video frame is read by GeoCalib~\cite{geoCalib2024}, which estimates the camera's up
+direction from a 224\,px centre crop with a focal prior of 112\,px. That crop matches the
+generators' input pictures. The estimate is converted to a depicted lean in the yaw-aligned camera
+frame; the per-axis intercept in Eq.~\eqref{eq:tilt-gain} removes the reader's constant scene
+bias. On correct simulated flights of the development set the reader itself reads about 0.86
+rather than 1 (see \texttt{docs/scoring\_rule\_t01.md}), so 0.86 is the amount a correct model
+would score on those clips, not 1.
+
+The reader has not been validated after the generators' video compression. That is Task~4, which
+re-encodes simulated development clips with each generator's video autoencoder and reads them
+again. Its numbers are not in this draft:
+\GAP{Task 4: reader gain after compression on correct clips and scene differences; pre-registered
+limits in the handoff.}
+
+\paragraph{Second method from camera motion.}
+A second tilt estimate propagates camera rotation from the generated video into the thrust axis,
+starting from an assumed level initial thrust axis ($u_0 = R_{cb}^{\top} e_3$), and is scored
+with the same gain, eligibility and path bootstrap. This start matches the T01 hover-start paths
+by design but is an approximation for H04, which starts at cruise speed with a drag pitch
+(Section~\ref{sec:physics}). Camera motion is estimated at the focal length that matches the
+input picture:
+240\,px for SolarWM and 352\,px for SANA-WM. This method does not use the tilt reader. The
+required tilt is still the commanded path's required tilt; the method only replaces how the
+shown tilt is measured. It was tested first on the clean H04 control arms (physically correct,
+level, mirrored roll) and then compared with the reader on T01 under pre-registered limits: a
+control limit on H04 and an agreement limit on T01. The H04 control passes and the T01 agreement
+fails; both are reported in Section~\ref{sec:generators}. A translation-based path-following
+test on T01 produced no clips that pass the rule, so a follower-only rescore was not defined.
