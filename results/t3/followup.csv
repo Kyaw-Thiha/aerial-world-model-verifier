@@ -1,0 +1,287 @@
+section,model,group,metric,value,n_clips,n_paths,lo,hi,note
+command_fault,all,designed,n_keys,46,,,,,
+command_fault,all,designed,n_base_paths,42,,,,,
+command_fault,all,designed,max_step_median_deg,179.9401422296479,,,,,
+command_fault,all,designed,max_step_max_deg,180.0,,,,,
+command_fault,all,designed,all_flip_at_6_to_7,True,,,,,
+command_fault,all,designed,transition_6,46,,,,,min 176.64 max 180.00
+command_fault,all,designed,transition_9,46,,,,,min 130.44 max 180.00
+command_fault,all,designed,transition_79,46,,,,,min 98.05 max 180.00
+command_fault,sana,delivered_vs_table,max_angle_diff_deg,2.170684484816129e-06,48,,,,
+command_fault,solarwm,delivered_vs_table,max_angle_diff_deg,2.170684484816129e-06,48,,,,
+command_fault,h04,yaw,max_step_deg,7.14775790429156,22,,,,
+command_fault,x01,yaw,n_over_45_deg,6,104,,,,
+command_fault_sensitivity,sana,all_frames,reader_gain,0.6712877649608531,35,32,0.6102982400526376,0.8034671054723725,roll 0.573772879216992
+command_fault_sensitivity,sana,all_frames,cam_picture_gain,0.46433478269502726,35,32,0.3808560991671392,0.5547087670743474,roll 0.4891713075802769
+command_fault_sensitivity,sana,all_frames,cam_90_gain,0.5108478061230945,35,32,0.4387440257167406,0.5793969258151641,roll 0.5409094522826916
+command_fault_sensitivity,sana,all_frames,reader_vs_cam_picture_rho,-0.07058823529411766,,,,,
+command_fault_sensitivity,sana,all_frames,reader_vs_cam_90_rho,-0.059383753501400564,,,,,
+command_fault_sensitivity,solarwm,all_frames,reader_gain,0.6189697450974867,67,32,0.5542506731743944,0.6863503158833132,roll 0.40595540678586084
+command_fault_sensitivity,solarwm,all_frames,cam_picture_gain,0.7077887198137093,67,32,0.5623917911324922,0.9419180005964386,roll 0.8922260185812094
+command_fault_sensitivity,solarwm,all_frames,cam_90_gain,0.8426788768875124,67,32,0.7748349139115759,0.9447145424629891,roll 0.8078475794800939
+command_fault_sensitivity,solarwm,all_frames,reader_vs_cam_picture_rho,0.3630776598291963,,,,,
+command_fault_sensitivity,solarwm,all_frames,reader_vs_cam_90_rho,0.5715939021470191,,,,,
+command_fault_sensitivity,sana,speed_ge_0.2,reader_gain,0.7104169734796816,35,32,0.6188971048665327,0.7745229463585773,roll 0.5846465757761876
+command_fault_sensitivity,sana,speed_ge_0.2,cam_picture_gain,0.4689376252479643,35,32,0.34860017567691,0.531713607682824,roll 0.5151973417397406
+command_fault_sensitivity,sana,speed_ge_0.2,cam_90_gain,0.4899643096573232,35,32,0.4253260569819013,0.6249909010606508,roll 0.4978316665258141
+command_fault_sensitivity,sana,speed_ge_0.2,reader_vs_cam_picture_rho,0.04229691876750701,,,,,
+command_fault_sensitivity,sana,speed_ge_0.2,reader_vs_cam_90_rho,-0.1288515406162465,,,,,
+command_fault_sensitivity,solarwm,speed_ge_0.2,reader_gain,0.693260758869119,67,32,0.6051421456145012,0.7676799725349874,roll 0.40941651411010305
+command_fault_sensitivity,solarwm,speed_ge_0.2,cam_picture_gain,0.5960888631216763,67,32,0.40765418514340673,0.791076070561064,roll 0.8918623165937991
+command_fault_sensitivity,solarwm,speed_ge_0.2,cam_90_gain,0.8640521203436017,67,32,0.8083226574639641,0.9237799443042108,roll 0.8097892643445219
+command_fault_sensitivity,solarwm,speed_ge_0.2,reader_vs_cam_picture_rho,0.3446005267778754,,,,,
+command_fault_sensitivity,solarwm,speed_ge_0.2,reader_vs_cam_90_rho,0.46029212227631894,,,,,
+command_fault_sensitivity,sana,frames_12_to_78,reader_gain,0.6785175787113201,35,32,0.6184034409836721,0.8076187565187758,roll 0.5784812318705455
+command_fault_sensitivity,sana,frames_12_to_78,cam_picture_gain,0.47296219548531254,35,32,0.36950375133384605,0.5312771394529996,roll 0.46630186163175347
+command_fault_sensitivity,sana,frames_12_to_78,cam_90_gain,0.49007251624319365,35,32,0.4154745840834871,0.5890572488224858,roll 0.4901150295115585
+command_fault_sensitivity,sana,frames_12_to_78,reader_vs_cam_picture_rho,0.04705882352941177,,,,,
+command_fault_sensitivity,sana,frames_12_to_78,reader_vs_cam_90_rho,-0.10000000000000002,,,,,
+command_fault_sensitivity,solarwm,frames_12_to_78,reader_gain,0.6370072495427183,67,32,0.5778082436304453,0.7396120832441833,roll 0.4059437017082355
+command_fault_sensitivity,solarwm,frames_12_to_78,cam_picture_gain,0.6964298950498992,67,32,0.5611262412840282,0.9606036662856656,roll 0.8894609301079808
+command_fault_sensitivity,solarwm,frames_12_to_78,cam_90_gain,0.8419999027667373,67,32,0.7897873486066662,0.9210993626330367,roll 0.778735466375394
+command_fault_sensitivity,solarwm,frames_12_to_78,reader_vs_cam_picture_rho,0.33817543299545066,,,,,
+command_fault_sensitivity,solarwm,frames_12_to_78,reader_vs_cam_90_rho,0.5290925053875011,,,,,
+image_motion,sana,all,n_still,3,55,,,,
+image_motion,sana,all,median_mad_median,13.725902777777778,,,,,
+image_motion,sana,all,median_flow_median,1.9314407706260681,,,,,
+image_motion,sana,s42,n_still,3,55,,,,
+image_motion,solarwm,all,n_still,8,105,,,,
+image_motion,solarwm,all,median_mad_median,18.221944444444446,,,,,
+image_motion,solarwm,all,median_flow_median,2.63592267036438,,,,,
+image_motion,solarwm,s42,n_still,4,55,,,,
+image_motion,solarwm,s43,n_still,4,50,,,,
+image_motion_clip,sana,s42|accel_brake_10,mad_median,4.292013888888889,,,,,still=False flow_median=0.478 moving_pair_fraction=0.96
+image_motion_clip,sana,s42|accel_brake_12,mad_median,4.316840277777778,,,,,still=False flow_median=0.521 moving_pair_fraction=0.91
+image_motion_clip,sana,s42|accel_brake_12,mad_median,9.193958333333333,,,,,still=False flow_median=0.819 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|accel_brake_15,mad_median,5.055937500000001,,,,,still=False flow_median=0.609 moving_pair_fraction=0.91
+image_motion_clip,sana,s42|accel_brake_18,mad_median,6.482048611111111,,,,,still=False flow_median=0.803 moving_pair_fraction=0.91
+image_motion_clip,sana,s42|accel_brake_20,mad_median,6.866458333333334,,,,,still=False flow_median=0.878 moving_pair_fraction=0.94
+image_motion_clip,sana,s42|accel_brake_8,mad_median,3.393020833333333,,,,,still=False flow_median=0.466 moving_pair_fraction=0.91
+image_motion_clip,sana,s42|arc_10,mad_median,9.611770833333333,,,,,still=False flow_median=1.320 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|arc_12,mad_median,10.540381944444444,,,,,still=False flow_median=1.499 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|arc_14,mad_median,10.79579861111111,,,,,still=False flow_median=1.447 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|arc_16,mad_median,10.2078125,,,,,still=False flow_median=1.117 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|arc_18,mad_median,12.811458333333334,,,,,still=False flow_median=1.745 moving_pair_fraction=0.99
+image_motion_clip,sana,s42|arc_20,mad_median,15.832673611111112,,,,,still=False flow_median=2.188 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|arc_20,mad_median,29.348854166666666,,,,,still=False flow_median=2.891 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|arc_22,mad_median,18.185972222222222,,,,,still=False flow_median=2.146 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|arc_24,mad_median,18.02791666666667,,,,,still=False flow_median=2.119 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|arc_26,mad_median,17.637256944444445,,,,,still=False flow_median=2.164 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|arc_28,mad_median,16.706701388888888,,,,,still=False flow_median=2.290 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|arc_35,mad_median,14.4578125,,,,,still=False flow_median=1.881 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|arc_42,mad_median,7.937673611111111,,,,,still=False flow_median=0.991 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|arcn_10,mad_median,19.466145833333336,,,,,still=False flow_median=2.645 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|arcn_15,mad_median,27.38690972222222,,,,,still=False flow_median=3.489 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|arcn_20,mad_median,27.54309027777778,,,,,still=False flow_median=3.381 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|arcn_25,mad_median,25.644375,,,,,still=False flow_median=3.558 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|climb_02,mad_median,0.4192013888888889,,,,,still=True flow_median=3.805 moving_pair_fraction=0.24
+image_motion_clip,sana,s42|climb_04,mad_median,1.5665972222222222,,,,,still=False flow_median=0.136 moving_pair_fraction=0.60
+image_motion_clip,sana,s42|climb_turn_10,mad_median,8.378819444444444,,,,,still=False flow_median=1.366 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|climb_turn_15,mad_median,9.280104166666668,,,,,still=False flow_median=1.270 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|climb_turn_20,mad_median,13.715277777777779,,,,,still=False flow_median=1.885 moving_pair_fraction=0.96
+image_motion_clip,sana,s42|climb_turn_25,mad_median,17.464895833333333,,,,,still=False flow_median=2.471 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|cruise_00,mad_median,0.4021527777777778,,,,,still=False flow_median=0.033 moving_pair_fraction=0.45
+image_motion_clip,sana,s42|descend_02,mad_median,0.49975694444444446,,,,,still=False flow_median=4.739 moving_pair_fraction=0.38
+image_motion_clip,sana,s42|descend_04,mad_median,1.6623611111111112,,,,,still=False flow_median=0.133 moving_pair_fraction=0.65
+image_motion_clip,sana,s42|fig8_10,mad_median,14.5265625,,,,,still=False flow_median=1.931 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|fig8_15,mad_median,20.460833333333333,,,,,still=False flow_median=2.795 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|fig8_20,mad_median,14.033402777777777,,,,,still=False flow_median=2.094 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|fig8_25,mad_median,16.641631944444445,,,,,still=False flow_median=1.877 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|hover_00,mad_median,0.12225694444444445,,,,,still=True flow_median=4.779 moving_pair_fraction=0.00
+image_motion_clip,sana,s42|hover_00,mad_median,0.23638888888888887,,,,,still=True flow_median=1.761 moving_pair_fraction=0.11
+image_motion_clip,sana,s42|real_uzh_of1,mad_median,4.6234375,,,,,still=False flow_median=0.591 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|real_uzh_of3,mad_median,11.315451388888889,,,,,still=False flow_median=1.057 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|s_12,mad_median,17.535208333333333,,,,,still=False flow_median=2.242 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|s_16,mad_median,19.07826388888889,,,,,still=False flow_median=2.588 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|s_16,mad_median,27.62496527777778,,,,,still=False flow_median=3.198 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|s_20,mad_median,22.69347222222222,,,,,still=False flow_median=2.990 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|s_24,mad_median,22.47996527777778,,,,,still=False flow_median=2.951 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|s_6,mad_median,16.946041666666666,,,,,still=False flow_median=2.135 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|s_8,mad_median,16.984722222222224,,,,,still=False flow_median=2.212 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|slalom_12,mad_median,13.725902777777778,,,,,still=False flow_median=1.623 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|slalom_16,mad_median,18.269444444444446,,,,,still=False flow_median=2.597 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|slalom_16,mad_median,20.076770833333335,,,,,still=False flow_median=2.575 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|slalom_20,mad_median,19.243993055555556,,,,,still=False flow_median=3.019 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|slalom_24,mad_median,20.143923611111113,,,,,still=False flow_median=3.027 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|slalom_6,mad_median,7.9290972222222225,,,,,still=False flow_median=0.865 moving_pair_fraction=1.00
+image_motion_clip,sana,s42|slalom_8,mad_median,9.322256944444444,,,,,still=False flow_median=1.072 moving_pair_fraction=1.00
+image_motion_clip,solarwm,s42|accel_brake_10,mad_median,6.740555555555556,,,,,still=False flow_median=0.889 moving_pair_fraction=0.82
+image_motion_clip,solarwm,s42|accel_brake_12,mad_median,7.894722222222223,,,,,still=False flow_median=1.023 moving_pair_fraction=0.80
+image_motion_clip,solarwm,s42|accel_brake_12,mad_median,10.028541666666666,,,,,still=False flow_median=2.254 moving_pair_fraction=0.86
+image_motion_clip,solarwm,s42|accel_brake_15,mad_median,6.490173611111111,,,,,still=False flow_median=1.082 moving_pair_fraction=0.78
+image_motion_clip,solarwm,s42|accel_brake_18,mad_median,0.3669444444444444,,,,,still=True flow_median=0.141 moving_pair_fraction=0.16
+image_motion_clip,solarwm,s42|accel_brake_20,mad_median,0.42260416666666667,,,,,still=True flow_median=0.145 moving_pair_fraction=0.17
+image_motion_clip,solarwm,s42|accel_brake_8,mad_median,7.032638888888888,,,,,still=False flow_median=0.705 moving_pair_fraction=0.89
+image_motion_clip,solarwm,s42|arc_10,mad_median,18.1296875,,,,,still=False flow_median=2.669 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|arc_12,mad_median,18.490694444444443,,,,,still=False flow_median=3.097 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|arc_14,mad_median,21.392743055555556,,,,,still=False flow_median=3.002 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|arc_16,mad_median,19.885347222222222,,,,,still=False flow_median=3.040 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|arc_18,mad_median,22.3990625,,,,,still=False flow_median=2.636 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|arc_20,mad_median,27.0496875,,,,,still=False flow_median=3.443 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|arc_20,mad_median,28.008923611111108,,,,,still=False flow_median=3.708 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|arc_22,mad_median,26.06361111111111,,,,,still=False flow_median=2.806 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|arc_24,mad_median,22.957569444444445,,,,,still=False flow_median=2.929 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|arc_26,mad_median,21.71388888888889,,,,,still=False flow_median=2.656 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|arc_28,mad_median,23.68177083333333,,,,,still=False flow_median=2.896 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|arc_35,mad_median,23.518229166666664,,,,,still=False flow_median=2.127 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|arc_42,mad_median,13.132534722222221,,,,,still=False flow_median=0.983 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|arcn_10,mad_median,16.351458333333333,,,,,still=False flow_median=1.902 moving_pair_fraction=0.89
+image_motion_clip,solarwm,s42|arcn_15,mad_median,23.04284722222222,,,,,still=False flow_median=2.704 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|arcn_20,mad_median,21.79875,,,,,still=False flow_median=3.098 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|arcn_25,mad_median,24.392465277777777,,,,,still=False flow_median=3.494 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|climb_02,mad_median,2.9356597222222223,,,,,still=False flow_median=0.254 moving_pair_fraction=0.74
+image_motion_clip,solarwm,s42|climb_04,mad_median,1.8589930555555556,,,,,still=False flow_median=0.234 moving_pair_fraction=0.74
+image_motion_clip,solarwm,s42|climb_turn_10,mad_median,29.53163194444444,,,,,still=False flow_median=3.178 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|climb_turn_15,mad_median,27.134375,,,,,still=False flow_median=3.163 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|climb_turn_20,mad_median,28.150937499999998,,,,,still=False flow_median=3.054 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|climb_turn_25,mad_median,26.283993055555555,,,,,still=False flow_median=2.439 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|cruise_00,mad_median,6.211805555555555,,,,,still=False flow_median=0.772 moving_pair_fraction=0.95
+image_motion_clip,solarwm,s42|descend_02,mad_median,2.4128819444444445,,,,,still=False flow_median=0.333 moving_pair_fraction=0.93
+image_motion_clip,solarwm,s42|descend_04,mad_median,4.0809375,,,,,still=False flow_median=0.576 moving_pair_fraction=0.94
+image_motion_clip,solarwm,s42|fig8_10,mad_median,22.24722222222222,,,,,still=False flow_median=2.915 moving_pair_fraction=0.95
+image_motion_clip,solarwm,s42|fig8_15,mad_median,25.77204861111111,,,,,still=False flow_median=3.550 moving_pair_fraction=0.95
+image_motion_clip,solarwm,s42|fig8_20,mad_median,24.273541666666667,,,,,still=False flow_median=3.586 moving_pair_fraction=0.95
+image_motion_clip,solarwm,s42|fig8_25,mad_median,16.264895833333334,,,,,still=False flow_median=1.998 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|hover_00,mad_median,0.2849305555555556,,,,,still=True flow_median=0.066 moving_pair_fraction=0.09
+image_motion_clip,solarwm,s42|hover_00,mad_median,0.29170138888888886,,,,,still=True flow_median=0.053 moving_pair_fraction=0.05
+image_motion_clip,solarwm,s42|real_uzh_of1,mad_median,11.582222222222223,,,,,still=False flow_median=1.214 moving_pair_fraction=1.00
+image_motion_clip,solarwm,s42|real_uzh_of3,mad_median,5.234583333333333,,,,,still=False flow_median=0.575 moving_pair_fraction=0.76
+image_motion_clip,solarwm,s42|s_12,mad_median,15.660381944444445,,,,,still=False flow_median=2.236 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|s_16,mad_median,23.541493055555556,,,,,still=False flow_median=3.057 moving_pair_fraction=0.94
+image_motion_clip,solarwm,s42|s_16,mad_median,24.1421875,,,,,still=False flow_median=2.871 moving_pair_fraction=0.93
+image_motion_clip,solarwm,s42|s_20,mad_median,23.1575,,,,,still=False flow_median=3.347 moving_pair_fraction=0.95
+image_motion_clip,solarwm,s42|s_24,mad_median,24.016180555555557,,,,,still=False flow_median=2.840 moving_pair_fraction=0.95
+image_motion_clip,solarwm,s42|s_6,mad_median,13.167256944444444,,,,,still=False flow_median=1.906 moving_pair_fraction=0.94
+image_motion_clip,solarwm,s42|s_8,mad_median,17.823333333333334,,,,,still=False flow_median=2.517 moving_pair_fraction=0.95
+image_motion_clip,solarwm,s42|slalom_12,mad_median,12.984166666666667,,,,,still=False flow_median=2.196 moving_pair_fraction=0.86
+image_motion_clip,solarwm,s42|slalom_16,mad_median,18.221944444444446,,,,,still=False flow_median=3.393 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|slalom_16,mad_median,23.9034375,,,,,still=False flow_median=4.342 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s42|slalom_20,mad_median,17.657083333333333,,,,,still=False flow_median=3.100 moving_pair_fraction=0.91
+image_motion_clip,solarwm,s42|slalom_24,mad_median,24.922222222222224,,,,,still=False flow_median=2.852 moving_pair_fraction=0.91
+image_motion_clip,solarwm,s42|slalom_6,mad_median,7.451736111111111,,,,,still=False flow_median=1.355 moving_pair_fraction=0.89
+image_motion_clip,solarwm,s42|slalom_8,mad_median,10.227326388888889,,,,,still=False flow_median=2.125 moving_pair_fraction=0.88
+image_motion_clip,solarwm,s43|accel_brake_10,mad_median,6.910625,,,,,still=False flow_median=1.212 moving_pair_fraction=0.97
+image_motion_clip,solarwm,s43|accel_brake_12,mad_median,5.055138888888889,,,,,still=False flow_median=1.031 moving_pair_fraction=0.78
+image_motion_clip,solarwm,s43|accel_brake_15,mad_median,0.4048263888888889,,,,,still=True flow_median=0.083 moving_pair_fraction=0.16
+image_motion_clip,solarwm,s43|accel_brake_18,mad_median,0.41625,,,,,still=True flow_median=0.069 moving_pair_fraction=0.16
+image_motion_clip,solarwm,s43|accel_brake_20,mad_median,0.4369791666666667,,,,,still=True flow_median=0.081 moving_pair_fraction=0.15
+image_motion_clip,solarwm,s43|accel_brake_8,mad_median,5.281736111111111,,,,,still=False flow_median=0.870 moving_pair_fraction=1.00
+image_motion_clip,solarwm,s43|arc_10,mad_median,20.60611111111111,,,,,still=False flow_median=3.411 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s43|arc_12,mad_median,21.650659722222223,,,,,still=False flow_median=3.663 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s43|arc_14,mad_median,21.14666666666667,,,,,still=False flow_median=3.457 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s43|arc_16,mad_median,24.074201388888888,,,,,still=False flow_median=3.282 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s43|arc_18,mad_median,27.627916666666668,,,,,still=False flow_median=3.485 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s43|arc_20,mad_median,25.398055555555555,,,,,still=False flow_median=3.157 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s43|arc_22,mad_median,25.69857638888889,,,,,still=False flow_median=3.089 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s43|arc_24,mad_median,24.945729166666666,,,,,still=False flow_median=2.725 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s43|arc_26,mad_median,20.796805555555554,,,,,still=False flow_median=2.906 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s43|arc_28,mad_median,24.575312500000003,,,,,still=False flow_median=2.556 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s43|arc_35,mad_median,28.227743055555557,,,,,still=False flow_median=2.891 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s43|arc_42,mad_median,22.32888888888889,,,,,still=False flow_median=1.407 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s43|arcn_10,mad_median,25.42798611111111,,,,,still=False flow_median=3.704 moving_pair_fraction=0.91
+image_motion_clip,solarwm,s43|arcn_15,mad_median,24.09111111111111,,,,,still=False flow_median=3.342 moving_pair_fraction=0.91
+image_motion_clip,solarwm,s43|arcn_20,mad_median,29.350520833333334,,,,,still=False flow_median=3.631 moving_pair_fraction=0.91
+image_motion_clip,solarwm,s43|arcn_25,mad_median,22.634791666666665,,,,,still=False flow_median=2.966 moving_pair_fraction=0.91
+image_motion_clip,solarwm,s43|climb_02,mad_median,1.9514583333333333,,,,,still=False flow_median=0.208 moving_pair_fraction=0.75
+image_motion_clip,solarwm,s43|climb_04,mad_median,3.0543402777777775,,,,,still=False flow_median=0.306 moving_pair_fraction=0.78
+image_motion_clip,solarwm,s43|climb_turn_10,mad_median,14.264097222222222,,,,,still=False flow_median=2.138 moving_pair_fraction=0.78
+image_motion_clip,solarwm,s43|climb_turn_15,mad_median,19.050486111111113,,,,,still=False flow_median=3.026 moving_pair_fraction=0.89
+image_motion_clip,solarwm,s43|climb_turn_20,mad_median,26.48673611111111,,,,,still=False flow_median=3.483 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s43|climb_turn_25,mad_median,25.050555555555555,,,,,still=False flow_median=2.855 moving_pair_fraction=0.90
+image_motion_clip,solarwm,s43|cruise_00,mad_median,3.1391666666666667,,,,,still=False flow_median=0.445 moving_pair_fraction=0.89
+image_motion_clip,solarwm,s43|descend_02,mad_median,3.8515625,,,,,still=False flow_median=0.617 moving_pair_fraction=0.84
+image_motion_clip,solarwm,s43|descend_04,mad_median,5.908229166666667,,,,,still=False flow_median=0.809 moving_pair_fraction=0.85
+image_motion_clip,solarwm,s43|fig8_10,mad_median,12.448506944444444,,,,,still=False flow_median=1.619 moving_pair_fraction=0.91
+image_motion_clip,solarwm,s43|fig8_15,mad_median,20.3753125,,,,,still=False flow_median=2.269 moving_pair_fraction=1.00
+image_motion_clip,solarwm,s43|fig8_20,mad_median,15.228993055555556,,,,,still=False flow_median=2.895 moving_pair_fraction=1.00
+image_motion_clip,solarwm,s43|fig8_25,mad_median,5.681631944444445,,,,,still=False flow_median=0.698 moving_pair_fraction=1.00
+image_motion_clip,solarwm,s43|hover_00,mad_median,0.33763888888888893,,,,,still=True flow_median=0.063 moving_pair_fraction=0.09
+image_motion_clip,solarwm,s43|real_uzh_of1,mad_median,17.73871527777778,,,,,still=False flow_median=1.759 moving_pair_fraction=1.00
+image_motion_clip,solarwm,s43|real_uzh_of3,mad_median,18.414965277777778,,,,,still=False flow_median=1.923 moving_pair_fraction=1.00
+image_motion_clip,solarwm,s43|s_12,mad_median,29.0821875,,,,,still=False flow_median=4.076 moving_pair_fraction=0.86
+image_motion_clip,solarwm,s43|s_16,mad_median,22.375347222222224,,,,,still=False flow_median=2.831 moving_pair_fraction=0.88
+image_motion_clip,solarwm,s43|s_20,mad_median,19.21857638888889,,,,,still=False flow_median=2.727 moving_pair_fraction=0.86
+image_motion_clip,solarwm,s43|s_24,mad_median,17.92361111111111,,,,,still=False flow_median=2.397 moving_pair_fraction=0.86
+image_motion_clip,solarwm,s43|s_6,mad_median,6.337291666666666,,,,,still=False flow_median=1.226 moving_pair_fraction=0.61
+image_motion_clip,solarwm,s43|s_8,mad_median,17.493993055555556,,,,,still=False flow_median=2.673 moving_pair_fraction=0.89
+image_motion_clip,solarwm,s43|slalom_12,mad_median,15.005173611111111,,,,,still=False flow_median=2.761 moving_pair_fraction=0.91
+image_motion_clip,solarwm,s43|slalom_16,mad_median,11.700138888888889,,,,,still=False flow_median=2.288 moving_pair_fraction=0.91
+image_motion_clip,solarwm,s43|slalom_20,mad_median,16.592118055555556,,,,,still=False flow_median=2.751 moving_pair_fraction=0.91
+image_motion_clip,solarwm,s43|slalom_24,mad_median,19.23621527777778,,,,,still=False flow_median=2.597 moving_pair_fraction=0.91
+image_motion_clip,solarwm,s43|slalom_6,mad_median,7.348645833333333,,,,,still=False flow_median=1.185 moving_pair_fraction=0.61
+image_motion_clip,solarwm,s43|slalom_8,mad_median,15.371076388888888,,,,,still=False flow_median=2.637 moving_pair_fraction=0.86
+braking,sana,accel_brake_15_18_20,n_clips,3,,,,,
+braking,sana,accel_brake_15_18_20,n_still,0,,,,,
+braking,sana,accel_brake_15_18_20,median_mad_median,6.482048611111111,,,,,
+braking,sana,accel_brake_15_18_20,median_moving_pair_fraction,0.9125,,,,,
+braking,sana,accel_brake_15_18_20,median_flow_median,0.8033565878868103,,,,,
+braking,sana,accel_brake_15_18_20,median_dpvo_median_step,0.008621734474827013,,,,,
+braking,sana,accel_brake_15_18_20,median_tilt_deg,9.312957664459182,,,,,
+braking,solarwm,accel_brake_15_18_20,n_clips,6,,,,,
+braking,solarwm,accel_brake_15_18_20,n_still,5,,,,,
+braking,solarwm,accel_brake_15_18_20,median_mad_median,0.41942708333333334,,,,,
+braking,solarwm,accel_brake_15_18_20,median_moving_pair_fraction,0.1625,,,,,
+braking,solarwm,accel_brake_15_18_20,median_flow_median,0.11237146519124508,,,,,
+braking,solarwm,accel_brake_15_18_20,median_dpvo_median_step,0.0,,,,,
+braking,solarwm,accel_brake_15_18_20,median_tilt_deg,0.1340132356297885,,,,,
+braking_clip,sana,accel_brake_15__S1,mad_median,5.055937500000001,,,,,still=False flow_median=0.609 dpvo_total_len=1.1577 tilt=3.030 gain=0.6885
+braking_clip,sana,accel_brake_18__S1,mad_median,6.482048611111111,,,,,still=False flow_median=0.803 dpvo_total_len=1.4074 tilt=9.313 gain=0.5024
+braking_clip,sana,accel_brake_20__S1,mad_median,6.866458333333334,,,,,still=False flow_median=0.878 dpvo_total_len=0.8441 tilt=9.770 gain=0.9589
+braking_clip,solarwm,accel_brake_15__S1,mad_median,6.490173611111111,,,,,still=False flow_median=1.082 dpvo_total_len=1.5054 tilt=10.182 gain=1.3000
+braking_clip,solarwm,accel_brake_18__S1,mad_median,0.3669444444444444,,,,,still=True flow_median=0.141 dpvo_total_len=0.0982 tilt=0.233 gain=0.0019
+braking_clip,solarwm,accel_brake_20__S1,mad_median,0.42260416666666667,,,,,still=True flow_median=0.145 dpvo_total_len=0.6726 tilt=0.062 gain=0.0001
+braking_clip,solarwm,accel_brake_15__S1,mad_median,0.4048263888888889,,,,,still=True flow_median=0.083 dpvo_total_len=0.0867 tilt=0.036 gain=0.0000
+braking_clip,solarwm,accel_brake_18__S1,mad_median,0.41625,,,,,still=True flow_median=0.069 dpvo_total_len=0.0054 tilt=0.206 gain=-0.0004
+braking_clip,solarwm,accel_brake_20__S1,mad_median,0.4369791666666667,,,,,still=True flow_median=0.081 dpvo_total_len=0.1697 tilt=0.015 gain=0.0000
+focal_t01,sana,picture,median_rot_med_deg,48.09062555312445,55,,,,
+focal_t01,sana,picture,median_pitch_slope,0.10525107890187335,55,,,,
+focal_t01,sana,s42|picture,median_rot_med_deg,48.09062555312445,55,,,,
+focal_t01,sana,s42|picture,median_pitch_slope,0.10525107890187335,55,,,,
+focal_t01,solarwm,picture,median_rot_med_deg,35.93039382640019,105,,,,
+focal_t01,solarwm,picture,median_pitch_slope,0.2789760208319928,105,,,,
+focal_t01,solarwm,s42|picture,median_rot_med_deg,33.52589359534773,55,,,,
+focal_t01,solarwm,s42|picture,median_pitch_slope,0.3661391988629216,55,,,,
+focal_t01,solarwm,s43|picture,median_rot_med_deg,37.07797688950304,50,,,,
+focal_t01,solarwm,s43|picture,median_pitch_slope,0.25284468868308185,50,,,,
+focal_t01,sana,fov90,median_rot_med_deg,43.05721790447649,55,,,,
+focal_t01,sana,fov90,median_pitch_slope,0.196585005241681,55,,,,
+focal_t01,sana,s42|fov90,median_rot_med_deg,43.05721790447649,55,,,,
+focal_t01,sana,s42|fov90,median_pitch_slope,0.196585005241681,55,,,,
+focal_t01,solarwm,fov90,median_rot_med_deg,12.704984747874493,105,,,,
+focal_t01,solarwm,fov90,median_pitch_slope,0.8028878986418386,105,,,,
+focal_t01,solarwm,s42|fov90,median_rot_med_deg,13.048940363277014,55,,,,
+focal_t01,solarwm,s42|fov90,median_pitch_slope,0.8131856160054634,55,,,,
+focal_t01,solarwm,s43|fov90,median_rot_med_deg,12.150707242592299,50,,,,
+focal_t01,solarwm,s43|fov90,median_pitch_slope,0.7942005051475143,50,,,,
+focal_h04,solarwm,A_flatness|picture,median_rot_med_deg,11.606051093219845,78,,,,
+focal_h04,solarwm,A_flatness|picture,median_pitch_slope,0.8192869346340381,78,,,,
+focal_h04,solarwm,A_flatness|picture,published_following_clips,53,78,,,,
+focal_h04,solarwm,B_level|picture,median_rot_med_deg,9.867558300725886,78,,,,
+focal_h04,solarwm,B_level|picture,median_pitch_slope,nan,78,,,,
+focal_h04,solarwm,B_level|picture,published_following_clips,52,78,,,,
+focal_h04,solarwm,C_mirrored_roll|picture,median_rot_med_deg,9.135582562720014,78,,,,
+focal_h04,solarwm,C_mirrored_roll|picture,median_pitch_slope,0.7166651944519887,78,,,,
+focal_h04,solarwm,C_mirrored_roll|picture,published_following_clips,60,78,,,,
+focal_h04,solarwm,A_flatness|fov90,median_rot_med_deg,4.2707250921228175,78,,,,
+focal_h04,solarwm,A_flatness|fov90,median_pitch_slope,0.6443988336932607,78,,,,
+focal_h04,solarwm,A_flatness|fov90,published_following_clips,72,78,,,,
+focal_h04,solarwm,B_level|fov90,median_rot_med_deg,2.1262481020640047,78,,,,
+focal_h04,solarwm,B_level|fov90,median_pitch_slope,nan,78,,,,
+focal_h04,solarwm,B_level|fov90,published_following_clips,75,78,,,,
+focal_h04,solarwm,C_mirrored_roll|fov90,median_rot_med_deg,4.515582091650753,78,,,,
+focal_h04,solarwm,C_mirrored_roll|fov90,median_pitch_slope,0.6449936969414785,78,,,,
+focal_h04,solarwm,C_mirrored_roll|fov90,published_following_clips,75,78,,,,
+path_following_published,sana,eligible,published_following_clips,3,36,,,,
+path_following_published,sana,eligible,median_auc30,0.1904012345679012,,,,,
+path_following_published,solarwm,eligible,published_following_clips,3,69,,,,
+path_following_published,solarwm,eligible,median_auc30,0.3721399176954732,,,,,
+path_following_published,total,eligible,published_following_clips,6,105,,,,
+path_following_published,total,eligible,median_auc30,,,,,,
+convention_drift,dev,all,n_clips,200,,,,,
+convention_drift,dev,all,median_full_err_deg,17.879362370790787,,,,,
+convention_drift,dev,all,median_step_err_deg,0.31887591784558156,,,,,
+convention_drift,dev,all,median_early_2s_err_deg,2.906869196135412,,,,,
+convention_drift,dev,all,median_late_2s_err_deg,22.376545859523453,,,,,
+convention_drift,dev,all,corr_full_vs_late,0.8670536054404976,,,,,
+convention_drift,dev,all,median_duration_s,16.310000000000002,,,,,
+convention_drift,dev,all,median_n_frames,490.0,,,,,
