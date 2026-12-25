@@ -6,15 +6,28 @@ Each video frame is read by GeoCalib~\cite{geoCalib2024}, which estimates the ca
 direction from a 224\,px centre crop with a focal prior of 112\,px. That crop matches the
 generators' input pictures. The estimate is converted to a depicted lean in the yaw-aligned camera
 frame; the per-axis intercept in Eq.~\eqref{eq:tilt-gain} removes the reader's constant scene
-bias. On correct simulated flights of the development set the reader itself reads about 0.86
-rather than 1 (see \texttt{docs/scoring\_rule\_t01.md}), so 0.86 is the amount a correct model
-would score on those clips, not 1.
+bias. The reader is not exact: it read about 0.86 on the earlier scoring-rule development flights
+rather than 1, and before compression the 24 correct clips of the compression test read 0.944
+under the SolarWM-5B frame pipeline and 0.940 under SANA-WM's. A correct model is therefore not
+expected to score exactly 1 on simulated clips.
 
-The reader has not been validated after the generators' video compression. That is Task~4, which
-re-encodes simulated development clips with each generator's video autoencoder and reads them
-again. Its numbers are not in this draft:
-\GAP{Task 4: reader gain after compression on correct clips and scene differences; pre-registered
-limits in the handoff.}
+\paragraph{Reader after compression.}
+The pre-registered compression test applies one encode--decode pass of each generator's video
+autoencoder to 48 development clips (no denoising or generation) and reads the frames with the
+same tilt reader. On the 24 eligible correct clips there are two limits: median corrected gain
+after compression $\ge 0.70$, and a spread $\le 0.20$ across the six development-scene medians
+after compression. SolarWM-5B (Wan2.2 VAE) gives median gain 0.938 [0.917, 0.969] after
+compression (0.944 before). Its median criterion passes, but its scene spread is 0.289 (scene
+medians 0.727 to 1.016), so it fails the pre-registered test. The before-compression spread is
+already 0.287, showing that the spread tracks a property of the reader on these source clips and
+windows, not an effect of the autoencoder. SANA-WM (LTX-2 VAE) gives 0.912 [0.838, 0.981] after
+compression (0.940 before), with scene spread 0.196 (scene medians 0.798 to 0.994), and passes
+both limits; but the pass is fragile, because 2 clips in one scene moved from 0.729 to 0.977
+between the before and after frames. Its before-compression spread is already 0.286, above the
+limit, so its scene-spread outcome likewise tracks the reader on the source clips rather than the
+autoencoder. The 95\% intervals are descriptive, resampling six scene clusters, and the two
+models are reported separately. This covers one VAE pass on clean development frames, not
+generation.
 
 \paragraph{Second method from camera motion.}
 A second tilt estimate propagates camera rotation from the generated video into the thrust axis,
@@ -29,4 +42,6 @@ shown tilt is measured. It was tested first on the clean H04 control arms (physi
 level, mirrored roll) and then compared with the reader on T01 under pre-registered limits: a
 control limit on H04 and an agreement limit on T01. The H04 control passes and the T01 agreement
 fails; both are reported in Section~\ref{sec:generators}. A translation-based path-following
-test on T01 produced no clips that pass the rule, so a follower-only rescore was not defined.
+test on T01 gives 0/105 eligible clips under the registered rule, while the published AUC@30
+rule accepts 6/105 (3 SANA-WM, 3 SolarWM-5B); because DPVO translation is noisy on these short
+hover-start paths, this is weak evidence, and no follower-only rescore was defined.

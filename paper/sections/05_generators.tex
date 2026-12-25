@@ -6,9 +6,7 @@ The main evidence for the current claim comes from H04, a clean control set gene
 SolarWM-5B on continuously changing commanded attitudes. Each arm is commanded on the same
 paths: A (physically correct flatness attitude), B (commanded level) and C (commanded mirrored
 roll). H04 paths have clean commands without the T01 yaw fault below. Table~\ref{tab:h04}
-reports the tilt gain from the camera-motion method on the three arms, with 72 clips on 20
-eligible paths per arm. The level arm has median gain $-0.0004$ and the mirrored-roll arm has
-median roll gain $-0.786$, while the correct arm has median gain 0.889. By the pre-registered
+reports the tilt gain from the camera-motion method on the three arms. By the pre-registered
 control limit (level below 0.2 and mirrored-roll roll gain below 0), the method separates the
 known arms. This is evidence that the check separates level and mirrored flights from correct
 ones; it is not an amount claim about a generator's tilt.
@@ -35,27 +33,31 @@ C mirrored roll & 72 & 20 & 0.373 [0.173, 0.518] & $-0.786$ \\
 \centering
 \includegraphics[width=\columnwidth]{figures/fig_h04_arms.pdf}
 \caption{H04 control: per-clip camera-motion tilt gain by arm on eligible clips (72 clips per
-arm; \texttt{results/t3/control.csv}). Horizontal bars mark medians; dotted line is zero and
-dashed line is one.}
+arm; \texttt{results/t3/control.csv}); top: combined gain, bottom: roll gain on clips where roll
+is defined. Horizontal bars mark medians; dotted line is zero and dashed line is one.}
 \label{fig:h04arms}
 \end{figure}
 
 \paragraph{T01 hover-start test: provisional.}
 The T01 set contains 160 hover-start clips (55 SANA-WM and 105 SolarWM-5B, 81 frames each). It is
-secondary evidence here because of a command fault: every designed T01 path has a one-frame yaw
-flip of about 180 degrees in the hover segment, between frames 6 and 10, and that fault was
-delivered to both generators. H04 paths do not have it. On T01 the pre-registered agreement
-between reader and camera-motion gains fails for both models (Table~\ref{tab:t01prov}), so no
-T01 amount is used for the claim. The table is included only to record the provisional test
-result. None of the 105 eligible T01 clips passes the R2 path-following rule, so a
-follower-only rescore is undefined.
+secondary evidence because of a command fault: all 46 designed T01 path entries (42 base paths
+including scene swaps) have a one-frame yaw flip of about 180 degrees at frame 6$\to$7, returning
+at frame 9$\to$10, in hover, and the faulty command was delivered to both generators; H04 has no
+such step (\texttt{results/t3/followup.json}). On T01 the pre-registered agreement between reader
+and camera-motion gains fails for both models (Table~\ref{tab:t01prov}), so no T01 amount is used
+for the claim. The table is
+included only to record the provisional test result. A post hoc image-motion check finds that
+8/105 SolarWM-5B and 3/55 SANA-WM T01 clips are still pictures. Under the registered translation
+path-following rule 0/105 eligible clips follow the commanded path; the published AUC@30 rule
+accepts 6/105 (3 SANA-WM, 3 SolarWM-5B). This is weak evidence because DPVO translation is
+noisy on these short hover-start paths, so a follower-only rescore is undefined.
 
 \begin{table*}[t]
 \centering
 \caption{\textbf{PROVISIONAL --- NOT USED FOR THE CLAIM.} T01 tilt gains on 105 eligible clips
-(33 paths, including the real UZH path). All designed T01 paths have the one-frame yaw command
-fault in hover, and the two methods disagree under the pre-registered agreement limit; T01
-amounts are reported only in this provisional table.}
+(33 paths, including the real UZH path). T01 has the hover command fault, and the two methods
+disagree under the pre-registered agreement limit; T01 amounts are reported only in this
+provisional table.}
 \label{tab:t01prov}
 \footnotesize
 \begin{tabular}{lrrcccc}
@@ -80,8 +82,13 @@ camera-motion tilt gain for 105 eligible clips (\texttt{results/t01/tilt\_gain.c
 \paragraph{SolarWM camera mismatch.}
 SolarWM was conditioned on a fixed camera of about 436\,px horizontal focal length while its input
 picture has a focal length of 240\,px, a 1.8$\times$ mismatch; we pass poses and no intrinsics.
-SANA-WM is told 352\,px, which matches its picture (see \texttt{docs/decisions.md}, Task 2). This
-could affect SolarWM's tilt; we have not tested whether it does, and we do not attribute any
-low SolarWM tilt to it. The tilt reader was not validated after generator compression (Task~4);
-that validation is pending and is marked \texttt{GAP} in Section~\ref{sec:reader}. ANWM is not
+SANA-WM is told 352\,px, which matches its picture (see \texttt{docs/decisions.md}, Task 2).
+Post hoc on T01, SolarWM's median DPVO rotation error against the delivered command is 35.9
+degrees at the picture's 240\,px focal versus 12.7 degrees at its own default
+90$^\circ$/432\,px focal (pitch-rate slope 0.279 vs 0.803;
+\texttt{results/t3/followup.json}). This suggests that SolarWM's video follows its own default
+camera and that the 240\,px picture prior may be wrong for its pitch; we have not tested this.
+We also do not attribute any low SolarWM tilt to the mismatch. The tilt reader after generator
+compression is evaluated in Section~\ref{sec:reader}: the median-gain criterion passes for both
+models, but SolarWM-5B fails the scene-spread limit and SANA-WM's pass is fragile. ANWM is not
 measured here because its stored clips are black frames.

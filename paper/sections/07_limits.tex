@@ -7,18 +7,32 @@
   ANWM is untested because its stored clips are black frames. The results are not a survey of
   aerial world models.
 
-\item \textbf{T01 command fault.} Every designed T01 path has a one-frame yaw flip of about 180
-  degrees in the hover segment, between frames 6 and 10, and the faulty command was delivered to
-  both generators. H04 paths are clean. T01 is therefore secondary evidence: its tilt amounts
-  appear only in the clearly marked provisional table (Table~\ref{tab:t01prov}) and are not part
-  of the claim. None of the eligible T01 clips passes the R2 path-following rule, so a
-  follower-only rescore is undefined.
+\item \textbf{T01 command fault.} T01 is secondary because of the hover command fault described
+  in Section~\ref{sec:generators}; H04 paths are clean. T01 amounts appear only in the clearly
+  marked provisional table (Table~\ref{tab:t01prov}) and are not part of the claim. The post hoc
+  still-clip and path-following checks are weak evidence, as DPVO translation is noisy on these
+  short hover-start paths; a follower-only rescore is undefined.
 
-\item \textbf{Reader accuracy and validation.} The reader reads about 0.86 on correct simulated
-  flights, so 0.86 rather than 1 is the amount a correct model would score on those clips. Its
-  behaviour after the generators' video compression is Task~4 and is not yet in this draft;
-  generated-looking video has not been fully validated as a population. The per-axis intercept
-  removes a constant scene bias but not scene-dependent reader error.
+\item \textbf{Reader accuracy and validation.} The reader is not exact: it read about 0.86 on
+  the earlier scoring-rule development flights, and 0.944/0.940 before compression on the 24
+  correct clips of the compression test, so a correct model is not expected to score exactly 1.
+  After one VAE encode--decode pass, the median-gain criterion passes for both generators
+  (SolarWM-5B 0.938 [0.917, 0.969]; SANA-WM 0.912 [0.838, 0.981]), but SolarWM-5B fails the
+  pre-registered scene-spread limit (0.289 $> 0.20$) and SANA-WM passes only marginally (0.196,
+  with 2 clips in one scene moving from 0.729 to 0.977). Scene spread is already 0.287 and 0.286
+  before compression, so it is a property of the reader on these source clips and windows, not an
+  autoencoder effect. The compression test is one VAE encode--decode pass on clean development
+  clips, not full generation; its per-scene intervals resample six scenes and are descriptive.
+  The per-axis intercept removes a constant scene bias but not scene-dependent reader error.
+
+\item \textbf{Baseline comparison is on H04 with post hoc tilt-only rows.} The AUROC comparison
+  uses the clean H04 control arms at the primary focal, with a 90$^\circ$ sensitivity
+  (Section~\ref{sec:metrics}). Command-following scores miss the defect, and raw rotation error
+  against the required attitude is also near chance. Separation appears only when the
+  level-start offset is removed and the error is scaled by the required tilt (post hoc rows),
+  and the gain is still the best of the ways tried; every paired comparison against a primary
+  gain is negative with an interval below zero. The tilt-only rows were not pre-registered, and
+  T01 accept/reject counts are mixed by the command fault and are secondary.
 
 \item \textbf{Second method agreement fails on T01.} The camera-motion method passes the clean
   H04 control limit, but on T01 the reader-based and camera-motion gains fail the pre-registered
@@ -26,8 +40,8 @@
   axis; H04 starts at cruise speed with a drag pitch of about 4.8 degrees, so the H04 control
   includes that starting approximation. The required tilt in both H04 and T01 comes from the
   commanded path, not from motion recovered from the video; the second method only replaces how
-  the shown tilt is measured. A low gain can therefore mean wrong tilt or a path that was not
-  followed. No T01 amount is substituted for the reader's amount in the claim.
+  the shown tilt is measured. A low gain can therefore mean wrong tilt, a path that was not
+  followed, or a still clip. No T01 amount is substituted for the reader's amount in the claim.
 
 \item \textbf{An averaging error was found and fixed.} The earlier score averaged pitch and roll
   slopes equally and produced false near-null values on the earlier 25-path set. The
@@ -39,10 +53,11 @@
   not zero. The combined score can accept a wrong-path match; the model-level verdict therefore
   uses the roll-only interval against its roll null.
 
-\item \textbf{SolarWM camera mismatch.} SolarWM conditions on a fixed camera of about 436\,px
-  horizontal focal length while its input picture is 240\,px (1.8$\times$ mismatch); SANA-WM is
-  told 352\,px, matching its picture. This could affect SolarWM's tilt; we have not tested whether
-  it does, and we do not claim it causes the low tilt.
+\item \textbf{SolarWM camera mismatch.} SolarWM conditions on a fixed camera that mismatches its
+  input picture, while SANA-WM's focal matches its picture (Section~\ref{sec:generators}). Post
+  hoc on T01, SolarWM's rotation error is lower at its own default focal than at the picture
+  focal, which suggests that its video follows its own default camera and that the picture prior
+  may be wrong for its pitch; this is not tested and we do not claim it causes the low tilt.
 
 \item \textbf{Earlier use of the held-out clips.} The set-aside simulated clips were scored once
   before with an earlier version. Task~6 will fix the clip rule on development clips, run once,
@@ -52,7 +67,7 @@
 
 \item \textbf{Claim status.} The current draft claim is that the check separates level and
   mirrored flights from correct ones, with no amounts claimed. This claim is marked
-  \textbf{OPEN: Kevin decides}. The reader-after-compression validation (Task~4) and the full
-  existing-metric comparison (Task~5) are not yet in this draft. We make no claim that aerial
-  world models break physics.
+  \textbf{OPEN: Kevin decides}. The reader-after-compression validation is in
+  Section~\ref{sec:reader} and the existing-metric comparison in Section~\ref{sec:metrics}. We
+  make no claim that aerial world models break physics.
 \end{itemize}
