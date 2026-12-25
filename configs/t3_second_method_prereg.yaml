@@ -1,0 +1,134 @@
+# T3 — Second tilt method from camera motion: pre-registration.
+#
+# Written BEFORE any T01/H04 camera-motion gain is computed. Limits are copied unchanged from
+# HANDOFF_cleanup_and_paper.md Task 3 ("Limits to commit before scoring"). Every number this
+# task reports comes from experiments/t3_second_method.py and lives under results/t3/ (plus
+# results/t01/second_method.csv).
+
+prereg_version: 1
+date: 2026-12-25
+tag: "[T3]"
+task: "Measure tilt a second way, from DPVO camera rotation, and test the reader's main number"
+
+question: >
+  Does a tilt series propagated from DPVO camera rotations, with no tilt reader, reproduce
+  the reader's tilt gain on the 160 T01 hover-start clips; does it separate the known H04
+  arms (correct, level, mirrored roll); did the clips follow the commanded path; and does
+  SolarWM's acceleration and braking appear in camera translation without tilt on
+  accel_brake_15/18/20?
+
+# ------------------------------------------------------------------ method
+method:
+  rotations: "DPVO commit 0ac95b6, 48 patches, removal 12, optimisation 8, lifetime 5 (same as Track A/C/N04 and remote/t01_rotations.py)"
+  poses_t01_primary: "data/t01/poses_fov122/<model>/<tag>/<clip>.npz (remote/t3_rotations.py, focal from the picture)"
+  poses_h04_primary: "data/n04/poses/gen/fov122/<clip>.npz (remote/n_rotation.py --which gen --fov 121.89)"
+  poses_solarwm_default_focal_sensitivity:
+    - "T01: data/t01/poses/<model>/<tag>/<clip>.npz (saved 90 deg poses, f = 432 px at width 864)"
+    - "H04: data/n04/poses/gen/fov90/<clip>.npz (saved 90 deg poses, f = 432 px at width 864)"
+    use: "SolarWM sensitivity at SolarWM's own default focal (Task 2: fixed 969.697 px at 1920x1080 reference = fx 436.4 px / fy 431.0 px at 864x480, horizontal FOV 89.4 deg; 90 deg = 432 px is within 1 %). Primary is the picture focal (240 px, 121.89 deg for SolarWM and H04; 352 px, 122.38 deg for SANA). The 240 px run stays primary; report both. Sensitivity rows do not enter the pass/fail limits."
+  rotation_to_gravity:
+    function: "experiments/q_common.py::propagate(u0_cam, R_cam)"
+    start: "level airframe, u0 = R_cb.T @ [0, 0, 1], R_cb = camera_to_body_pitched(0.0), as experiments/q2b_generated_gain.py hover_start"
+    shown_lean: "src.verdict.lean.depicted_lean_from_gravity(ups, R_cb)"
+    frames: "R is c2w[:, :3, :3] indexed by frame; poses t = frame / fps; first frame is the identity gauge (relative c2w)"
+  axis_convention_code_check:
+    data: "simulated DEVELOPMENT clips only, data/n05/gt and data/n05/poses/sim200/scale1 (split dev; never heldout)"
+    check: >
+      (a) DPVO relative rotations match gt camera-to-world R_bw @ R_cb relative rotations
+      (median relative rotation error ~ 0 deg, first-frame gauge removed);
+      (b) propagated up from truth start u0 = R_cb.T @ R_bw(0)^T @ e3 matches scores up_gt
+      with median dot > 0.9 (sign check), and lean propagated over the clip has positive
+      gain against gt lean_req on clips with non-trivial required lean (>3 deg).
+    saved_to: "results/t3/convention_check.json"
+  gain:
+    function: "experiments/t3_common.py::score (identical maths to experiments/t01_score_tilt_gain.py::score)"
+    formula: "gain = sum over pitch, roll of cov(required, shown) / sum over pitch, roll of var(required); per-axis means removed; each axis is lean = horizontal part of unit thrust axis in the yaw-aligned frame"
+    per_axis: "pitch_gain and roll_gain are the per-axis slopes cov/var; an axis with required spread < 2 deg is NaN"
+    equality_proof: "reproduce results/t01/tilt_gain.csv from results/t01/depicted with t3_common.score/interval; require exact match at 4 decimals; saved to results/t3/equality.json"
+
+# ------------------------------------------------------------------ inputs and eligibility
+inputs:
+  t01_reader_rows: "results/t01/depicted (existing Task 1 rows, Gravity reader)"
+  t01_reader_gain: "results/t01/tilt_gain.csv (Task 1 result, for agreement and equality proof)"
+  t01_required_lean: "experiments/t01_score_tilt_gain.py::required (rebuilt in t3_second_method from experiments/t01_paths.py::instantiate and SCENE_SWAPS; paths_summary.json in_envelope)"
+  t01_commanded_path: "experiments/t01_paths.py::instantiate positions and yaw/pitch/roll; swaps use their base path"
+  h04_clips: "results/n04/clips.csv (234 clips: 78 A_flatness, 78 B_level, 78 C_mirrored_roll)"
+  h04_required_lean: "results/h04/paths/paths.npz keys <token>__lean_req_w037 and <token>__tilt_req_w037, token = clip path with main_/swap_ removed and _F<digit> removed (22 paths); correct-path required lean used for all three arms"
+  h04_commanded_path: "results/h04/paths/paths.npz <token>__pos (and correct-arm commanded attitude) for path following"
+  h04_arms:
+    A_flatness: "commanded correct flatness attitude (correct arm)"
+    B_level: "commanded level attitude (wrong arm)"
+    C_mirrored_roll: "commanded mirrored roll (wrong arm)"
+    note: "B and C were COMMANDED level/mirrored; the required lean against which all three are scored is the correct one"
+
+eligibility:
+  rule: "Task 1 eligibility unchanged: >= 24 frames with finite required and shown lean; >= 2 deg principal spread of required lean; >= 12 frames and >= 20 % of frames needing >= 10 deg required tilt; path inside the design envelope"
+  t01: "score() eligible AND path in_envelope from results/t01/paths_summary.json (solarwm entry)"
+  h04: "score() eligible on the correct-path required lean/tilt with H04 step length 1/16 s; the 22 H04 paths are all inside the H04 design envelope (h04_paths.py check), so no extra path exclusion; eligibility is computed per clip from the finite propagated frames"
+  t01_agreement_population: "clips eligible in BOTH methods (reader eligibility from results/t01/tilt_gain.csv and camera-motion eligibility), same clip ids, per model"
+  failed_dpvo_clip:
+    excluded_if:
+      crash: "pose .npz missing"
+      partial_poses: "n_pose < 0.9 * n_input"
+    frozen_flag_not_excluded: >
+      median frame-to-frame estimated rotation step < 0.10 * median commanded rotation step
+      when the commanded step > 0.02 deg (commanded attitude: designed T01 path for T01;
+      the clip's commanded arm for H04). This is NOT an exclusion: a generator that ignores
+      the commanded tilt gives near-zero rotation, which is the effect being measured, so
+      excluding it would inflate the gain. It is reported as a count and as one sensitivity
+      row (gain computed without the flagged clips).
+    handling: "only crash and partial_poses are excluded from scoring, and counted; failure counts and frozen flags reported"
+  transforms: "poses c2w relative to frame 0; rotations used as given (convention check above)"
+
+# ------------------------------------------------------------------ bootstrap
+bootstrap:
+  unit: "path"
+  statistic: "median over clips"
+  interval: "95 % percentile interval from 5000 resamples of paths (clusters sampled with replacement), seed 1, as experiments/t01_score_tilt_gain.py::interval"
+  descriptive_flag: "under 10 path clusters"
+
+# ------------------------------------------------------------------ limits (UNCHANGED from handoff Task 3)
+limits:
+  control:
+    statement: "On H04, median gain is below 0.2 for level clips, and roll gain is below 0 for mirrored clips. If not, this method is not usable; say so and skip the next line."
+    resolved:
+      level_median_gain: "median over eligible B_level clips of per-clip gain"
+      mirrored_median_roll_gain: "median over eligible C_mirrored_roll clips of per-clip roll_gain (the roll-axis slope cov(req_roll, shown_roll)/var(req_roll) from score(); NaN ignored)"
+      pass_if: "median(B_level gain) < 0.2 AND median(C_mirrored_roll roll_gain) < 0"
+      on_fail: "report the method as not usable for amounts and skip the agreement limit verdict"
+  agreement:
+    statement: "On T01, for each model, the two methods' median gains differ by 0.15 or less, and clip-by-clip rank correlation is 0.5 or more."
+    resolved:
+      medians: "per model, median per-clip gain of the reader (results/t01/tilt_gain.csv) and of the camera-motion method over the common eligible clips"
+      difference: "absolute difference of the two medians <= 0.15"
+      rank_correlation: "Spearman rank correlation of per-clip gain across common eligible clips >= 0.5"
+      pass_if: "for BOTH SolarWM and SANA: |median_reader - median_camera| <= 0.15 AND Spearman >= 0.5"
+      report_both: "report both numbers and the verdict whatever happens"
+  path_following:
+    statement: "Use pose_metrics in experiments/r02_pose_adherence.py against the commanded path. Keep R2's rule: a clip follows its path when 1 - auc30_trans is 0.29 or less. Rescore the gain on those clips only, and report how many drop out."
+    resolved:
+      population: "T01 eligible clips (both models), primary fov122 poses, against the designed commanded path (positions; commanded attitude from t01_paths)"
+      follows_if: "1 - auc30_trans <= 0.29"
+      rescore: "gain bootstrap on follower clips only, per model; report drop-out counts (eligible clips not following) and follower counts"
+  braking_example:
+    statement: "On accel_brake_15, _18 and _20, 5 of 6 clips show almost no tilt (gain -0.04 to -0.02), while SANA-WM shows 0.83 to 0.95. Check in the camera motion whether the camera speeds up and brakes at all. If it does and stays level, it is the paper's clearest example. It is only 3 paths, so call it an example."
+    resolved:
+      population: "all eligible T01 clips on paths accel_brake_15, accel_brake_18, accel_brake_20 (SolarWM and SANA), primary poses"
+      speeds: "DPVO camera centre speed from c2w translation (positions), smoothed over 5 frames; DPVO translation has no metric scale, so no absolute speed threshold is used"
+      speeds_up_and_brakes: "scale-free rule: mean of first 5 smoothed speeds <= 0.5 * peak AND mean of last 5 smoothed speeds <= 0.5 * peak"
+      commanded_speed: "also report the Pearson correlation of the smoothed speed profile with the commanded path's speed profile (scale-free), and the total translation after Umeyama scale to the commanded path (pose_metrics scale, a descriptive number) relative to SANA"
+      stays_level: "median propagated tilt angle (angle of body z from world up from propagated gravity) over the clip <= 5 deg, against a required peak tilt of 15-20 deg; camera-motion gain also reported"
+      comparison: "same per-clip values for SANA-WM; example only, no pass/fail limit"
+
+# ------------------------------------------------------------------ outputs
+outputs:
+  t01_main: "results/t01/second_method.csv"
+  control: "results/t3/control.csv"
+  agreement: "results/t3/agreement.csv + results/t3/agreement.json"
+  path_following: "results/t3/path_following.csv + results/t3/path_following.json"
+  braking: "results/t3/braking.csv"
+  sensitivity: "results/t3/sensitivity.csv"
+  convention: "results/t3/convention_check.json"
+  equality: "results/t3/equality.json"
+  summary: "results/t3/summary.json"
+  report: "reports/T3_second_method.md"
