@@ -30,7 +30,7 @@ ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results/n01_pretest"
 POSES = ROOT / "data/n01/poses"
 UZH_READER = ROOT / "data/n01/uzh_reader"
-L01 = Path("/home/kevin/Documents/Projects/awmv-l/data/l01")
+L01 = ROOT / "data/l01"
 E3 = np.array([0.0, 0.0, 1.0])
 
 HORIZONS = (1, 5, 10, 20)

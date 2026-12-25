@@ -20,7 +20,7 @@ from src.generation.attitude import body_rotation
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results/n04"
 POSES = ROOT / "data/n04/poses/gen"
-H3 = Path("/home/kevin/Documents/Projects/awmv-h3/results/h04")
+H3 = ROOT / "results/h04"
 E3 = np.array([0.0, 0.0, 1.0])
 HORIZONS = (1, 2, 5)
 

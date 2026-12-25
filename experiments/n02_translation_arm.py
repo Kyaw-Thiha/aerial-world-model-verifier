@@ -29,9 +29,9 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "results/n02"
-L01 = Path("/home/kevin/Documents/Projects/awmv-l/data/l01")
-H04 = Path("/home/kevin/Documents/Projects/awmv-m/data/m02_inputs/h04")
-H01 = Path("/home/kevin/Documents/Projects/awmv-m/data/m02_inputs/h01")
+L01 = ROOT / "data/l01"
+H04 = ROOT / "data/m02_inputs/h04"
+H01 = ROOT / "data/m02_inputs/h01"
 GAPS = (0.1, 0.2, 0.3, 0.5)
 START_STRIDE = 3
 MIN_INLIERS = 20

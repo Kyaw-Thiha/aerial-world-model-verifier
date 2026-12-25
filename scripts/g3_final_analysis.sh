@@ -12,7 +12,7 @@ echo "score files: $(ls results/g06/scores | wc -l)"
 
 pixi run python experiments/g3_consistency.py \
     --new results/g06/scores \
-    --old "$HOME/Documents/Projects/awmv-track-i/results/i02/scores" \
+    --old results/i02/scores \
     --out results/g06/consistency \
     --repeat-a results/g06/_smoke/detA --repeat-b results/g06/_smoke/detB
 

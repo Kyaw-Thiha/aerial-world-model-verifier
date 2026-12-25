@@ -822,7 +822,7 @@ def main() -> int:
     ap.add_argument("--scores-dev", default="results/g06/scores")
     ap.add_argument("--scores-heldout", default="results/g07/scores")
     ap.add_argument("--manifest",
-                    default="/home/kevin/Documents/Projects/awmv-track-i/results/i02/manifest.csv")
+                    default="results/i02/manifest.csv")
     ap.add_argument("--out", default="results/g07")
     ap.add_argument("--real-clips",
                     default=str(Path.home() / "Documents/Projects/aerial-world-model-verifier"

@@ -105,7 +105,7 @@ def unit_data(kind: str, unit: str):
         fps = float(d["fps"])
         t = np.arange(len(R_est)) / fps
         R_true, R_cb = sim_truth_tables(unit, t)
-        g = np.load(Path("/home/kevin/Documents/Projects/awmv-l/data/l01/sim_dev/gt") / f"{unit}.npz")
+        g = np.load((ROOT / "data/l01/sim_dev/gt") / f"{unit}.npz")
         tgt = np.asarray(g["t"], float)
         pos = np.asarray(g["pos"], float)
         pos_i = np.column_stack([np.interp(t, tgt, pos[:, k]) for k in range(3)])
@@ -126,7 +126,7 @@ def unit_data(kind: str, unit: str):
 def reader_start(kind: str, unit: str):
     """Per-frame reader up vector (variant a for UZH, frozen for sim)."""
     if kind == "sim":
-        r = np.load(Path("/home/kevin/Documents/Projects/awmv-l/data/l01/scores") / f"{unit}.npz")
+        r = np.load((ROOT / "data/l01/scores") / f"{unit}.npz")
         u = np.asarray(r["up_est"], float)
         return u / np.linalg.norm(u, axis=1, keepdims=True)
     rows = [json.loads(l) for l in (ROOT / f"data/n01/uzh_reader/{unit}__a.jsonl").read_text().splitlines() if l.strip()]

@@ -20,8 +20,8 @@ from pathlib import Path
 import numpy as np
 
 ROOT = Path(__file__).resolve().parents[1]
-H1 = Path("/home/kevin/Documents/Projects/awmv-track-h")
-H2 = Path("/home/kevin/Documents/Projects/awmv-h2")
+H1 = ROOT
+H2 = ROOT
 
 
 def wrap90(x):

@@ -24,12 +24,8 @@ from src.physics.flatness import G0
 from src.verdict.lean import world_to_yaw_frame
 
 ROOT = Path(__file__).resolve().parents[1]
-SPECS = Path("/home/kevin/Documents/Projects/aerial-model-verifier/results/anwm_clips/specs.json")
-SPECS = Path("/home/kevin/Documents/Projects/aerial-model-verifier") / "results/anwm_clips/specs.json"
-# the H02/H01 worktree is the authoritative copy of the ANWM clip specs
-SPECS = Path("/home/kevin/Documents/Projects/aerial-model-verifier/data/anwm_clips/specs.json")
-SPECS_FALLBACK = [Path("/home/kevin/Documents/Projects/awmv-h2/results/anwm_clips/specs.json"),
-                  Path("/home/kevin/Documents/Projects/aerial-world-model-verifier/results/anwm_clips/specs.json")]
+SPECS = ROOT / "results/anwm_clips/specs.json"
+SPECS_FALLBACK = []
 RATE = 1000.0
 DT = 1.0 / RATE
 DT_PATH = 1.0

@@ -36,7 +36,7 @@ def main() -> int:
     ap.add_argument("--yaw-scores", default="results/g06/yaw_scores")
     ap.add_argument("--config", default="configs/g06_yaw_slice.json")
     ap.add_argument("--manifest",
-                    default="/home/kevin/Documents/Projects/awmv-track-i/results/i02/manifest.csv")
+                    default="results/i02/manifest.csv")
     ap.add_argument("--out", default="results/g06/yaw_slice")
     args = ap.parse_args()
     out = Path(args.out)

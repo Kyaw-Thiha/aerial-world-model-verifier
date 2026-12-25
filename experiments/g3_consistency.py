@@ -7,7 +7,7 @@ weights, preprocessing and focal prior, so the expectation is exact equality.  A
 difference is a decode-path difference (seek vs sequential H.264), reported as found.
 
     pixi run python experiments/g3_consistency.py \
-        --new results/g06/scores --old ~/Documents/Projects/awmv-track-i/results/i02/scores \
+        --new results/g06/scores --old results/i02/scores \
         --out results/g06/consistency
 """
 from __future__ import annotations
@@ -28,7 +28,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--new", default="results/g06/scores")
     ap.add_argument("--old",
-                    default="/home/kevin/Documents/Projects/awmv-track-i/results/i02/scores")
+                    default="results/i02/scores")
     ap.add_argument("--out", default="results/g06/consistency")
     ap.add_argument("--repeat-a", default="", help="dir of an independent run of the same clips")
     ap.add_argument("--repeat-b", default="", help="dir of a second independent run")

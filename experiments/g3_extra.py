@@ -522,7 +522,7 @@ def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--scores", default="results/g06/scores")
     ap.add_argument("--manifest",
-                    default="/home/kevin/Documents/Projects/awmv-track-i/results/i02/manifest.csv")
+                    default="results/i02/manifest.csv")
     ap.add_argument("--out", default="results/g06/ablation")
     args = ap.parse_args()
     out = Path(args.out)
