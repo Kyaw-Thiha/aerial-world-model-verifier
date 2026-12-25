@@ -1,0 +1,73 @@
+analysis,model,group,n_clips,n_paths,value,lo,hi,note
+gain_by_manoeuvre,sana,accel_brake,3.0,3.0,0.9308,0.831,0.9502,
+gain_by_manoeuvre,sana,arc,11.0,10.0,0.629,0.5857,0.7454,
+gain_by_manoeuvre,sana,arc_neg,4.0,4.0,0.8321,0.5351,0.8891,
+gain_by_manoeuvre,sana,climb_turn,4.0,4.0,0.714,0.5787,0.9942,
+gain_by_manoeuvre,sana,fig8,4.0,4.0,0.6147,0.5759,0.8035,
+gain_by_manoeuvre,sana,s,5.0,4.0,0.6796,0.6243,0.9651,
+gain_by_manoeuvre,sana,slalom,4.0,3.0,0.6408,0.6044,0.7478,
+gain_by_manoeuvre,solarwm,accel_brake,6.0,3.0,-0.0209,-0.0256,0.2546,
+gain_by_manoeuvre,solarwm,arc,21.0,10.0,0.6213,0.5379,0.7778,
+gain_by_manoeuvre,solarwm,arc_neg,8.0,4.0,0.7785,0.6519,0.8015,
+gain_by_manoeuvre,solarwm,climb_turn,8.0,4.0,0.5128,0.2798,0.6406,
+gain_by_manoeuvre,solarwm,fig8,8.0,4.0,0.5141,0.3762,0.6207,
+gain_by_manoeuvre,solarwm,s,9.0,4.0,0.7529,0.6311,0.8877,
+gain_by_manoeuvre,solarwm,slalom,7.0,3.0,0.619,0.6042,0.6668,
+gain_by_peak_tilt,sana,15-22,18.0,15.0,0.6248,0.5787,0.7875,
+gain_by_peak_tilt,sana,<15,8.0,8.0,0.8115,0.6243,0.9942,
+gain_by_peak_tilt,sana,>=22,9.0,9.0,0.6713,0.6047,0.8891,
+gain_by_peak_tilt,solarwm,15-22,33.0,15.0,0.6914,0.5639,0.7793,
+gain_by_peak_tilt,solarwm,<15,16.0,8.0,0.5591,0.3554,0.6003,
+gain_by_peak_tilt,solarwm,>=22,18.0,9.0,0.62,0.4463,0.6807,
+main,sana,both_axes,35.0,32.0,0.6713,0.6103,0.8035,designed paths only
+main,sana,roll_only,32.0,29.0,0.5738,0.452,0.652,designed paths only
+main,solarwm,both_axes,67.0,32.0,0.619,0.5543,0.6864,designed paths only
+main,solarwm,roll_only,61.0,29.0,0.406,0.2984,0.5653,designed paths only
+main_fits,sana,gain_0.5_to_1.5,35.0,32.0,0.9143,,,32 of 35 clips
+main_fits,solarwm,gain_0.5_to_1.5,67.0,32.0,0.7164,,,48 of 67 clips
+main_with_real_path,sana,both_axes,36.0,33.0,0.6719,0.6197,0.8115,designed paths plus real_uzh_of3
+main_with_real_path,sana,roll_only,33.0,30.0,0.5765,0.4745,0.6667,designed paths plus real_uzh_of3
+main_with_real_path,solarwm,both_axes,69.0,33.0,0.619,0.5543,0.6807,designed paths plus real_uzh_of3
+main_with_real_path,solarwm,roll_only,63.0,30.0,0.4025,0.2771,0.5399,designed paths plus real_uzh_of3
+mismatched_path_null,sana,both_axes,36.0,33.0,0.2428,,,with real_uzh_of3; cyclic cross-family pairing
+mismatched_path_null,sana,roll_only,36.0,33.0,-0.02,,,with real_uzh_of3; cyclic cross-family pairing
+mismatched_path_null,solarwm,both_axes,69.0,33.0,0.0782,,,with real_uzh_of3; cyclic cross-family pairing
+mismatched_path_null,solarwm,roll_only,69.0,33.0,-0.0566,,,with real_uzh_of3; cyclic cross-family pairing
+model_paired_difference,solarwm_minus_sana,both_axes_seed42_same_paths,70.0,32.0,-0.045,-0.2326,0.0241,per-path medians; solarwm minus sana
+model_paired_difference,solarwm_minus_sana,roll_only_seed42_same_paths,64.0,29.0,-0.1635,-0.2787,-0.0187,per-path medians; solarwm minus sana
+old_equal_weight,sana,designed,35.0,32.0,0.6513,0.6038,0.6875,
+old_equal_weight,solarwm,designed,67.0,32.0,0.6771,0.5736,0.782,
+old_equal_weight_by_manoeuvre,sana,accel_brake,3.0,3.0,0.4654,0.4155,0.4751,
+old_equal_weight_by_manoeuvre,sana,arc,11.0,10.0,0.6155,0.5312,0.6532,
+old_equal_weight_by_manoeuvre,sana,arc_neg,4.0,4.0,0.6182,0.4508,0.696,
+old_equal_weight_by_manoeuvre,sana,climb_turn,4.0,4.0,0.7372,0.5736,0.824,
+old_equal_weight_by_manoeuvre,sana,fig8,4.0,4.0,0.7224,0.6038,0.8401,
+old_equal_weight_by_manoeuvre,sana,s,5.0,4.0,0.696,0.6463,0.9678,
+old_equal_weight_by_manoeuvre,sana,slalom,4.0,3.0,0.7075,0.649,0.7858,
+old_equal_weight_by_manoeuvre,solarwm,accel_brake,6.0,3.0,-0.0104,-0.0128,0.1273,
+old_equal_weight_by_manoeuvre,solarwm,arc,21.0,10.0,0.7539,0.7058,0.8964,
+old_equal_weight_by_manoeuvre,solarwm,arc_neg,8.0,4.0,0.8401,0.5411,0.9142,
+old_equal_weight_by_manoeuvre,solarwm,climb_turn,8.0,4.0,0.6431,0.2729,0.8721,
+old_equal_weight_by_manoeuvre,solarwm,fig8,8.0,4.0,0.5874,0.2488,0.6268,
+old_equal_weight_by_manoeuvre,solarwm,s,9.0,4.0,0.8137,0.6463,0.8958,
+old_equal_weight_by_manoeuvre,solarwm,slalom,7.0,3.0,0.6091,0.591,0.6425,
+real_uzh_of3,sana,s42_both_axes,1.0,1.0,1.0268,,,"tag s42, path real_uzh_of3"
+real_uzh_of3,sana,s42_roll_only,1.0,1.0,0.6877,,,"tag s42, path real_uzh_of3"
+real_uzh_of3,solarwm,s42_both_axes,1.0,1.0,-0.0683,,,"tag s42, path real_uzh_of3"
+real_uzh_of3,solarwm,s42_roll_only,1.0,1.0,0.0723,,,"tag s42, path real_uzh_of3"
+real_uzh_of3,solarwm,s43_both_axes,1.0,1.0,0.6227,,,"tag s43, path real_uzh_of3"
+real_uzh_of3,solarwm,s43_roll_only,1.0,1.0,-0.8351,,,"tag s43, path real_uzh_of3"
+solarwm_seed_agreement,solarwm,both_axes_seed43_minus_seed42_median,64.0,32.0,-0.075,-0.141,-0.0043,median_abs_diff=0.1792; spearman_rho=0.3054
+solarwm_seed_agreement,solarwm,both_axes_spearman_rho,,32.0,0.3054,,,seed 42 vs 43 on the same S1 paths
+solarwm_seed_agreement,solarwm,roll_only_seed43_minus_seed42_median,58.0,29.0,-0.0175,-0.0996,0.1016,median_abs_diff=0.1421; spearman_rho=0.6690
+solarwm_seed_agreement,solarwm,roll_only_spearman_rho,,29.0,0.669,,,seed 42 vs 43 on the same S1 paths
+tilt_magnitude_correlation,sana,designed,35.0,32.0,0.6003,0.5215,0.6499,
+tilt_magnitude_correlation,solarwm,designed,67.0,32.0,0.3346,0.2173,0.4637,
+verdict,sana,amount,,,,,,unclear
+verdict,sana,response,,,,,,responds to the path
+verdict,solarwm,amount,,,,,,under-tilts
+verdict,solarwm,response,,,,,,responds to the path
+without_scene_swaps,sana,both_axes,32.0,32.0,0.676,0.6224,0.8173,
+without_scene_swaps,sana,roll_only,29.0,29.0,0.5973,0.4745,0.6667,
+without_scene_swaps,solarwm,both_axes,64.0,32.0,0.62,0.5503,0.6846,
+without_scene_swaps,solarwm,roll_only,58.0,29.0,0.4042,0.2795,0.5484,
