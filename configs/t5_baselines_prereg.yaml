@@ -1,0 +1,154 @@
+# T5 — Why not just use rotation error? Compare the tilt gain with existing metrics.
+#
+# Written BEFORE any T5 score, AUROC, count or threshold value is computed. The claim-change
+# rule is copied unchanged from HANDOFF_cleanup_and_paper.md Task 5. Every number T5 reports
+# comes from experiments/t5_baselines.py and lives under results/t5/.
+
+prereg_version: 1
+date: 2026-12-25
+tag: "[T5]"
+task: "Compare tilt gain with rotation-error and camera-path baselines on H04 and T01"
+
+question: >
+  On the H04 known-answer clips (correct flatness, commanded level, commanded mirrored roll),
+  does rotation error against the command, camera-path AUC@30, or rotation error against the
+  attitude the path requires separate correct from wrong arms as well as our tilt gain from
+  the reader or from camera motion? On T01, how do the existing scores' accept/reject counts
+  compare with our gain band [0.5, 1.5]?
+
+# ------------------------------------------------------------------ disclosures (known before this rule)
+disclosed_before_rule:
+  task3_h04_camera_gain_medians:
+    A_flatness: 0.89
+    B_level: -0.00
+    C_mirrored_roll_roll_gain: -0.79
+    source: "reports/T3_second_method.md control result, already known before this rule"
+  reader_auroc_known_before:
+    level: 0.995
+    mirrored_roll_by_roll_gain: 0.991
+  t01_commanded_yaw_defect: >
+    All designed T01 paths have a faulty commanded yaw: a one-frame flip of about 180 deg at
+    frames 6 to 10 and often 79. Command-following scores are distorted there. H04 is clean.
+    T01 is secondary, and every T01 rotation-error row is also reported using only frames 12
+    to 78 (inclusive, Python slice 12:79).
+  command_attitude_not_learned: >
+    No score is fitted or learned on the H04 arms. The commanded arm attitude is the
+    generator's input condition, not a training target; directions and thresholds are fixed
+    here or come from R2. A generator that ignores commands affects a and b: its near-level
+    output gives small rotation error for the commanded-level arm, large error for the correct
+    and mirrored commands, and a camera path close to the commanded positions.
+  h04_focal: >
+    All designed H04 paths were retracked by Task 3 at the picture focal (fov122, 240 px,
+    121.89 deg; primary) and the saved 90 deg focal (fov90, 432 px; sensitivity). H04 rows are
+    reported at both focals side by side; 240 px (fov122) is primary.
+
+# ------------------------------------------------------------------ inputs
+inputs:
+  h04_clips: "results/n04/clips.csv (234 clips: 78 A_flatness, 78 B_level, 78 C_mirrored_roll)"
+  h04_paths: "results/h04/paths/paths.npz keys <token>__pos, __yaw, __roll, __pitch, __lean_req_w037, __tilt_req_w037; token = clip path with main_/swap_ removed and _F<digit> removed"
+  h04_reader_rows: "results/h04/depicted_main/depicted.jsonl (Gravity reader, existing rows)"
+  h04_poses_primary: "data/n04/poses/gen/fov122/<clip>.npz"
+  h04_poses_sensitivity: "data/n04/poses/gen/fov90/<clip>.npz"
+  t01_clips: "results/t/manifest.csv, model in (sana, solarwm) (160 clips)"
+  t01_required_and_command: "experiments/t01_paths.py::instantiate via experiments/t3_second_method.py::t01_path_table, with SCENE_SWAPS and in_envelope from results/t01/paths_summary.json"
+  t01_reader_gain: "results/t01/tilt_gain.csv (Task 1 reader gain, eligible, in_envelope), derived from results/t01/depicted"
+  t01_poses_primary: "data/t01/poses_fov122/<model>/<tag>/<clip_id>.npz"
+  t01_poses_sensitivity: "data/t01/poses/<model>/<tag>/<clip_id>.npz (saved 90 deg focal)"
+  shared_maths: "experiments/t3_common.py::score and interval; experiments/t3_second_method.py helpers; experiments/r02_pose_adherence.py::pose_metrics; experiments/r04_tables.py::auc_score"
+
+# ------------------------------------------------------------------ populations and eligibility
+eligibility:
+  h04: >
+    Task 1 eligibility on the required series (81 frames): >= 24 frames, >= 2 deg principal
+    spread of required lean, >= 12 frames and >= 20 % of frames needing >= 10 deg required
+    tilt; required lean/tilt = the correct path's lean_req_w037/tilt_req_w037 for all three
+    arms. The H04 population is the clips passing this rule with finite reader and
+    camera-motion shown series (all 81 frames); a clip failing either finiteness check is
+    counted and excluded from paired comparisons. Crash or partial-pose DPVO clips
+    (n_pose < 0.9 * n_input) are excluded and counted; frozen-rotation flags are not excluded.
+  t01: >
+    cw-t3's eligibility unchanged: Task 1 score() eligible AND path in_envelope from
+    results/t01/paths_summary.json. T01 population is clips eligible in BOTH the reader
+    (results/t01/tilt_gain.csv eligible and in_envelope) and camera motion
+    (results/t01/second_method.csv or recomputed camera score eligible and in_envelope), the
+    same common population as the T3 agreement (105 clips, 33 paths). Only crash and
+    partial-pose DPVO clips are excluded and counted; frozen-rotation flags are not excluded.
+  counts_denominators: "every count reports its n clips and n paths; no clip from split heldout/held_out is opened"
+
+# ------------------------------------------------------------------ scores and fixed directions
+scores:
+  definition_higher_is_more_likely_correct: "every AUROC row uses a score whose higher value means more likely correct; AUROC may fall below 0.5 and is reported as is"
+  rotation_error:
+    statistic: "pose_metrics(...).rot_med_deg from experiments/r02_pose_adherence.py: median over frames of the relative rotation error against frame 0 (RRA), with the estimator's global rotation gauge removed by pose_metrics' alignment A"
+    AUROC_score: "-rot_med_deg (lower error = more likely correct)"
+    command_attitude_h04: "R_cmd = body_rotation(yaw, pitch_arm, roll_arm) @ R_cb with R_cb = camera_to_body_pitched(0); A_flatness uses the path attitude, B_level zeroes pitch and roll, C_mirrored_roll negates roll"
+    required_attitude_h04: "R_cmd = R_cb-composed correct-arm (A_flatness) path attitude for all three arms"
+    command_and_required_t01: "R_cmd = body_rotation(yaw, pitch, roll) @ R_cb from t01_path_table; T01 commanded the correct path, so command and required rows are identical there"
+    command_frames_t01: "all frames primary, frames 12 to 78 (inclusive) secondary for the yaw flip"
+  camera_path_auc30:
+    statistic: "pose_metrics(...) as in experiments/r02_pose_adherence.py on H04/T01 DPVO camera centres and rotations against the commanded path positions and commanded attitude"
+    primary_variant: "auc30 = AUC@30 on min(RRA, RTA), the published Captain Safari/EvoWorld headline implemented in r02_pose_adherence.py; higher = more likely correct"
+    reported_beside: "auc30_trans (R2's like-for-like translation-channel rule channel) and auc30_rot (rotation-only decomposition)"
+  tilt_gain:
+    function: "experiments/t3_common.py::score (same maths as Task 1 and T3)"
+    reader_h04: "recomputed from results/h04/depicted_main using depicted_lean_from_gravity and the correct-path required lean/tilt"
+    camera_h04: "propagated from data/n04/poses/gen/fov122 (primary) and fov90 (sensitivity) with experiments/t3_second_method.py::propagated"
+    reader_t01: "results/t01/tilt_gain.csv"
+    camera_t01: "propagated from data/t01/poses_fov122 (primary) and data/t01/poses (fov90 sensitivity)"
+    direction_rule_written_before_numbers: >
+      The gain has a two-sided optimum at 1. For correct vs level, the primary score is gain
+      (both axes, higher = more likely correct) and the second row is -|gain - 1| (higher =
+      closer to 1 = more likely correct); roll gain is also tabulated with the same
+      higher-is-correct orientation. For correct vs mirrored, the primary score is roll gain
+      (higher = more likely correct) and the second row is -|gain - 1|; both-axes gain is
+      also tabulated with higher-is-correct. Both reader and camera-motion gains use this
+      identical direction rule. For T01 accept/reject counts, our gain is accepted iff
+      0.5 <= gain <= 1.5 (both axes), the Task 1 band, and rejected iff gain < 0.5 or > 1.5.
+
+# ------------------------------------------------------------------ thresholds from R2 (no invented thresholds)
+thresholds:
+  r2_auc30_translation_rule:
+    rule: "1 - auc30_trans <= 0.29"
+    source: "reports/R2_generated_pass_fail.md (B1 acceptance line from real feasible flights)"
+    use: "T01 accept/reject counts for score b"
+  r2_rotation_error_rule:
+    observation: >
+      reports/R2_generated_pass_fail.md gives no numeric acceptance line for its median
+      rotation-error column, and results/r/r2_clips.csv has no rotation-error column. R2's
+      stated rule is calibration on real feasible development flights at a 10 % false-reject
+      operating point (accept no worse than the real feasible clips).
+    rule: "accept when rot_med_deg <= q90 of rot_med_deg over real feasible clips, results/r/pose_real.csv condition == 'real' (n=82)"
+    computed_at_run: "the numeric quantile is recorded in results/t5/thresholds.json; it is not tuned on H04 or T01"
+    use: "T01 accept/reject counts for scores a and c"
+
+# ------------------------------------------------------------------ AUROC and bootstrap
+statistics:
+  auroc: "rank AUROC with ties at 0.5, experiments/r04_tables.py::auc_score, per contrast correct vs level and correct vs mirrored, per score; 95 % path-cluster bootstrap interval (5,000 resamples of path tokens, seed 1)"
+  paired_differences: >
+    Paired path-cluster bootstrap (5,000 resamples, seed 1) of AUROC score1 - AUROC score2
+    for each of a/b/c against each d row, on identical clips: both scores are evaluated on
+    the same clip rows (both finite and eligible), resampling the same path clusters in each
+    replicate. Point difference and 95 % percentile interval reported.
+  t01_counts: >
+    Per existing score (a command rotation error, b camera-path AUC@30 translation rule,
+    c required-attitude rotation error), per window (all frames, frames 12 to 78) and per
+    our gain source (reader primary, camera motion secondary): count clips where existing
+    accepts and ours rejects, existing rejects and ours accepts, both accept, both reject,
+    plus n clips and n paths.
+  as_well_definition: "as well means the 95 % interval of the AUROC difference includes 0 or favours the other score"
+
+# ------------------------------------------------------------------ what changes the claim (UNCHANGED from handoff Task 5)
+what_changes_the_claim: >
+  If error against the command separates them as well as ours, drop "existing metrics miss
+  this". If error against the required attitude does as well, say plainly that physics is
+  what matters and the gain is one way to score it.
+as_well: >
+  Define "as well" now: the 95 % interval of the AUROC difference includes 0 or favours the
+  other score.
+
+# ------------------------------------------------------------------ outputs
+outputs:
+  code: "experiments/t5_baselines.py"
+  results: "results/t5/ (h04_scores_fov122.csv, h04_scores_fov90.csv, h04_auroc.csv, h04_paired_diffs.csv, t01_scores.csv, t01_counts.csv, thresholds.json, summary.json)"
+  report: "reports/T5_baselines_corrected.md"
+  rebuild: "OMP_NUM_THREADS=4 PYTHONPATH=. pixi run python experiments/t5_baselines.py"
