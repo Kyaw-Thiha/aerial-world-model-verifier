@@ -1,9 +1,11 @@
 # Errata: tilt statements superseded by the signal-weighted gain
 
 Written 25 December 2026 during paper preparation. The older reports are left unchanged; this
-file records which statements no longer hold and gives their replacements. Unless noted, the
-corrected values are **as given in the handoff, corrected score** (`HANDOFF_cleanup_and_paper.md`
-section 2.0); the T01 numbers are computed from `results/t01/tilt_gain.csv` (see
+file records which statements no longer hold and gives their replacements. The corrected
+25-path scores are in `results/x01/tilt_gain.csv`, made by
+`experiments/t01_score_tilt_gain.py . x01 results/x01/depicted results/x01/tilt_gain.csv`;
+the R2 recount uses that file together with `results/r/r2_clips.csv`. ANWM is not in the
+corrected CSV, by design. The T01 numbers are computed from `results/t01/tilt_gain.csv` (see
 `reports/T2_tilt_gain_hover_start.md`).
 
 The cause is the older score in X1, Q4 and R2, which averaged the pitch and roll slopes equally.
@@ -21,12 +23,13 @@ Quote (`reports/X1_generator_breadth.md:15-18`):
 > so the campaign's honest output is a **null-shaped gain plus a working harness**, not a
 > demonstration that a generator follows the path.
 
-Corrected (25-path set, as given in the handoff, corrected score):
+Corrected (`results/x01/tilt_gain.csv`, eligible and in-envelope clips):
 
-- SolarWM-5B: **0.27** (8 paths), not −0.09.
-- SANA-WM: **0.76** (7 paths), not −0.28.
-- ANWM remains not a measurement: its stored clips are black frames (see R2 and
-  `reports/T1_generator_scaleup.md`), so +0.01 is arithmetic on black images.
+- SANA-WM: **0.76 [0.66, 0.83]** (8 clips, 7 paths), not −0.28.
+- SolarWM-5B: **0.27** at seed 42 alone (9 clips, 8 paths), not −0.09; with the second seed
+  (tag `d43`) included, **0.20 [0.05, 0.57]** (11 clips, 8 paths).
+- ANWM is not in that CSV, by design, and remains not a measurement: its stored clips are black
+  frames (see R2 and `reports/T1_generator_scaleup.md`), so +0.01 is arithmetic on black images.
 
 ## 2. R2: 16 of 19 accepted clips rejected by tilt
 
@@ -38,9 +41,19 @@ Quote (`reports/R2_generated_pass_fail.md:11-15`):
 > baseline reject a clip that the tilt criterion accepts, so the direction of disagreement is
 > one-way.
 
-Corrected (as given in the handoff, corrected score): **8 of 19** accepted SolarWM/SANA clips
-have a corrected tilt gain outside [0.5, 1.5], not 16 of 19. The medians −0.09 and −0.28 quoted
-in the same sentence are also superseded (item 1).
+Recount from `results/x01/tilt_gain.csv` joined to `results/r/r2_clips.csv` on model and
+`clip_id`: R2's measurable SolarWM/SANA clips are the 21 with `testable == true` (SANA-WM 10,
+SolarWM-5B 11). The trajectory baseline's like-for-like acceptance is `B1_pass`: 19 of those 21
+accepted (SANA-WM 9, SolarWM-5B 10); `B1_pass_published` accepts all 21 and is not the 19. The
+corrected gains are joined using SANA-WM tag `full` (seed 42) and SolarWM-5B tag `d42` (seed 42,
+draw 42); `d43` is not in `results/r/r2_clips.csv`. Of the 19 accepted clips, **8 of 19** have a
+corrected gain outside [0.5, 1.5], not 16 of 19:
+
+- SANA-WM, 1: `arc_20__S2`.
+- SolarWM-5B, 7: `arc_15__S1`, `arc_20__S1`, `arc_25__S1`, `climb_turn_20__S1`,
+  `climb_turn_30__S1`, `real_uzh_of1__S1`, `slalom_25_fast__S1`.
+
+The medians −0.09 and −0.28 quoted in the same sentence are also superseded (item 1).
 
 ## 3. Q4: no generator distinguishable from its own null
 
@@ -50,10 +63,11 @@ Quote (`reports/Q4_anwm_null.md:111-113`):
 >    generator's gain is distinguishable from its own same-estimator null, and Q3 says the design
 >    resolves only changes of about 0.20 with 20 path clusters.
 
-Corrected: on the same 25-path clips, the corrected gains are **0.76 for SANA-WM (7 paths) and
-0.27 for SolarWM (8 paths)** (as given in the handoff, corrected score), so the statement that
-both generators coincide with their own null no longer holds. On the T01 160-clip set both
-models' roll-only intervals are above zero and above their mismatched-path nulls (SANA-WM 0.57
-[0.45, 0.65] against −0.02; SolarWM 0.41 [0.30, 0.57] against −0.06), so under
-`docs/scoring_rule_t01.md` both **respond to the path**; SolarWM **under-tilts** and SANA-WM's
-amount is **unclear**. ANWM remains outside this statement because its clips are black.
+Corrected (`results/x01/tilt_gain.csv`): on the same 25-path clips SANA-WM is **0.76 [0.66, 0.83]**
+(8 clips, 7 paths) and SolarWM-5B is **0.27** at seed 42 (9 clips, 8 paths), or **0.20 [0.05, 0.57]**
+with the second seed `d43` included (11 clips, 8 paths). The statement that both generators
+coincide with their own null no longer holds. On the T01 160-clip set both models' roll-only
+intervals are above zero and above their mismatched-path nulls (SANA-WM 0.57 [0.45, 0.65]
+against −0.02; SolarWM-5B 0.41 [0.30, 0.57] against −0.06), so under `docs/scoring_rule_t01.md`
+both **respond to the path**; SolarWM-5B **under-tilts** and SANA-WM's amount is **unclear**.
+ANWM remains outside this statement because its clips are black.
