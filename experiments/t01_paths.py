@@ -271,7 +271,7 @@ def _vertical_from_accel(t, t_rest, t_end, a_z_peak):
 
 # ------------------------------------------------------------------ instantiation
 def _finish(family: str, peak: float, frames: int, dt: float, t_rest: float, t_end: float,
-            v0: float, scale: float) -> dict:
+            v0: float, scale: float, hold_heading: bool = False) -> dict:
     span_total = (frames - 1) * dt
     t = np.arange(0.0, span_total + 2 * dt, DT)
     tf = np.arange(frames) * dt
@@ -284,19 +284,21 @@ def _finish(family: str, peak: float, frames: int, dt: float, t_rest: float, t_e
     if dt >= 0.5:                       # ANWM: per-step estimator at its 1 s action steps
         posf = x01._sample(pos_d, t, tf)
         att = x01.perstep(posf, dt)
-        lr = x01.lean_req_dense(posf, att["vel"], att["acc"], 1)
+        lr = x01.lean_req_dense(posf, att["vel"], att["acc"], 1,
+                                hold_heading=hold_heading)
         rate = float(np.nanmax(np.abs(np.diff(np.degrees(att["roll"]))))) / dt
         w = 1
     else:                               # camera models: dense differentiation, then sample
         d = x01.dense_derivatives(pos_d, DT)
-        att_d = x01.attitude(pos_d, d["vel"], d["acc"])
+        att_d = x01.attitude(pos_d, d["vel"], d["acc"], hold_heading=hold_heading)
         idx = np.round(tf / DT).astype(int)
         posf = pos_d[idx]
         att = {k: att_d[k][idx] for k in ("z", "yaw", "roll", "pitch", "tilt_deg",
                                           "thrust_ratio")}
         att["vel"], att["acc"] = d["vel"][idx], d["acc"][idx]
         w = d["window"]
-        lr = x01.lean_req_dense(pos_d, d["vel"], d["acc"], w)
+        lr = x01.lean_req_dense(pos_d, d["vel"], d["acc"], w,
+                                hold_heading=hold_heading)
         lr = {k: v[idx] for k, v in lr.items()}
         speed = np.linalg.norm(d["vel"], axis=1)
         md = (t >= t_rest) & (speed >= RATE_SPEED_FLOOR_MS)
@@ -310,14 +312,14 @@ def _finish(family: str, peak: float, frames: int, dt: float, t_rest: float, t_e
 
 
 def _achieved(family: str, x: float, frames: int, dt: float, t_rest: float, t_end: float,
-              v0: float, metric: str) -> float:
-    r = _finish(family, 0.0, frames, dt, t_rest, t_end, v0, x)
+              v0: float, metric: str, hold_heading: bool = False) -> float:
+    r = _finish(family, 0.0, frames, dt, t_rest, t_end, v0, x, hold_heading=hold_heading)
     m = (r["t"] >= t_rest) & np.isfinite(r[metric])
     return float(np.max(np.abs(np.degrees(r[metric])[m]))) if m.any() else 0.0
 
 
 def instantiate(family: str, peak: float, frames: int, dt: float, t_rest: float,
-                t_end: float, v0: float) -> dict:
+                t_end: float, v0: float, hold_heading: bool = False) -> dict:
     """Bisect the family's own design metric onto the requested peak, as X01 did."""
     metric = "pitch" if family in LONGITUDINAL else "roll"
     scale = 0.0
@@ -325,13 +327,15 @@ def instantiate(family: str, peak: float, frames: int, dt: float, t_rest: float,
         lo, hi = 1e-4, 2.0 * peak if family not in LONGITUDINAL else 4.0 * peak
         for _ in range(40):
             mid = 0.5 * (lo + hi)
-            got = _achieved(family, mid, frames, dt, t_rest, t_end, v0, metric)
+            got = _achieved(family, mid, frames, dt, t_rest, t_end, v0, metric,
+                            hold_heading=hold_heading)
             if got < peak:
                 lo = mid
             else:
                 hi = mid
         scale = 0.5 * (lo + hi)
-    return _finish(family, peak, frames, dt, t_rest, t_end, v0, scale)
+    return _finish(family, peak, frames, dt, t_rest, t_end, v0, scale,
+                   hold_heading=hold_heading)
 
 
 # ------------------------------------------------------------------ summary

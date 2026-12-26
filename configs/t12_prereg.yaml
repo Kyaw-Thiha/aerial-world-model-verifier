@@ -1,0 +1,235 @@
+# T12 — Pre-registration for the clean clip set, pilot and full run (Step 4-6)
+#
+# Written BEFORE any T12 clip is generated or any T12 score is computed. Every path, picture,
+# tag, verdict rule, launch order, own-mistake rule and agreement limit below is fixed here.
+prereg_version: 1
+date: 2026-12-26
+tag: "[T12]"
+task: "Clean hover-start clip set for SolarWM and SANA-WM: pilot (Step 4), full run (Step 5) and method agreement (Step 6)"
+status: "pre-registered before T12 scoring"
+
+# ---------------------------------------------------------------- the path set (Step 3)
+paths:
+  builder: "experiments/t12_paths.py"
+  results: "results/t12/paths.npz and results/t12/paths_summary.json"
+  inputs: "data/t12/{solarwm,solarwm_own,sana}/<path>__S1 and __S2"
+  geometry: "T01 hover-start paths at V0 = 3.5 m/s with yaw held at the nearest moving heading where horizontal speed is under 0.2 m/s"
+  filter:
+    heading_step_max_deg_per_frame: 7.5
+    total_heading_change_max_deg: 180.0
+    total_heading_change_definition: "peak-to-peak range of unwrapped commanded yaw over the clip"
+    total_heading_change_note: "net change gives the same 25 paths; peak-to-peak is the registered reading"
+    inside: "X01 design envelope (peak tilt <= 30 deg, thrust ratio <= 1.8, tilt rate <= 200 deg/s)"
+    gain_eligible: "experiments/t3_common.py::score(required lean, commanded attitude own lean, required tilt)['eligible']"
+  selected: 25
+  selected_paths: [arc_10, arc_12, arc_14, arc_16, arcn_10, arcn_15,
+                   s_6, s_8, s_12, s_16, s_20, s_24,
+                   slalom_6, slalom_8, slalom_12, slalom_16, slalom_20, slalom_24,
+                   fig8_10, fig8_15, accel_brake_15, accel_brake_18, accel_brake_20,
+                   climb_turn_10, climb_turn_15]
+  measured_limits: "max heading step 7.00 deg/frame; max total heading change 171.30 deg; all 25 hover-pass and gain-eligible"
+  s2_scene: "data/t12/<group>/<path>__S2 written for all 25 paths and all three groups on S2"
+
+# ---------------------------------------------------------------- groups and focals
+groups:
+  solarwm_cur:
+    model: "SolarWM-Wan2.2-5B"
+    inputs: "data/t12/solarwm"
+    picture: "current padded 864x480 picture (T01 picture)"
+    f_px: 240.0
+    camera_motion_fov_deg: 121.89
+    reader_fov_deg: 90.0
+  solarwm_own:
+    model: "SolarWM-Wan2.2-5B"
+    inputs: "data/t12/solarwm_own"
+    picture: "matching picture: middle 55.6 % of the square source, full width, 864x480, no padding"
+    f_px: 432.0
+    camera_motion_fov_deg: 90.0
+    reader_fov_deg: 58.11
+  sana:
+    model: "SANA-WM stage 1"
+    inputs: "data/t12/sana"
+    picture: "current 1280x704 picture"
+    f_px: 352.0
+    camera_motion_fov_deg: 122.38
+    reader_fov_deg: 90.0
+
+focal_rule: >
+  Heading error, camera-motion tilt gain and camera-motion rotations all use the picture's own
+  focal length: solarwm_cur 121.89 deg (240 px at width 864), solarwm_own 90 deg (432 px at
+  width 864), sana 122.38 deg (352 px at width 1280). The reader runs at the field of view in
+  the table: 90 deg for solarwm_cur and sana, 58.11 deg for solarwm_own. The current SolarWM
+  picture is also run at 90 deg as the second view that Step 1's rule needs.
+
+# ---------------------------------------------------------------- heading error definition
+definitions:
+  heading_error_deg: >
+    Same definition as configs/t10_own_mistakes_prereg.yaml: median |shown - commanded| yaw
+    after removing the median offset, over moving frames only. Shown camera-to-world rotation
+    is R_world(t) = R_cmd(0) @ R_est(t), where R_est is the camera-motion rotation with
+    first-frame identity gauge and R_cmd(0) is the commanded first-frame camera attitude. Yaw
+    of a camera-to-world rotation R is atan2(R[1,2], R[0,2]), unwrapped. Commanded yaw comes
+    from R_cmd(t) by the same formula. Moving frames are frames where commanded horizontal
+    speed is >= 0.2 m/s.
+  still_picture: >
+    Same rule as experiments/t3_followup.py::image_motion_one: median frame change under 1.0
+    and under 25 % of frame pairs moving (mads >= 1.0).
+  pilot_median_heading_error: >
+    For each group, the median of the per-clip heading errors over the 7 pilot paths that turn
+    (the 8 pilot paths minus accel_brake_18). A group with fewer than 8 delivered clips is
+    judged on the clips delivered, and the missing count is reported.
+  tilt_gain_reported_not_deciding: >
+    Reader tilt gain, camera-motion tilt gain and rotation error against the command (limit
+    68.56 deg) are reported for the pilot but MUST NOT decide any pilot verdict.
+
+# ---------------------------------------------------------------- pilot (Step 4)
+pilot:
+  paths: [arc_12, arcn_10, s_16, s_20, slalom_20, fig8_15, climb_turn_10, accel_brake_18]
+  turning_paths: [arc_12, arcn_10, s_16, s_20, slalom_20, fig8_15, climb_turn_10]
+  seed: 42
+  scene: S1
+  groups:
+    - {group: solarwm_cur, tag: t12p_cur}
+    - {group: solarwm_own, tag: t12p_own}
+    - {group: sana, tag: t12p_sana}
+  clips: 24
+  verdict_table: |
+    | Verdict | Still pictures (of 8) | Median heading error against the command |
+    |---|---|---|
+    | Pass | 0 or 1 | 15 degrees or less |
+    | Partial | 2 or 3 | over 15, up to 30 degrees |
+    | Fail | 4 or more | over 30 degrees |
+  worse_column_decides: true
+  solarwm_picture_choice: >
+    Take the SolarWM picture with the better verdict. If they tie, take the matching picture
+    (solarwm_own), because its camera is consistent.
+  next_table: |
+    | Result | Next |
+    |---|---|
+    | SolarWM and SANA-WM both pass | Step 5, both models |
+    | One passes, the other is partial or fails | Launch the good one now. Retry the other once, as below |
+    | Neither passes | Retry both once |
+  retry:
+    budget_estimate_usd: 1.5
+    solarwm:
+      paths: "same 8 pilot paths"
+      scene: S2
+      picture: "the chosen SolarWM picture (better pilot verdict; matching if tie)"
+      seed: 42
+      tags: {solarwm_cur: t12r_cur, solarwm_own: t12r_own}
+    sana:
+      paths_rule: >
+        Turning T12 paths (family not accel_brake) with total heading change at most 90 degrees,
+        ordered by total heading change ascending then by path name, first 8:
+        slalom_6, slalom_8, slalom_12, s_6, slalom_16, s_8, slalom_20, slalom_24.
+      paths: [slalom_6, slalom_8, slalom_12, s_6, slalom_16, s_8, slalom_20, slalom_24]
+      scene: S1
+      seed: 42
+      tag: t12r_sana
+    after_retry_table: |
+      | After the retry | Next |
+      |---|---|
+      | Pass | Step 5, with that scene or that path limit |
+      | Partial | Step 5, seed 42 only. Report it as "follows the command loosely" |
+      | Fail | Drop this model from T12. Report the pilot in the draft's limits |
+      | Both dropped | Skip step 5. Do step 6, case C, on H04, then step 7. The paper stays on H04 with one generator, and says so |
+
+# ---------------------------------------------------------------- full run (Step 5)
+full_run:
+  money_guard: >
+    Before each launch line, spend plus running jobs plus this line's estimate must stay under
+    15 USD. The night's cap is 18 USD new spend; record the starting total before the first
+    launch.
+  launch_order:
+    - {order: 1, work: "SolarWM, chosen picture, all 25 paths, seed 42", estimate_usd: 1.1}
+    - {order: 2, work: "SANA-WM, all 25 paths, seed 42", estimate_usd: 3.1}
+    - {order: 3, work: "Reader and camera motion for orders 1 and 2", estimate_usd: 0.7}
+    - {order: 4, work: "SolarWM, seed 43, with reader and camera motion", estimate_usd: 1.5}
+    - {order: 5, work: "SolarWM, the other picture, seed 42, with reader and camera motion", estimate_usd: 1.5}
+  tag_rule: >
+    Full-run tags are fixed before launch: chosen picture seed 42 and 43 under t12f_cur_s42,
+    t12f_cur_s43, t12f_own_s42, t12f_own_s43 as applicable, and SANA under t12f_sana_s42.
+  cost_correction: >
+    If the pilot cost more than twice its estimate, use the pilot's own cost per clip and drop
+    lines from the bottom of the launch order.
+  delivery_rule: |
+    | Delivery | Next |
+    |---|---|
+    | 90 % or more of the clips | Step 6 |
+    | Less | Relaunch only the missing ones, once. Then step 6 with what is there |
+  own_mistakes:
+    rule: >
+      configs/t10_own_mistakes_prereg.yaml, UNCHANGED, applied to all T12 clips by
+      experiments/t10_own_mistakes.py. So for SolarWM with the current picture, condition 2
+      passes at EITHER focal length (121.89 or 90 deg) and conditions 3 and 4 must hold at both;
+      the strict count (condition 2 at the picture's focal length only) is reported beside it.
+      With the matching picture, the picture's focal length IS the model's own (90 deg), so there
+      is one focal length and conditions 2, 3 and 4 all use it. SANA-WM uses 122.38 deg.
+    counting: >
+      The main count uses SANA-WM and SolarWM with the picture chosen by the pilot. A path
+      counts for a model by t10's rule (at least half of its non-still eligible clips in that
+      model are own mistakes). The number of paths in the table is the number of different path
+      names that count for at least one model; families are counted the same way. Counts per
+      model are always shown. The other SolarWM picture is reported as its own row and never
+      added to the main count.
+    chance: >
+      t10's path-level shuffle, within each model. For the table, the statistic is the sum over
+      the two models of clips where both methods misfit on the same side, and each shuffle
+      permutes within each model at the same time (5,000 shuffles, seed 1, one-sided). The two
+      single-model p values are also reported.
+    follows_the_turn: >
+      "Most clips follow the turn" means that more than half of the eligible, non-still clips
+      on paths that turn at least 20 deg meet condition 2.
+    result_table: |
+      | Own mistakes in T12 | Meaning | Next |
+      |---|---|---|
+      | 5 or more paths, from 2 or more path families, above chance (p under 0.05) | The gap is closed | Main result. Show the first 3 paths by name, not by looks |
+      | 1 to 4 paths, or not above chance | Some cases | Report as cases, with no rate |
+      | 0 paths, and most clips follow the turn | These models tilt correctly here | Say so plainly. The check's use is then shown only on flights made wrong on purpose |
+      | 0 paths, and most clips don't follow the turn | Can't tell | Say so. Path following is the larger problem in these models |
+  spare_money:
+    rule: >
+      If there is 1 or more own-mistake path and money is left under the 15 USD line, generate
+      seeds 44 and 45 for those paths and for the same number of well-behaved paths; report how
+      often the mistake comes back.
+
+# ---------------------------------------------------------------- method agreement (Step 6)
+agreement:
+  limits_source: "configs/t3_second_method_prereg.yaml, unchanged, per model"
+  median_gain_difference_max: 0.15
+  rank_correlation_min: 0.5
+  rank_correlation: "Spearman rank correlation of per-clip gain across common eligible clips"
+  per_model: "each of SolarWM and SANA-WM is judged separately on its full-run clips"
+  still_pictures: >
+    Still pictures (experiments/t3_followup.py::image_motion_one rule) are LEFT OUT of the
+    primary agreement test; the result WITH still pictures included is also reported.
+  roll_axis_separately: >
+    The roll-axis gain (t3_common score roll_gain) is reported separately for both methods,
+    because all turning paths share one forward tilt profile and only roll distinguishes them.
+  common_eligibility: >
+    Clips eligible in BOTH methods (reader score eligible and picture-focal camera-motion
+    score eligible), same clip ids, per model, following T3's common population rule.
+  case_table: |
+    | Case | Meaning for the claim | Next |
+    |---|---|---|
+    | A. Agree for both models | Two methods support the check on two generators | Report the gain with its interval as a measurement. Still no "tilts too little" claim |
+    | B. Agree for one model | Cross-checked for one generator | Name which. Do case C for the other |
+    | C. Disagree | The check separates right from wrong, but single-clip gains are uncertain | Diagnose in the order below. No amounts |
+  case_c_order:
+    - "Focal length: rescore with the reader at 58.11 degrees for SolarWM, on T12 and on H04's correct arm. If this changes H04, rerun Task 5's table with it as an extra row."
+    - "Camera drift: compare the first and second half of each clip."
+    - "Reader error by scene: compare by scene."
+    - "A few clips: leave out one path at a time."
+  case_c_rule: >
+    Stop at the first cause that explains it: removing it brings the model inside the limits.
+    If none explains it, write "unexplained" and list what was ruled out. Mark any fix found
+    this way as post hoc; it never changes step 5's own-mistake count.
+
+# ---------------------------------------------------------------- outputs
+outputs:
+  pilot: "results/t12/pilot_*.csv and results/t12/pilot_*.json"
+  full: "results/t12/full_*"
+  clips: "data/t12/clips/<group>/<tag>/<clip>.mp4 (downloaded from awmv-t-results /r/t12/)"
+  poses: "data/t12/poses/<fov>/<group>/<tag>/<clip>.npz"
+  depicted: "results/t12/depicted/<group>/<tag>/*.jsonl"
+  remote_outputs: "Modal volume awmv-t-results under /r/t12/"

@@ -194,10 +194,23 @@ def dense_derivatives(pos: np.ndarray, dt: float, window_s: float = WINDOW_S) ->
     return {"vel": vel, "acc": acc, "window": w}
 
 
-def attitude(pos: np.ndarray, vel: np.ndarray, acc: np.ndarray) -> dict:
+def heading_from_velocity(vel: np.ndarray, floor: float = 0.2) -> np.ndarray:
+    """Heading (rad) from horizontal velocity, held at the nearest moving sample when slow."""
+    vel = np.asarray(vel, dtype=np.float64)
+    speed = np.hypot(vel[:, 0], vel[:, 1])
+    moving = np.flatnonzero(speed >= floor)
+    if moving.size == 0:
+        return np.zeros(len(vel), dtype=np.float64)
+    nearest = moving[np.abs(np.arange(len(vel))[:, None] - moving[None, :]).argmin(axis=1)]
+    return np.unwrap(np.arctan2(vel[nearest, 1], vel[nearest, 0]))
+
+
+def attitude(pos: np.ndarray, vel: np.ndarray, acc: np.ndarray,
+             hold_heading: bool = False) -> dict:
     z = implied_thrust_axis(acc, vel, K_D, G0)
     z = z / np.linalg.norm(z, axis=1, keepdims=True)
-    yaw = np.unwrap(np.arctan2(vel[:, 1], vel[:, 0]))
+    yaw = (heading_from_velocity(vel) if hold_heading
+           else np.unwrap(np.arctan2(vel[:, 1], vel[:, 0])))
     phi, theta = roll_pitch_from_thrust(z, yaw)
     tilt = np.degrees(np.arccos(np.clip(z[:, 2], -1.0, 1.0)))
     thr = np.linalg.norm(acc + G0 * np.array([0.0, 0.0, 1.0]) + K_D * vel,
@@ -230,11 +243,12 @@ def perstep(pos: np.ndarray, dt: float) -> dict:
 
 
 def lean_req_dense(pos: np.ndarray, vel: np.ndarray, acc: np.ndarray,
-                   window: int) -> dict:
+                   window: int, hold_heading: bool = False) -> dict:
     q = acc + G0 * np.array([0.0, 0.0, 1.0]) + K_D * vel
     n = np.linalg.norm(q, axis=1)
     u0 = q / np.maximum(n, 1e-9)[:, None]
-    yaw = np.unwrap(np.arctan2(vel[:, 1], vel[:, 0]))
+    yaw = (heading_from_velocity(vel) if hold_heading
+           else np.unwrap(np.arctan2(vel[:, 1], vel[:, 0])))
     l_req = world_to_yaw_frame(u0[:, :2], yaw)
     tilt = np.degrees(np.arccos(np.clip(u0[:, 2], -1.0, 1.0)))
     half = max(window // 2, 1)
