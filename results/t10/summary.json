@@ -1,0 +1,308 @@
+{
+ "prereg": "configs/t10_own_mistakes_prereg.yaml",
+ "thresholds": {
+  "gain_band": [
+   0.5,
+   1.5
+  ],
+  "rotation_error_limit_deg": 68.55809526930082,
+  "path_score_limit": 0.29,
+  "s20_command_band": [
+   0.9,
+   1.1
+  ]
+ },
+ "per_set_model": {
+  "h04|solarwm": {
+   "rule_compliant": true,
+   "n_clips": 78,
+   "n_eligible": 72,
+   "n_still": 0,
+   "n_eligible_nonstill": 72,
+   "n_own_mistake": 2,
+   "n_own_mistake_strict_picture_only": 0,
+   "n_paths": 22,
+   "n_braking_paths_separate": 2,
+   "n_paths_any": 1,
+   "n_paths_counted": 1,
+   "n_paths_any_strict": 0,
+   "n_paths_counted_strict": 0,
+   "paths_any": [
+    "s_20"
+   ],
+   "paths_counted": [
+    "s_20"
+   ],
+   "paths_any_strict": [],
+   "paths_counted_strict": [],
+   "own_mistake_clips": [
+    "main_s_20_A_flatness_g0",
+    "main_s_20_A_flatness_g1"
+   ],
+   "own_mistake_paths_by_focal": {
+    "picture": 0,
+    "own": 2,
+    "both": 0
+   },
+   "baseline_accept_on_mistakes": {
+    "rotation_error_68_56": 2,
+    "camera_path_0.29": 0
+   }
+  },
+  "t01|sana": {
+   "rule_compliant": true,
+   "n_clips": 48,
+   "n_eligible": 36,
+   "n_still": 0,
+   "n_eligible_nonstill": 36,
+   "n_own_mistake": 0,
+   "n_own_mistake_strict_picture_only": 0,
+   "n_paths": 44,
+   "n_braking_paths_separate": 6,
+   "n_paths_any": 0,
+   "n_paths_counted": 0,
+   "n_paths_any_strict": 0,
+   "n_paths_counted_strict": 0,
+   "paths_any": [],
+   "paths_counted": [],
+   "paths_any_strict": [],
+   "paths_counted_strict": [],
+   "own_mistake_clips": [],
+   "own_mistake_paths_by_focal": {
+    "picture": 0,
+    "own": 0,
+    "both": 0
+   },
+   "baseline_accept_on_mistakes": {
+    "rotation_error_68_56": 0,
+    "camera_path_0.29": 0
+   }
+  },
+  "t01|solarwm": {
+   "rule_compliant": true,
+   "n_clips": 92,
+   "n_eligible": 69,
+   "n_still": 5,
+   "n_eligible_nonstill": 64,
+   "n_own_mistake": 0,
+   "n_own_mistake_strict_picture_only": 0,
+   "n_paths": 44,
+   "n_braking_paths_separate": 6,
+   "n_paths_any": 0,
+   "n_paths_counted": 0,
+   "n_paths_any_strict": 0,
+   "n_paths_counted_strict": 0,
+   "paths_any": [],
+   "paths_counted": [],
+   "paths_any_strict": [],
+   "paths_counted_strict": [],
+   "own_mistake_clips": [],
+   "own_mistake_paths_by_focal": {
+    "picture": 0,
+    "own": 0,
+    "both": 0
+   },
+   "baseline_accept_on_mistakes": {
+    "rotation_error_68_56": 0,
+    "camera_path_0.29": 0
+   }
+  },
+  "x01|sana": {
+   "rule_compliant": false,
+   "n_clips": 22,
+   "n_eligible": 8,
+   "n_still": 1,
+   "n_eligible_nonstill": 8,
+   "n_own_mistake": 0,
+   "n_own_mistake_strict_picture_only": 0,
+   "n_paths": 20,
+   "n_braking_paths_separate": 2,
+   "n_paths_any": 0,
+   "n_paths_counted": 0,
+   "n_paths_any_strict": 0,
+   "n_paths_counted_strict": 0,
+   "paths_any": [],
+   "paths_counted": [],
+   "paths_any_strict": [],
+   "paths_counted_strict": [],
+   "own_mistake_clips": [],
+   "own_mistake_paths_by_focal": {
+    "picture": 0,
+    "own": 0,
+    "both": 0
+   },
+   "baseline_accept_on_mistakes": {
+    "rotation_error_68_56": 0,
+    "camera_path_0.29": 0
+   }
+  },
+  "x01|solarwm": {
+   "rule_compliant": false,
+   "n_clips": 34,
+   "n_eligible": 11,
+   "n_still": 1,
+   "n_eligible_nonstill": 11,
+   "n_own_mistake": 0,
+   "n_own_mistake_strict_picture_only": 0,
+   "n_paths": 24,
+   "n_braking_paths_separate": 2,
+   "n_paths_any": 0,
+   "n_paths_counted": 0,
+   "n_paths_any_strict": 0,
+   "n_paths_counted_strict": 0,
+   "paths_any": [],
+   "paths_counted": [],
+   "paths_any_strict": [],
+   "paths_counted_strict": [],
+   "own_mistake_clips": [],
+   "own_mistake_paths_by_focal": {
+    "picture": 0,
+    "own": 0,
+    "both": 0
+   },
+   "baseline_accept_on_mistakes": {
+    "rotation_error_68_56": 0,
+    "camera_path_0.29": 0
+   }
+  }
+ },
+ "result_table_row": "1 or 2 paths",
+ "deciding_number": 1,
+ "s20_command": {
+  "gain": 1.0154891976030473,
+  "eligible": true,
+  "near_one": true,
+  "all_h04_paths_near_one": true,
+  "paths_not_near_one": []
+ },
+ "braking_paths_separate": [
+  {
+   "set": "h04",
+   "model": "solarwm",
+   "path": "accel_brake_10",
+   "family": "accel_brake",
+   "n_clips": 3
+  },
+  {
+   "set": "h04",
+   "model": "solarwm",
+   "path": "accel_brake_12",
+   "family": "accel_brake",
+   "n_clips": 3
+  },
+  {
+   "set": "t01",
+   "model": "sana",
+   "path": "accel_brake_10",
+   "family": "accel_brake",
+   "n_clips": 1
+  },
+  {
+   "set": "t01",
+   "model": "sana",
+   "path": "accel_brake_12",
+   "family": "accel_brake",
+   "n_clips": 2
+  },
+  {
+   "set": "t01",
+   "model": "sana",
+   "path": "accel_brake_15",
+   "family": "accel_brake",
+   "n_clips": 1
+  },
+  {
+   "set": "t01",
+   "model": "sana",
+   "path": "accel_brake_18",
+   "family": "accel_brake",
+   "n_clips": 1
+  },
+  {
+   "set": "t01",
+   "model": "sana",
+   "path": "accel_brake_20",
+   "family": "accel_brake",
+   "n_clips": 1
+  },
+  {
+   "set": "t01",
+   "model": "sana",
+   "path": "accel_brake_8",
+   "family": "accel_brake",
+   "n_clips": 1
+  },
+  {
+   "set": "t01",
+   "model": "solarwm",
+   "path": "accel_brake_10",
+   "family": "accel_brake",
+   "n_clips": 2
+  },
+  {
+   "set": "t01",
+   "model": "solarwm",
+   "path": "accel_brake_12",
+   "family": "accel_brake",
+   "n_clips": 3
+  },
+  {
+   "set": "t01",
+   "model": "solarwm",
+   "path": "accel_brake_15",
+   "family": "accel_brake",
+   "n_clips": 2
+  },
+  {
+   "set": "t01",
+   "model": "solarwm",
+   "path": "accel_brake_18",
+   "family": "accel_brake",
+   "n_clips": 2
+  },
+  {
+   "set": "t01",
+   "model": "solarwm",
+   "path": "accel_brake_20",
+   "family": "accel_brake",
+   "n_clips": 2
+  },
+  {
+   "set": "t01",
+   "model": "solarwm",
+   "path": "accel_brake_8",
+   "family": "accel_brake",
+   "n_clips": 2
+  },
+  {
+   "set": "x01",
+   "model": "sana",
+   "path": "accel_brake_10",
+   "family": "accel_brake",
+   "n_clips": 1
+  },
+  {
+   "set": "x01",
+   "model": "sana",
+   "path": "accel_brake_20",
+   "family": "accel_brake",
+   "n_clips": 1
+  },
+  {
+   "set": "x01",
+   "model": "solarwm",
+   "path": "accel_brake_10",
+   "family": "accel_brake",
+   "n_clips": 2
+  },
+  {
+   "set": "x01",
+   "model": "solarwm",
+   "path": "accel_brake_20",
+   "family": "accel_brake",
+   "n_clips": 1
+  }
+ ],
+ "x01_focal_note": "X01 poses exist only at 90 deg (fov90); picture focal and SolarWM both-focal condition are not available. X01 rows are available-focal only and rule_compliant=false.",
+ "viz_list_n": 3
+}

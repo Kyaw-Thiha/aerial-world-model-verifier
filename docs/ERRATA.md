@@ -71,3 +71,12 @@ intervals are above zero and above their mismatched-path nulls (SANA-WM 0.57 [0.
 against −0.02; SolarWM-5B 0.41 [0.30, 0.57] against −0.06), so under `docs/scoring_rule_t01.md`
 both **respond to the path**; SolarWM-5B **under-tilts** and SANA-WM's amount is **unclear**.
 ANWM remains outside this statement because its clips are black.
+
+## 4. X01: two SolarWM paths also had a false heading jump
+
+`results/x01/paths.npz` holds the same fault as the T01 set, in its two real-flight paths for
+SolarWM. Between frames 0 and 1 the commanded heading jumps by **135.09 degrees** on `real_uzh_of1`
+and by **147.33 degrees** on `real_uzh_of3`. The first velocity is almost zero, so its direction is
+noise. The two clips made from these paths followed a faulty command and must not be read as
+model mistakes. The new option `hold_heading` in `experiments/x01_common_paths.py` prevents this.
+It is off by default, so the old sets still rebuild exactly as they were generated.

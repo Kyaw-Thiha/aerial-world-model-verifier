@@ -1,0 +1,197 @@
+{
+ "h04|solarwm": {
+  "n_permutations": 5000,
+  "seed": 1,
+  "unit": "base path",
+  "n_clips": 72,
+  "n_paths": 20,
+  "same_side_primary": {
+   "observed": 5,
+   "p_one_sided": 0.0061987602479504095,
+   "null_mean": 1.0074,
+   "null_sd": 1.1020640816213911,
+   "null_q95": 3.0,
+   "null_q99": 4.0,
+   "null_max": 6,
+   "n_shuffled_ge_observed": 30,
+   "shuffle": "camera-motion gain between base paths; fix reader gain"
+  },
+  "both_outside_secondary": {
+   "observed": 5,
+   "p_one_sided": 0.01879624075184963,
+   "null_mean": 1.716,
+   "null_sd": 1.2060447752882144,
+   "null_q95": 4.0,
+   "null_q99": 5.0,
+   "null_max": 6,
+   "n_shuffled_ge_observed": 93
+  },
+  "reader_shuffle_sensitivity": {
+   "observed": 5,
+   "p_one_sided": 0.008598280343931213,
+   "null_mean": 1.0606,
+   "null_sd": 1.1211278428439817,
+   "null_q95": 3.0,
+   "null_q99": 4.0,
+   "null_max": 6,
+   "n_shuffled_ge_observed": 42,
+   "shuffle": "reader gain between base paths; fix camera-motion gain"
+  }
+ },
+ "t01|sana": {
+  "n_permutations": 5000,
+  "seed": 1,
+  "unit": "base path",
+  "n_clips": 33,
+  "n_paths": 30,
+  "same_side_primary": {
+   "observed": 3,
+   "p_one_sided": 0.14197160567886422,
+   "null_mean": 1.6202,
+   "null_sd": 0.8236212479046421,
+   "null_q95": 3.0,
+   "null_q99": 3.0,
+   "null_max": 3,
+   "n_shuffled_ge_observed": 709,
+   "shuffle": "camera-motion gain between base paths; fix reader gain"
+  },
+  "both_outside_secondary": {
+   "observed": 3,
+   "p_one_sided": 0.14197160567886422,
+   "null_mean": 1.6202,
+   "null_sd": 0.8236212479046421,
+   "null_q95": 3.0,
+   "null_q99": 3.0,
+   "null_max": 3,
+   "n_shuffled_ge_observed": 709
+  },
+  "reader_shuffle_sensitivity": {
+   "observed": 3,
+   "p_one_sided": 0.10577884423115377,
+   "null_mean": 1.3852,
+   "null_sd": 0.886126943501889,
+   "null_q95": 3.0,
+   "null_q99": 3.0,
+   "null_max": 4,
+   "n_shuffled_ge_observed": 528,
+   "shuffle": "reader gain between base paths; fix camera-motion gain"
+  }
+ },
+ "t01|solarwm": {
+  "n_permutations": 5000,
+  "seed": 1,
+  "unit": "base path",
+  "n_clips": 63,
+  "n_paths": 30,
+  "same_side_primary": {
+   "observed": 9,
+   "p_one_sided": 0.003799240151969606,
+   "null_mean": 4.317,
+   "null_sd": 1.5209572643568918,
+   "null_q95": 7.0,
+   "null_q99": 8.0,
+   "null_max": 10,
+   "n_shuffled_ge_observed": 18,
+   "shuffle": "camera-motion gain between base paths; fix reader gain"
+  },
+  "both_outside_secondary": {
+   "observed": 9,
+   "p_one_sided": 0.00599880023995201,
+   "null_mean": 4.6418,
+   "null_sd": 1.521542887992317,
+   "null_q95": 7.0,
+   "null_q99": 8.0,
+   "null_max": 11,
+   "n_shuffled_ge_observed": 29
+  },
+  "reader_shuffle_sensitivity": {
+   "observed": 9,
+   "p_one_sided": 0.005598880223955209,
+   "null_mean": 4.4828,
+   "null_sd": 1.5666857247067774,
+   "null_q95": 7.0,
+   "null_q99": 8.0,
+   "null_max": 12,
+   "n_shuffled_ge_observed": 27,
+   "shuffle": "reader gain between base paths; fix camera-motion gain"
+  }
+ },
+ "x01|sana": {
+  "n_permutations": 5000,
+  "seed": 1,
+  "unit": "base path",
+  "n_clips": 7,
+  "n_paths": 6,
+  "same_side_primary": {
+   "observed": 0,
+   "p_one_sided": 1.0,
+   "null_mean": 0.1672,
+   "null_sd": 0.37315433804258524,
+   "null_q95": 1.0,
+   "null_q99": 1.0,
+   "null_max": 1,
+   "n_shuffled_ge_observed": 5000,
+   "shuffle": "camera-motion gain between base paths; fix reader gain"
+  },
+  "both_outside_secondary": {
+   "observed": 0,
+   "p_one_sided": 1.0,
+   "null_mean": 0.1672,
+   "null_sd": 0.37315433804258524,
+   "null_q95": 1.0,
+   "null_q99": 1.0,
+   "null_max": 1,
+   "n_shuffled_ge_observed": 5000
+  },
+  "reader_shuffle_sensitivity": {
+   "observed": 0,
+   "p_one_sided": 1.0,
+   "null_mean": 0.0,
+   "null_sd": 0.0,
+   "null_q95": 0.0,
+   "null_q99": 0.0,
+   "null_max": 0,
+   "n_shuffled_ge_observed": 5000,
+   "shuffle": "reader gain between base paths; fix camera-motion gain"
+  }
+ },
+ "x01|solarwm": {
+  "n_permutations": 5000,
+  "seed": 1,
+  "unit": "base path",
+  "n_clips": 10,
+  "n_paths": 7,
+  "same_side_primary": {
+   "observed": 4,
+   "p_one_sided": 0.1225754849030194,
+   "null_mean": 2.5644,
+   "null_sd": 0.8517350761827296,
+   "null_q95": 4.0,
+   "null_q99": 4.0,
+   "null_max": 4,
+   "n_shuffled_ge_observed": 612,
+   "shuffle": "camera-motion gain between base paths; fix reader gain"
+  },
+  "both_outside_secondary": {
+   "observed": 4,
+   "p_one_sided": 0.1225754849030194,
+   "null_mean": 2.5644,
+   "null_sd": 0.8517350761827296,
+   "null_q95": 4.0,
+   "null_q99": 4.0,
+   "null_max": 4,
+   "n_shuffled_ge_observed": 612
+  },
+  "reader_shuffle_sensitivity": {
+   "observed": 4,
+   "p_one_sided": 0.35012997400519896,
+   "null_mean": 3.2824,
+   "null_sd": 0.581248862364478,
+   "null_q95": 4.0,
+   "null_q99": 4.0,
+   "null_max": 4,
+   "n_shuffled_ge_observed": 1750,
+   "shuffle": "reader gain between base paths; fix camera-motion gain"
+  }
+ }
+}
