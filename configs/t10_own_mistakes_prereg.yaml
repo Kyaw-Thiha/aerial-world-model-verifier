@@ -1,0 +1,183 @@
+# T10 — Own mistakes: pre-registration (Step 1)
+#
+# Written BEFORE any own-mistake score is computed. Everything below fixes the rule,
+# populations, definitions, statistics and outputs for experiments/t10_own_mistakes.py.
+prereg_version: 1
+date: 2026-12-26
+tag: "[T10]"
+task: "Look for mistakes the video models make by themselves (HANDOFF_night2 Step 1)"
+status: "pre-registered before running on real data"
+
+# ---------------------------------------------------------------- the rule (Step 1, word for word)
+conditions_word_for_word: |
+  **A clip counts as an own mistake if all of these hold:**
+  1. It is eligible, and not a still picture. Use the rule in `experiments/t3_followup.py` (median frame change under 1.0 and under 25% of frame pairs moving).
+  2. The camera followed the commanded turn: the path turns at least 20 degrees, the slope of shown on commanded heading is 0.7 to 1.3, and the median heading error is at most 15 degrees. Use camera motion.
+  3. Reader gain and camera-motion gain are both outside 0.5 to 1.5, **on the same side**.
+  4. For SolarWM, point 3 holds with camera motion at both focal lengths.
+
+# ---------------------------------------------------------------- definitions fixed before running
+definitions:
+  commanded_turn_deg: >
+    peak-to-peak range of the unwrapped commanded yaw over the clip (degrees; an S turn has
+    net zero but does turn)
+  shown_yaw: >
+    yaw of the camera-motion rotation placed in the world by the commanded first-frame
+    attitude, unwrapped
+  slope: >
+    least-squares slope of shown on commanded yaw, both mean-removed
+  median_heading_error_deg: >
+    median |shown - commanded| after removing the median offset, degrees
+  speed_mask: >
+    frames with commanded horizontal speed under 0.2 m/s are left out of both heading
+    numbers (the slope and the median heading error). The commanded turn is taken over the
+    whole clip and is not masked.
+  yaw_convention: >
+    Yaw of a camera-to-world rotation R is the heading of the camera optical axis (body
+    forward): atan2(R[1,2], R[0,2]), unwrapped. The shown camera-to-world rotation is
+    R_world(t) = R_cmd(0) @ R_est(t), where R_est(t) is the camera-motion rotation with
+    first-frame identity gauge and R_cmd(0) is the commanded first-frame camera attitude.
+    Commanded yaw is read from R_cmd(t) by the same formula. All four conditions are the
+    only rule; no score, sign or threshold is fitted.
+  combined_gain_and_fit_band: >
+    Combined gain is used throughout (pitch and roll pooled exactly as
+    experiments/t3_common.py::score returns gain). Both bounds of the fit band [0.5, 1.5]
+    are inclusive: a gain fits when 0.5 <= gain <= 1.5; it is a misfit when gain < 0.5 or
+    gain > 1.5 ("outside 0.5 to 1.5"). "Both outside ... on the same side" means both
+    reader gain and camera-motion gain are below 0.5, or both are above 1.5.
+  heading_focal_rule: >
+    Heading uses the picture-focal camera-motion poses. For SolarWM, ALSO report heading
+    and condition 2 at its own focal (90 deg) as a second view. A SolarWM clip meets
+    condition 2 when it passes at EITHER the picture focal or its own focal (90 deg); record
+    which focal(s) passed. Give the count under the strict reading (picture focal only) as
+    a sensitivity row. Condition 4 still requires point 3 to hold with camera motion at
+    both focal lengths.
+  eligibility:
+    h04: >
+      H04 correct arm only (A_flatness, 78 clips in results/n04/clips.csv). Eligible means
+      the T5 common-eligibility rule on the correct-path required side: Task 1 eligibility
+      on the required series (required_eligible: >=24 finite frames, >=2 deg principal
+      spread of required lean, >=12 frames and >=20 % of frames with required tilt >=10
+      deg), the Gravity reader score on those lean/tilt is eligible, and the picture-focal
+      camera-motion score on those lean/tilt is eligible. All 22 H04 base paths are inside
+      the H04 design envelope. A missing/crashed/partial pose is ineligible and counted.
+    t01: >
+      T01 SANA and SolarWM clips in the existing T01 gain tables (results/t01/tilt_gain.csv;
+      140 clips; pure hover/cruise/climb/descend paths without required lean are not in
+      those tables and are not in the T01 population). Eligible means reader score eligible
+      and path in_envelope and picture-focal camera-motion score eligible (T3/T5 common
+      eligibility). T01 is labelled "faulty command" throughout because its commanded yaw
+      flips are known (HANDOFF section 3); its heading and command-following numbers are
+      reported separately and do not decide the Step 1 result-table row.
+    x01: >
+      X01 SANA and SolarWM clips in results/x01/tilt_gain.csv (56 clips; ANWM has no X01
+      tilt-gain rows and is not in the T01/T12 comparison). Eligible means reader score
+      eligible, path in_envelope, and available camera-motion score eligible. X01 poses on
+      disk are only the saved 90 deg focal (data/r/r_volume/poses/gen2/<model>__<tag>/;
+      remote/r_dpvo.py used fov_deg = 90). X01 therefore has NO picture-focal poses
+      (SolarWM picture 121.89 deg / SANA 122.38 deg) and SolarWM cannot be checked at BOTH
+      focal lengths. X01 is reported with what exists (the 90 deg poses) as a separate,
+      explicitly non-compliant available-focal view; it is not counted in the registered
+      H04/T01 own-mistake totals and does not decide the result-table row.
+  path_and_family: >
+    Path = base path with scene and draw/tag/seed merged (strip S2 scene-swap suffix,
+    main_/swap_ and _F<k> prefixes/suffixes as the existing loaders do). Family = the
+    path-name stem (arc, arc_neg, s, slalom, slalom_fast, fig8, climb_turn, accel_brake,
+    real, ...), taken from the existing path-summary/tilt-gain family label where present.
+    A path counts as having own mistakes if at least half of its non-still eligible clips
+    (condition 1 true, non-braking) are own mistakes: 2 * n_own_mistake >=
+    n_nonstill_eligible and n_nonstill_eligible > 0. Also list every path with any own
+    mistake, whether or not it reaches half. Counts are given per set and model; the
+    number of distinct base paths with any mistake and with a counted path is also
+    reported.
+  braking_paths: >
+    Straight braking paths are family accel_brake. They are listed separately in
+    paths.csv/summary.json and the report, are never counted as own mistakes or in path
+    counts, and are excluded from the chance-test statistic population. They remain in
+    clips.csv with braking_path = True so their failures of condition 2 are visible.
+  chance_test: >
+    Per set and model, on the eligible non-still non-braking clips entering condition 3,
+    fix reader gains and shuffle the camera-motion combined gains between base paths 5,000
+    times with numpy default_rng(1). A shuffle draws a random permutation of the model's
+    base paths and assigns each destination path the sorted camera-gain list of its source
+    path (cycling the source list to the destination clip count and truncating), preserving
+    within-path blocks and clip counts. The observed statistic is the number of clips where
+    both methods say misfit on the same side (condition 3 event); the count where both are
+    outside the band regardless of side is reported as a secondary statistic. One-sided
+    p = (1 + number of shuffled counts >= observed) / (1 + 5000). Also report shuffling
+    reader gains instead of camera gains as a sensitivity.
+  rotation_error_and_path_score:
+    rotation_error_limit_deg: 68.56
+    rotation_error_source: "results/t5/thresholds.json r2_rotation_error_rule.threshold_deg (68.55809526930082)"
+    rotation_accept_rule: "rotation error against the commanded attitude, pose_metrics.rot_med_deg, accepted when <= 68.56 deg"
+    path_score_limit: 0.29
+    path_score_source: "results/t5/thresholds.json r2_auc30_translation_rule.threshold"
+    path_accept_rule: "1 - pose_metrics.auc30_trans <= 0.29"
+  s20_command_check: >
+    For every H04 base path (22 paths), score the commanded camera attitude
+    R_cmd = body_rotation(yaw, pitch, roll) @ R_cb against the correct-path required
+    lean/tilt with the same propagated() and score() code. s_20 must give a gain near 1
+    (the result table's test is 0.9 to 1.1); all other H04 paths are written to
+    s20_command.json and checked for the same near-1 behaviour.
+
+# ---------------------------------------------------------------- populations and outputs
+populations:
+  h04: "results/n04/clips.csv arm A_flatness, 78 clips, picture focal fov122 primary; own focal fov90 second view"
+  t01: "results/t01/tilt_gain.csv SANA+SolarWM, 140 clips, picture focal fov122 primary; own focal fov90 second view for SolarWM only; command label: faulty command"
+  x01: "results/x01/tilt_gain.csv SANA+SolarWM, 56 clips, only available focal 90 deg; not rule-compliant for missing focal(s); reported separately"
+  development_status: >
+    All of H04, T01 and X01 is development data: the s_20 outcome was already seen before
+    this rule. T12 is the test; Step 5 applies this rule unchanged to T12.
+
+# ---------------------------------------------------------------- disclosures (already seen before this rule)
+disclosed_before_rule:
+  s_20: >
+    Already seen before writing this file (HANDOFF sections 3 and Step 1): in H04's correct
+    arm s_20 was commanded correctly, but SolarWM showed too little tilt in all three
+    draws. The reader gain was about 0.10 and the camera-motion gain about 0.29; rotation
+    error against the command was 19 to 34 degrees (the 68.56 degree limit accepts all
+    three); the camera turned at only about a third to a half of the commanded rate there.
+    These values are disclosed, not re-derived as part of selecting the rule.
+  known_command_and_focal_faults: >
+    Known before this rule: T01 designed paths have a faulty commanded yaw flip (HANDOFF
+    section 3), and the saved X01 DPVO poses use only the 90 degree focal
+    (remote/r_dpvo.py). Neither fact is changed here.
+
+# ---------------------------------------------------------------- result table (Step 1, unchanged)
+result_table_unchanged: |
+  | Result | Meaning | Next |
+  |---|---|---|
+  | `s_20` command gain is not 0.9 to 1.1 | Our path or scoring is wrong there | Find the cause, check every H04 path, correct the reports. Then rerun this step |
+  | 3 or more paths | Strong lead | Put `s_20` in the draft as a worked example, marked development |
+  | 1 or 2 paths | A lead | Same example, and say that it's one case |
+  | 0 paths, because condition 2 fails | The model didn't fly the path | Say so. T12 decides |
+  | 0 paths, because the methods disagree | The reader or camera motion is wrong there | Do the reader check in step 6, case C, on these clips |
+
+  In every case go on to step 7 with the numbers. Step 5 uses the same rule unchanged.
+
+result_row_rule: >
+  The result-table row is decided by the H04 correct arm (SolarWM, 78 clips, picture
+  focal primary, SolarWM condition 2 allowed at either focal), using counted paths
+  (>= half of non-still eligible non-braking clips). First check s_20 command gain; if it
+  is outside 0.9 to 1.1, that row wins. Otherwise 3 or more counted paths, 1 or 2 counted
+  paths, or 0 counted paths. When there are 0 counted paths, look at eligible non-still
+  non-braking clips: use "condition 2 fails" if at least one clip meets conditions 3 and 4 but
+  not 2; otherwise "the methods disagree" if at least one clip that meets condition 2 is a
+  misfit by one method only (or on opposite sides); otherwise say that no misfit was found.
+  T01 and X01 are reported separately and do not change this row. The number that decided
+  the row is written in summary.json and the first paragraph of reports/T10_own_mistakes.md.
+
+# ---------------------------------------------------------------- outputs
+outputs:
+  clips_csv: "results/t10/clips.csv — all clips in the three sets; one row per clip; every condition as its own column; both gains; focal view(s); rotation-error and path-score accept flags"
+  funnel_csv: "results/t10/funnel.csv — clips failing each condition in order (1,2,3,4), independently, by set and model"
+  paths_csv: "results/t10/paths.csv — per set/model/base path counts, including paths with any own mistake; braking paths in a separate group"
+  chance_json: "results/t10/chance.json — path-level shuffle chance test (5,000; seed 1), observed counts, p values"
+  s20_command_json: "results/t10/s20_command.json — commanded attitude scored against required lean for every H04 path"
+  summary_json: "results/t10/summary.json — all counts, sensitivities and result-table decision"
+  viz_list_json: >
+    results/t10/viz_list.json — fixed list of suspected mistakes for the video worker:
+    every clip that is an own mistake under the registered rule (H04/T01) plus every H04
+    correct-arm s_20 clip always added. X01 available-focal candidates are included in a
+    separately labelled section and never mixed with the registered names.
+  report_md: "reports/T10_own_mistakes.md — plain English; first paragraph states the Step 1 result-table row and the number that decided it"
