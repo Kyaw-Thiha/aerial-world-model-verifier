@@ -1,0 +1,185 @@
+groups:
+  1_correct_level_mirrored: One correct flight, then the same path flown level and with mirrored roll.
+  2_suspected_own_mistakes: Flights the models got wrong by themselves (development clips).
+  3_typical: 'A typical clip for each model: the gain closest to that model''s median.'
+  4_where_check_fails: 'Clips where the check gives the wrong answer: correct clips it rejects and wrong
+    clips it accepts.'
+  5_methods_disagree: Clips where the reader and camera motion give the most different gains.
+  6_same_path: SANA-WM and SolarWM on the same commanded path.
+  7_t12_own_mistakes: Own mistakes found in T12 (the test set).
+  8_held_out: Held-out simulated flights.
+entries:
+- row: 1
+  group: 1_correct_level_mirrored
+  name: h04_s_10_correct
+  source: h04
+  clip: main_s_10_A_flatness_g0
+  path: s_10
+  arm: A_flatness
+  draw: 0
+  title: s_10 correct flight
+- row: 1
+  group: 1_correct_level_mirrored
+  name: h04_s_10_level
+  source: h04
+  clip: main_s_10_B_level_g0
+  path: s_10
+  arm: B_level
+  draw: 0
+  title: s_10 level flight
+- row: 1
+  group: 1_correct_level_mirrored
+  name: h04_s_10_mirrored
+  source: h04
+  clip: main_s_10_C_mirrored_roll_g0
+  path: s_10
+  arm: C_mirrored_roll
+  draw: 0
+  title: s_10 mirrored roll
+- row: 2
+  group: 2_suspected_own_mistakes
+  name: own_mistake_main_s_20_A_flatness_g0
+  source: h04
+  clip: main_s_20_A_flatness_g0
+  path: s_20
+  arm: A_flatness
+  draw: 0
+  note: development, own mistake
+  title: suspected own mistake
+- row: 2
+  group: 2_suspected_own_mistakes
+  name: own_mistake_main_s_20_A_flatness_g1
+  source: h04
+  clip: main_s_20_A_flatness_g1
+  path: s_20
+  arm: A_flatness
+  draw: 1
+  note: development, own mistake
+  title: suspected own mistake
+- row: 2
+  group: 2_suspected_own_mistakes
+  name: own_mistake_main_s_20_A_flatness_g2
+  source: h04
+  clip: main_s_20_A_flatness_g2
+  path: s_20
+  arm: A_flatness
+  draw: 2
+  note: development, s_20 always added
+  title: same path, third draw (not counted)
+- row: 3
+  group: 3_typical
+  name: typical_h04_arc_10
+  source: h04
+  clip: swap_arc_10_F6_A_flatness_g0
+  path: arc_10
+  arm: A_flatness
+  draw: 0
+  title: typical SolarWM (H04 correct)
+- row: 3
+  group: 3_typical
+  name: typical_t01_sana_arc_12
+  source: t01
+  model: sana
+  tag: s42
+  clip: arc_12__S1
+  path: arc_12
+  title: typical sana (T01)
+- row: 3
+  group: 3_typical
+  name: typical_t01_solarwm_climb_turn_20
+  source: t01
+  model: solarwm
+  tag: s43
+  clip: climb_turn_20__S1
+  path: climb_turn_20
+  title: typical solarwm (T01)
+- row: 4
+  group: 4_where_check_fails
+  name: rejected_correct_main_arc_20_A_flatness_g0
+  source: h04
+  clip: main_arc_20_A_flatness_g0
+  path: arc_20
+  arm: A_flatness
+  draw: 0
+  title: where the check fails
+- row: 4
+  group: 4_where_check_fails
+  name: rejected_correct_main_arc_20_A_flatness_g1
+  source: h04
+  clip: main_arc_20_A_flatness_g1
+  path: arc_20
+  arm: A_flatness
+  draw: 1
+  title: where the check fails
+- row: 4
+  group: 4_where_check_fails
+  name: rejected_correct_main_fig8_8_A_flatness_g1
+  source: h04
+  clip: main_fig8_8_A_flatness_g1
+  path: fig8_8
+  arm: A_flatness
+  draw: 1
+  title: where the check fails
+- row: 4
+  group: 4_where_check_fails
+  name: accepted_wrong_swap_arc_10_F4_C_mirrored_roll_g0
+  source: h04
+  clip: swap_arc_10_F4_C_mirrored_roll_g0
+  path: arc_10
+  arm: C_mirrored_roll
+  draw: 0
+  title: where the check fails
+- row: 4
+  group: 4_where_check_fails
+  name: accepted_wrong_swap_arc_10_F5_C_mirrored_roll_g0
+  source: h04
+  clip: swap_arc_10_F5_C_mirrored_roll_g0
+  path: arc_10
+  arm: C_mirrored_roll
+  draw: 0
+  title: where the check fails
+- row: 4
+  group: 4_where_check_fails
+  name: accepted_wrong_swap_arc_10_F6_C_mirrored_roll_g0
+  source: h04
+  clip: swap_arc_10_F6_C_mirrored_roll_g0
+  path: arc_10
+  arm: C_mirrored_roll
+  draw: 0
+  title: where the check fails
+- row: 5
+  group: 5_methods_disagree
+  name: disagree_sana_climb_turn_10_s42_S1
+  source: t01
+  model: sana
+  tag: s42
+  clip: climb_turn_10__S1
+  path: climb_turn_10
+  title: the two methods disagree
+- row: 5
+  group: 5_methods_disagree
+  name: disagree_sana_arc_10_s42_S1
+  source: t01
+  model: sana
+  tag: s42
+  clip: arc_10__S1
+  path: arc_10
+  title: the two methods disagree
+- row: 5
+  group: 5_methods_disagree
+  name: disagree_solarwm_arc_10_s43_S1
+  source: t01
+  model: solarwm
+  tag: s43
+  clip: arc_10__S1
+  path: arc_10
+  title: the two methods disagree
+- row: 5
+  group: 5_methods_disagree
+  name: disagree_solarwm_arcn_20_s42_S1
+  source: t01
+  model: solarwm
+  tag: s42
+  clip: arcn_20__S1
+  path: arcn_20
+  title: the two methods disagree
