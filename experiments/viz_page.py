@@ -22,8 +22,9 @@ ROOT = Path(__file__).resolve().parents[1]
 import sys
 sys.path.insert(0, str(ROOT))
 
-from experiments.viz_overlay import (ROOT as _R, _h04_clips, _h04_scores, _t01_table,
-                                     fits_text, format_gain, h04_token)
+from experiments.viz_overlay import (ROOT as _R, _h04_clips, _h04_scores, _heldout_table,
+                                     _split_rows, _t01_table, fits_text, format_gain,
+                                     h04_token)
 
 GROUP_TEXT = {
     "1_correct_level_mirrored": (
@@ -72,7 +73,10 @@ def _entry_info(entry: dict) -> dict:
         gains = [("reader", float(sc["reader_gain"])),
                  ("camera motion", float(sc["cam_gain"]))]
         result = fits_text(eligible, gains[0][1])
+        result_label = result + " (wrong answer)" if entry.get("row") == 4 else result
         note = entry.get("note", "")
+        if path == "s_20":
+            note = (note + "; " if note else "") + "reader pitch unreliable here"
         if entry.get("row") == 4:
             if meta["arm"] == "C_mirrored_roll" and result == "fits":
                 note = ("Wrong roll only: the up-down tilt (pitch) is right and only the "
@@ -82,7 +86,26 @@ def _entry_info(entry: dict) -> dict:
                 note = ("Right flight, but its whole-clip gain lands outside 0.5 to 1.5, "
                         "so the check rejects it.")
         return {"model": "SolarWM", "path": path, "flight": flight, "gains": gains,
-                "result": result, "note": note, "title": entry.get("title", "")}
+                "result": result, "result_label": result_label, "note": note,
+                "title": entry.get("title", "")}
+    if src == "heldout":
+        cid = entry["clip"]
+        sc = _heldout_table()[cid]
+        row = _split_rows()[cid]
+        gain = float(sc["gain"])
+        plain = {"feasible": "right tilt", "tilt_removed": "tilt removed",
+                 "mirrored_roll": "roll mirrored", "tilt_scaled": "tilt wrong size",
+                 "partial": "tilt wrong for part of the clip"}.get(sc["condition"],
+                                                                  sc["condition"])
+        res = fits_text(sc["eligible"] == "True", gain)
+        note = entry.get("note", "")
+        if entry.get("name", "").startswith("heldout_miss_") and \
+                sc["condition"] in ("tilt_scaled", "partial"):
+            note = (note + "; " if note else "") + "the rule was not built to catch this"
+        return {"model": "Simulated", "path": cid,
+                "flight": f"{row['family']} | {row['maneuver']} | {plain}",
+                "gains": [("reader", gain)], "result": res, "result_label": res,
+                "note": note, "title": entry.get("title", "")}
     if src == "t01":
         tg = _t01_table("tilt_gain")[(entry["model"], entry["tag"], entry["clip"])]
         sm = _t01_table("second_method")[(entry["model"], entry["tag"], entry["clip"])]
@@ -90,12 +113,14 @@ def _entry_info(entry: dict) -> dict:
         scene = entry["clip"].split("__")[-1]
         flight = f"scene {scene}, seed {entry['tag'][1:]}"
         gains = [("reader", float(tg["gain"])), ("camera motion", float(sm["gain"]))]
+        res = fits_text(tg["eligible"] == "True", gains[0][1])
         return {"model": model, "path": tg["path"], "flight": flight, "gains": gains,
-                "result": fits_text(tg["eligible"] == "True", gains[0][1]),
+                "result": res, "result_label": res,
                 "note": "faulty command, development", "title": entry.get("title", "")}
+    res = entry.get("result", "")
     return {"model": entry.get("model", ""), "path": entry.get("path", ""),
             "flight": "", "gains": entry.get("gains", []),
-            "result": entry.get("result", ""), "note": entry.get("note", "")}
+            "result": res, "result_label": res, "note": entry.get("note", "")}
 
 
 def _result_class(result: str) -> str:
@@ -134,7 +159,7 @@ def write_index(config_path: Path, viz_root: Path, out_path: Path) -> None:
             &middot; {html.escape(info.get('flight', ''))}</div>
           {title_html}
           <div class="gains">{html.escape(gains)}</div>
-          <div class="result {_result_class(info['result'])}">{html.escape(info['result'])}</div>
+          <div class="result {_result_class(info['result'])}">{html.escape(info.get('result_label', info['result']))}</div>
           {note_html}
           <div class="links"><a href="{html.escape(src)}">video</a>
             &middot; <a href="{html.escape(half)}">half speed</a></div>
@@ -207,6 +232,7 @@ def write_index(config_path: Path, viz_root: Path, out_path: Path) -> None:
         <option value="all">All models</option>
         <option value="SolarWM">SolarWM</option>
         <option value="SANA-WM">SANA-WM</option>
+        <option value="Simulated">Simulated</option>
       </select>
     </label>
     <label>Result
@@ -319,7 +345,7 @@ def _pick_highlights(entries: list[dict]) -> list[tuple[str, list[str], float, s
         e = by_name["h04_s_10_correct"]
         segs.append(("title", ["A correct flight",
                                "The orange line follows the cyan line.",
-                               "Whole-clip gain is near 1: fits."], 3.0, None))
+                               "Whole-clip gain between 0.5 and 1.5: fits"], 3.0, None))
         segs.append(("clip", [], 0.0, f"{e['group']}/{e['name']}_half.mp4"))
     if "h04_s_10_level" in by_name and "h04_s_10_mirrored" in by_name:
         segs.append(("title", ["Flown flat, then roll the wrong way",
@@ -330,8 +356,8 @@ def _pick_highlights(entries: list[dict]) -> list[tuple[str, list[str], float, s
             segs.append(("clip", [], 0.0, f"{e['group']}/{e['name']}_half.mp4"))
     if row2:
         e = row2[0]
-        segs.append(("title", ["A flight the model got wrong on its own",
-                               "Development clip, seen before the test."], 3.0, None))
+        segs.append(("title", ["A flight the model may have got wrong",
+                               "Too little roll. One path only."], 3.0, None))
         segs.append(("clip", [], 0.0, f"{e['group']}/{e['name']}_half.mp4"))
     if fail is not None:
         segs.append(("title", ["Where the check fails",

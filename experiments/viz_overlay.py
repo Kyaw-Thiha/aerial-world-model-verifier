@@ -186,6 +186,25 @@ def _t01_paths() -> dict:
     return _CACHE["t01_paths"]
 
 
+def _heldout_table() -> dict:
+    if "heldout_table" not in _CACHE:
+        _CACHE["heldout_table"] = {r["clip_id"]: r for r in
+                                   csv.DictReader(open(ROOT / "results/t6/heldout_clip_scores.csv"))}
+    return _CACHE["heldout_table"]
+
+
+def _split_rows() -> dict:
+    if "split_rows" not in _CACHE:
+        clips = json.loads((ROOT / "configs/sim_splits_frozen.json").read_text())["clips"]
+        _CACHE["split_rows"] = {c["clip_id"]: c for c in clips}
+    return _CACHE["split_rows"]
+
+
+def _heldout_score_rows(cid: str) -> dict[int, dict]:
+    p = ROOT / f"results/g07/scores/{cid}_score.json"
+    return {int(r["frame"]): r for r in json.loads(p.read_text())["rows"]}
+
+
 def _uncertain_limits() -> tuple[float, float]:
     if "unc" not in _CACHE:
         arm_a = {r["clip"] for r in _h04_clips().values() if r["arm"] == "A_flatness"}
@@ -273,6 +292,8 @@ def build_spec(entry: dict) -> dict:
         return _spec_t01(entry)
     if source == "n05":
         return _spec_n05(entry)
+    if source == "heldout":
+        return _spec_heldout(entry)
     raise ValueError(f"unknown source {source!r}")
 
 
@@ -304,14 +325,18 @@ def _spec_h04(entry: dict) -> dict:
     reader_gain = float(sc["reader_gain"])
     cam_gain = float(sc["cam_gain"])
     note = entry.get("note", "")
-    labels = {"title": title, "note": note, "still": _is_still(video),
-              "extra": [entry["title"]] if entry.get("title") else []}
+    extra = [entry["title"]] if entry.get("title") else []
+    if token == "s_20":
+        extra.append("reader pitch unreliable here")
+    result = fits_text(eligible, reader_gain)
+    if entry.get("row") == 4:
+        result += " (wrong answer)"
+    labels = {"title": title, "note": note, "still": _is_still(video), "extra": extra}
     gains = [{"name": "reader gain", "value": reader_gain},
              {"name": "camera motion gain", "value": cam_gain}]
     return {"video": video, "width": w, "height": h, "focal": focal, "R_cb": R_CB,
             "required_lean": req, "shown_up": shown, "uncertain": bad, "cam_lean": cam,
-            "commanded_path": pos, "gains": gains,
-            "result": fits_text(eligible, reader_gain), "labels": labels}
+            "commanded_path": pos, "gains": gains, "result": result, "labels": labels}
 
 
 def _spec_t01(entry: dict) -> dict:
@@ -376,6 +401,68 @@ def _spec_n05(entry: dict) -> dict:
             "required_lean": req, "shown_up": up, "uncertain": np.zeros(n, dtype=bool),
             "cam_lean": None, "commanded_path": pos, "gains": entry.get("gains", []),
             "result": entry.get("result", ""), "labels": labels}
+
+
+def _spec_heldout(entry: dict) -> dict:
+    """Held-out simulated clip: reader lean from the frozen g07 scores, path rebuilt for the map."""
+    import cv2
+    from src.sim.dataset import build_clip
+    cid = entry["clip"]
+    sc = _heldout_table()[cid]
+    row = _split_rows()[cid]
+    video = ROOT / "data/viz_src/heldout" / f"{cid}.mp4"
+    w, h, focal = _video_size(video, focal=320.0)
+    cap = cv2.VideoCapture(str(video))
+    n_video = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
+    cap.release()
+    src_fps = 30.0
+    n = int(round((n_video - 1) * 16.0 / src_fps)) + 1
+    rows = _heldout_score_rows(cid)
+    req = np.full((n, 2), np.nan)
+    lean_shown = np.full((n, 2), np.nan)
+    for j in range(n):
+        k = int(round(j * src_fps / 16.0))
+        r = rows.get(k)
+        if r is None:
+            continue
+        req[j] = [r["lean_req_x"], r["lean_req_y"]]
+        lean_shown[j] = [r["lean_est_x"], r["lean_est_y"]]
+    from src.perception.frames import camera_to_body_pitched as _cb
+    R_cb = _cb(np.radians(float(row["uptilt_deg"])))
+    if abs(float(row.get("mount_yaw_deg", 0.0))) > 1e-12:
+        a = np.radians(float(row["mount_yaw_deg"]))
+        Rz = np.array([[np.cos(a), -np.sin(a), 0.0], [np.sin(a), np.cos(a), 0.0],
+                       [0.0, 0.0, 1.0]])
+        R_cb = Rz @ R_cb
+    up_body = required_up_body(lean_shown)
+    shown_up = up_body @ R_cb
+    if "heldout_path_" + cid not in _CACHE:
+        clip = build_clip(row)
+        _CACHE["heldout_path_" + cid] = clip.flight.pos[clip.frame_idx]
+    pos30 = _CACHE["heldout_path_" + cid]
+    pos = np.full((n, 3), np.nan)
+    for j in range(n):
+        k = int(round(j * src_fps / 16.0))
+        pos[j] = pos30[min(k, len(pos30) - 1)]
+    bad = ~(np.isfinite(shown_up).all(1) & np.isfinite(req).all(1))
+    eligible = sc["eligible"] == "True"
+    gain = float(sc["gain"])
+    plain = {"feasible": "right tilt", "tilt_removed": "tilt removed",
+             "mirrored_roll": "roll mirrored", "tilt_scaled": "tilt wrong size",
+             "partial": "tilt wrong for part of the clip",
+             "thrust_limit": "thrust over the limit"}.get(sc["condition"], sc["condition"])
+    title = f"{cid} | {row['maneuver']} | {plain}"
+    extra = [entry["title"]] if entry.get("title") else []
+    if entry.get("name", "").startswith("heldout_miss_") and \
+            sc["condition"] in ("tilt_scaled", "partial"):
+        extra.append("the rule was not built to catch this")
+    return {"video": video, "width": w, "height": h, "focal": focal, "R_cb": R_cb,
+            "required_lean": req, "shown_up": shown_up, "uncertain": bad, "cam_lean": None,
+            "commanded_path": pos, "gains": [{"name": "reader gain", "value": gain}],
+            "result": fits_text(eligible, gain),
+            "labels": {"title": title, "note": entry.get("note", ""), "extra": extra,
+                       "still": _is_still(video)},
+            "source_fps": src_fps}
 
 
 # ------------------------------------------------------------------ drawing helpers
@@ -713,7 +800,8 @@ def _layout(spec: dict, W: int, H: int, ctx: dict) -> dict:
         lines.append((gain_line(g["name"], float(g["value"])), fs, WHITE, th))
     if spec.get("result"):
         res = spec["result"]
-        color = GREEN if res == "fits" else (SALMON if res == "doesn't fit" else WHITE)
+        color = GREEN if res.startswith("fits") else (
+            SALMON if res.startswith("doesn't fit") else WHITE)
         lines.append((res, fs_title, color, th))
     if labels.get("note"):
         lines.append((labels["note"], fs, WHITE, th))
@@ -802,7 +890,11 @@ def render_clip(spec: dict, out_path: Path | None, half_path: Path | None = None
     assert W % 2 == 0 and H % 2 == 0, (W, H)
     cap = cv2.VideoCapture(str(video))
     n_video = int(cap.get(cv2.CAP_PROP_FRAME_COUNT))
-    n = n_video if n_video > 0 else len(spec["required_lean"])
+    src_fps = float(spec.get("source_fps", 16.0))
+    if abs(src_fps - 16.0) < 1e-9:
+        n = n_video if n_video > 0 else len(spec["required_lean"])
+    else:
+        n = int(round((n_video - 1) * 16.0 / src_fps)) + 1
     ctx = _prepare(spec, n)
     layout = _layout(spec, W, H, ctx)
     strip = _strip_base(ctx, W, layout["strip_h"], H, layout["s"], layout["fs"], layout["fs_small"], layout["th"])
@@ -820,8 +912,19 @@ def render_clip(spec: dict, out_path: Path | None, half_path: Path | None = None
     if stills_dir is not None:
         Path(stills_dir).mkdir(parents=True, exist_ok=True)
     wrote = 0
+    next_src = 0
+    frame = None
+    ok = False
     for i in range(n):
-        ok, frame = cap.read()
+        if abs(src_fps - 16.0) < 1e-9:
+            ok, frame = cap.read()
+        else:
+            want = int(round(i * src_fps / 16.0))
+            while next_src <= want:
+                ok, frame = cap.read()
+                next_src += 1
+                if not ok:
+                    break
         if not ok:
             break
         if frame.shape[1] != W or frame.shape[0] != H:
@@ -940,6 +1043,37 @@ def select_rows() -> list[dict]:
                             "source": "t01", "model": r["model"], "tag": r["tag"],
                             "clip": r["clip_id"], "path": r["path"],
                             "title": "the two methods disagree"})
+    # row 8: one caught, one accepted, every miss up to 3 (primary rule, left-out excluded)
+    held_path = ROOT / "results/t6/heldout_clip_scores.csv"
+    if held_path.exists():
+        table = _heldout_table()
+        elig = [r for r in table.values() if r["eligible"] == "True"]
+        accepted = sorted([r for r in elig if r["condition"] == "feasible"
+                           and r["rule_A_accept"] == "True"], key=lambda r: r["clip_id"])
+        caught = sorted([r for r in elig if r["condition"] != "feasible"
+                         and r["rule_A_accept"] == "False"], key=lambda r: r["clip_id"])
+        misses = sorted([r for r in elig if r["condition"] != "feasible"
+                         and r["rule_A_accept"] == "True"
+                         and r["mirrored_left_out"] != "True"], key=lambda r: r["clip_id"])
+        picks = []
+        if caught:
+            picks.append(("caught", caught[0]))
+        if accepted:
+            picks.append(("accepted", accepted[0]))
+        for r in misses[:3]:
+            picks.append(("miss", r))
+        plain = {"feasible": "right tilt", "tilt_removed": "tilt removed",
+                 "mirrored_roll": "roll mirrored", "tilt_scaled": "tilt wrong size",
+                 "partial": "tilt wrong for part of the clip",
+                 "thrust_limit": "thrust over the limit"}
+        for kind, r in picks:
+            title = {"caught": "caught by the clip rule", "accepted": "accepted by the clip rule",
+                     "miss": "missed by the clip rule"}[kind]
+            entries.append({"row": 8, "group": "8_held_out",
+                            "name": f"heldout_{kind}_{r['clip_id']}",
+                            "source": "heldout", "clip": r["clip_id"],
+                            "path": r["clip_id"], "title": title,
+                            "note": f"{plain.get(r['condition'], r['condition'])}, whole clip"})
     entries.sort(key=lambda e: e["row"])
     return entries
 
