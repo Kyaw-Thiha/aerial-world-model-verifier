@@ -956,6 +956,71 @@ def render_clip(spec: dict, out_path: Path | None, half_path: Path | None = None
     return wrote
 
 
+# ------------------------------------------------------------------ paper stills
+def write_paper_stills(out_dir: Path) -> list[Path]:
+    """Four print stills: s_10 correct/level/mirrored and s_20 draw 0, at max |required roll|."""
+    import cv2
+    jobs = [("main_s_10_A_flatness_g0", "viz_correct.png"),
+            ("main_s_10_B_level_g0", "viz_level.png"),
+            ("main_s_10_C_mirrored_roll_g0", "viz_mirrored.png"),
+            ("main_s_20_A_flatness_g0", "viz_s20.png")]
+    out_dir.mkdir(parents=True, exist_ok=True)
+    written = []
+    for clip, fname in jobs:
+        spec = build_spec({"source": "h04", "clip": clip})
+        ctx = _prepare(spec, len(spec["required_lean"]))
+        roll_abs = np.where(np.isfinite(ctx["req_roll"]), np.abs(ctx["req_roll"]), -1.0)
+        k = int(np.argmax(roll_abs))            # first index on a tie
+        cap = cv2.VideoCapture(str(spec["video"]))
+        frame = None
+        for _ in range(k + 1):
+            ok, frame = cap.read()
+            if not ok:
+                break
+        cap.release()
+        if frame is None:
+            raise RuntimeError(f"cannot read frame {k} of {spec['video']}")
+        W, H = frame.shape[1], frame.shape[0]
+        s = W / 864.0
+        line_th = max(4, int(round(4 * s)))
+        img = frame.copy()
+        for up, color, dashed in ((ctx["req_up_cam"][k], CYAN, False),
+                                  (ctx["shown_up"][k], ORANGE, True)):
+            if not np.isfinite(up).all():
+                continue
+            seg = horizon_endpoints(up, spec["focal"], W, H)
+            if seg is None:
+                continue
+            pts = [(float(x), float(y)) for x, y in seg]
+            if dashed:
+                _dashed_polyline(img, pts, (10, 10, 10), line_th + 2, 16 * s, 10 * s)
+                _dashed_polyline(img, pts, color, line_th, 16 * s, 10 * s)
+            else:
+                p0, p1 = [(int(round(x)), int(round(y))) for x, y in pts]
+                cv2.line(img, p0, p1, (10, 10, 10), line_th + 2, cv2.LINE_AA)
+                cv2.line(img, p0, p1, color, line_th, cv2.LINE_AA)
+        fs = 1.55 * s
+        th = max(2, int(round(2.4 * s)))
+        t1 = f"required roll {ctx['req_roll'][k]:+.1f} deg"
+        t2 = f"shown roll {ctx['shown_roll'][k]:+.1f} deg"
+        w1, h1 = _tsize(t1, fs, th)
+        w2, h2 = _tsize(t2, fs, th)
+        pad = int(round(10 * s))
+        gap = int(round(8 * s))
+        mx = int(round(14 * s))
+        bw = max(w1, w2) + 2 * pad
+        bh = h1 + h2 + gap + 2 * pad
+        _darken(img, mx, mx, mx + bw, mx + bh, alpha=0.62)
+        _text(img, t1, (mx + pad, mx + pad + h1), fs, CYAN, th)
+        _text(img, t2, (mx + pad, mx + pad + h1 + gap + h2), fs, ORANGE, th)
+        path = out_dir / fname
+        cv2.imwrite(str(path), img)
+        written.append(path)
+        print(f"{path}  frame {k}  required roll {ctx['req_roll'][k]:+.1f}  "
+              f"shown roll {ctx['shown_roll'][k]:+.1f}")
+    return written
+
+
 # ------------------------------------------------------------------ config selection
 def _is_t01(entry: dict) -> bool:
     return entry["source"] == "t01"
@@ -1104,9 +1169,15 @@ def main() -> int:
     ap.add_argument("--stills", default="", help="comma-separated frame indices to save as PNG")
     ap.add_argument("--stills-dir", default="")
     ap.add_argument("--write-config", action="store_true",
-                    help="build rows 1-5 of the config and exit")
+                    help="build the clip list from the rule and exit")
+    ap.add_argument("--paper-stills", action="store_true",
+                    help="write the four paper/figures/viz_*.png stills and exit")
+    ap.add_argument("--paper-dir", default=str(ROOT / "paper/figures"))
     args = ap.parse_args()
 
+    if args.paper_stills:
+        write_paper_stills(Path(args.paper_dir))
+        return 0
     if args.write_config:
         write_config(select_rows(), Path(args.config))
         print(f"wrote {args.config}")
