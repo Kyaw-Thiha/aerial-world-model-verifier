@@ -863,6 +863,42 @@ def _canvas_frame(frame: np.ndarray, i: int, spec: dict, ctx: dict, strip: np.nd
     return canvas
 
 
+def _wrap_text(txt: str, fs: float, th: int, maxw: float) -> list[str]:
+    """Wrap a label at ' | ' (or spaces) so each line fits within maxw pixels."""
+    if _tsize(txt, fs, th)[0] <= maxw:
+        return [txt]
+    sep = " | " if " | " in txt else " "
+    parts = txt.split(sep)
+    lines: list[str] = []
+    cur = ""
+    for part in parts:
+        cand = part if not cur else cur + sep + part
+        if not cur or _tsize(cand, fs, th)[0] <= maxw:
+            cur = cand
+        else:
+            lines.append(cur)
+            cur = part
+    if cur:
+        lines.append(cur)
+    out: list[str] = []
+    for ln in lines:
+        if _tsize(ln, fs, th)[0] <= maxw:
+            out.append(ln)
+        else:
+            sub = ln.split(" ")
+            c = ""
+            for part in sub:
+                cand = part if not c else c + " " + part
+                if not c or _tsize(cand, fs, th)[0] <= maxw:
+                    c = cand
+                else:
+                    out.append(c)
+                    c = part
+            if c:
+                out.append(c)
+    return out or [txt]
+
+
 def _layout(spec: dict, W: int, H: int, ctx: dict) -> dict:
     import cv2
     s = W / 864.0
@@ -876,30 +912,7 @@ def _layout(spec: dict, W: int, H: int, ctx: dict) -> dict:
     strip_h += strip_h % 2
     Hc = H + strip_h
 
-    labels = spec.get("labels", {})
-    lines = [(labels.get("title", ""), fs_title, WHITE, th)]
-    for g in spec.get("gains", []):
-        lines.append((gain_line(g["name"], float(g["value"])), fs, WHITE, th))
-    if spec.get("result"):
-        res = spec["result"]
-        color = GREEN if res.startswith("fits") else (
-            SALMON if res.startswith("doesn't fit") else WHITE)
-        lines.append((res, fs_title, color, th))
-    if labels.get("note"):
-        lines.append((labels["note"], fs, WHITE, th))
-    for extra in labels.get("extra", []):
-        if extra:
-            lines.append((extra, fs, WHITE, th))
-    if labels.get("still"):
-        lines.append(("still picture", fs, WHITE, th))
-    lines = [ln for ln in lines if ln[0]]
-    max_w = max(_tsize(t, f, tt)[0] for t, f, _, tt in lines)
-    line_hs = [int(round(_tsize(t, f, tt)[1] * 1.35)) for t, f, _, tt in lines]
-    info_h = pad * 2 + sum(line_hs)
-    info = {"x": pad, "y": pad, "w": max_w + 2 * pad + int(round(8 * s)), "h": info_h,
-            "pad": pad, "lines": lines}
-
-    # gauge panel top-right
+    # gauge panel top-right first, so the info panel can stay clear of it
     gpad = pad
     bar_w = int(round(110 * s))
     gap1 = int(round(10 * s))
@@ -921,6 +934,34 @@ def _layout(spec: dict, W: int, H: int, ctx: dict) -> dict:
              "row_h": row_h,
              "bar_x0": gpad + int(round(52 * s)), "bar_x1": gpad + int(round(52 * s)) + bar_w,
              "col_req": col_req, "col_shown": col_shown}
+
+    labels = spec.get("labels", {})
+    raw_lines = [(labels.get("title", ""), fs_title, WHITE, th)]
+    for g in spec.get("gains", []):
+        raw_lines.append((gain_line(g["name"], float(g["value"])), fs, WHITE, th))
+    if spec.get("result"):
+        res = spec["result"]
+        color = GREEN if res.startswith("fits") else (
+            SALMON if res.startswith("doesn't fit") else WHITE)
+        raw_lines.append((res, fs_title, color, th))
+    if labels.get("note"):
+        raw_lines.append((labels["note"], fs, WHITE, th))
+    for extra in labels.get("extra", []):
+        if extra:
+            raw_lines.append((extra, fs, WHITE, th))
+    if labels.get("still"):
+        raw_lines.append(("still picture", fs, WHITE, th))
+    raw_lines = [ln for ln in raw_lines if ln[0]]
+    max_text_w = max(120.0, gauge["x"] - pad - int(round(10 * s)) - pad)
+    lines = []
+    for txt, f, color, tth in raw_lines:
+        for part in _wrap_text(txt, f, tth, max_text_w):
+            lines.append((part, f, color, tth))
+    max_w = max(_tsize(t, f, tt)[0] for t, f, _, tt in lines)
+    line_hs = [int(round(_tsize(t, f, tt)[1] * 1.35)) for t, f, _, tt in lines]
+    info_h = pad * 2 + sum(line_hs)
+    info = {"x": pad, "y": pad, "w": max_w + 2 * pad + int(round(8 * s)), "h": info_h,
+            "pad": pad, "lines": lines}
 
     # map panel bottom-left, about 60 % of its earlier size and below the usual horizon
     mpad = int(round(8 * s))

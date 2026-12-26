@@ -168,6 +168,7 @@ def write_index(config_path: Path, viz_root: Path, out_path: Path) -> None:
     for g in ("7_t12_own_mistakes",):
         if g not in groups:
             groups.append(g)
+    groups.sort()
     by_group = {g: [e for e in entries if e["group"] == g] for g in groups}
 
     cards = []
@@ -181,8 +182,8 @@ def write_index(config_path: Path, viz_root: Path, out_path: Path) -> None:
             gains = "; ".join(f"{name} {format_gain(v)} (whole clip)"
                               for name, v in info.get("gains", []))
             note = info.get("note", "")
-            title = info.get("title", "")
-            title_html = (f'<div class="kind">{html.escape(title)}</div>' if title else "")
+            kind = info.get("title", "")
+            kind_html = (f'<div class="kind">{html.escape(kind)}</div>' if kind else "")
             note_html = (f'<div class="note">{html.escape(note)}</div>' if note else "")
             body.append(f'''
       <article class="card" data-model="{html.escape(info['model'])}"
@@ -191,7 +192,7 @@ def write_index(config_path: Path, viz_root: Path, out_path: Path) -> None:
         <div class="meta">
           <div class="head">{html.escape(info['model'])} &middot; {html.escape(info['path'])}
             &middot; {html.escape(info.get('flight', ''))}</div>
-          {title_html}
+          {kind_html}
           <div class="gains">{html.escape(gains)}</div>
           <div class="result {_result_class(info['result'])}">{html.escape(info.get('result_label', info['result']))}</div>
           {note_html}
@@ -404,10 +405,10 @@ def _pick_highlights(entries: list[dict]) -> list[tuple[str, list[str], float, s
         for nm in ("h04_s_10_level", "h04_s_10_mirrored"):
             e = by_name[nm]
             segs.append(("clip", [], 0.0, f"{e['group']}/{e['name']}_half.mp4"))
-    pair = by_name.get("same_path_accel_15_side_by_side")
+    pair = by_name.get("same_path_accel_brake_15_side_by_side")
     if pair is not None:
-        segs.append(("title", ["Clean paths",
-                               "On clean paths both models tilt the right way"], 3.0, None))
+        segs.append(("title", ["A clean path",
+                               "A clean path: both models tilt the right way"], 3.0, None))
         segs.append(("clip", [], 0.0, f"{pair['group']}/{pair['name']}_half.mp4"))
     if row2:
         e = row2[0]
