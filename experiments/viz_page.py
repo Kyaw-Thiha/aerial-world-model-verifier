@@ -31,8 +31,8 @@ GROUP_TEXT = {
         "Right, flat, and roll the wrong way",
         "One path flown three ways. The needed tilt is the same in each clip."),
     "2_suspected_own_mistakes": (
-        "Mistakes the models made on their own",
-        "Development clips, seen before the test. The list was fixed before watching."),
+        "A possible mistake by the model itself",
+        "One path, three near copies. Too little roll. Development clips; the list was fixed before watching."),
     "3_typical": (
         "A usual flight for each model",
         "The clip whose whole-clip gain is closest to that model's middle value."),
@@ -64,7 +64,7 @@ def _entry_info(entry: dict) -> dict:
         meta = _h04_clips()[clip]
         sc = _h04_scores()[clip]
         path = h04_token(meta["path"])
-        arm = {"A_flatness": "right", "B_level": "flown flat",
+        arm = {"A_flatness": "correct command", "B_level": "flown flat",
                "C_mirrored_roll": "roll turned the wrong way"}.get(meta["arm"], meta["arm"])
         flight = f"{arm}, draw {meta['draw']}"
         if meta["path"].startswith("swap_"):
@@ -85,9 +85,12 @@ def _entry_info(entry: dict) -> dict:
             elif meta["arm"] == "A_flatness" and result != "fits":
                 note = ("Right flight, but its whole-clip gain lands outside 0.5 to 1.5, "
                         "so the check rejects it.")
-        return {"model": "SolarWM", "path": path, "flight": flight, "gains": gains,
-                "result": result, "result_label": result_label, "note": note,
-                "title": entry.get("title", "")}
+        out = {"model": "SolarWM", "path": path, "flight": flight, "gains": gains,
+               "result": result, "result_label": result_label, "note": note,
+               "title": entry.get("title", "")}
+        if path == "s_20":
+            out["head"] = f"SolarWM &middot; s_20 - correct command, draw {meta['draw']}"
+        return out
     if src == "heldout":
         cid = entry["clip"]
         sc = _heldout_table()[cid]
@@ -190,8 +193,7 @@ def write_index(config_path: Path, viz_root: Path, out_path: Path) -> None:
                data-result="{html.escape(info['result'])}">
         <video controls playsinline preload="metadata" src="{html.escape(src)}"></video>
         <div class="meta">
-          <div class="head">{html.escape(info['model'])} &middot; {html.escape(info['path'])}
-            &middot; {html.escape(info.get('flight', ''))}</div>
+          <div class="head">{info.get('head') or (html.escape(info['model']) + ' &middot; ' + html.escape(info['path']) + ' &middot; ' + html.escape(info.get('flight', '')))}</div>
           {kind_html}
           <div class="gains">{html.escape(gains)}</div>
           <div class="result {_result_class(info['result'])}">{html.escape(info.get('result_label', info['result']))}</div>
