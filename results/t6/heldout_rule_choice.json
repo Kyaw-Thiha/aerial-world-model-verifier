@@ -1,0 +1,192 @@
+{
+ "chosen_rule": "A",
+ "rule_A": "eligible and combined gain within [0.5, 1.5] inclusive",
+ "bounds_inclusive": [
+  0.5,
+  1.5
+ ],
+ "split": "heldout",
+ "inputs": {
+  "split_file": "configs/sim_splits_frozen.json",
+  "scores_dir": "results/g07/scores",
+  "n_clips": 100
+ },
+ "eligibility": {
+  "feasible": {
+   "n_total": 40,
+   "n_eligible": 12,
+   "n_ineligible": 28
+  },
+  "tilt_removed": {
+   "n_total": 13,
+   "n_eligible": 5,
+   "n_ineligible": 8
+  },
+  "mirrored_roll": {
+   "n_total": 13,
+   "n_eligible": 4,
+   "n_ineligible": 9
+  },
+  "tilt_scaled": {
+   "n_total": 17,
+   "n_eligible": 5,
+   "n_ineligible": 12
+  },
+  "partial": {
+   "n_total": 10,
+   "n_eligible": 2,
+   "n_ineligible": 8
+  },
+  "thrust_limit": {
+   "n_total": 7,
+   "n_eligible": 0,
+   "n_ineligible": 7
+  }
+ },
+ "mirrored_left_out": {
+  "criterion": "eligible mirrored_roll clip with degrees(std(required lean axis 1)) under 2 deg over the finite rows score uses (numpy std, ddof=0)",
+  "n_eligible_left_out": 1,
+  "n_eligible_total": 4,
+  "clip_ids": [
+   "i02_heldout_064"
+  ]
+ },
+ "counts": {
+  "feasible": {
+   "all_eligible": {
+    "n_total": 40,
+    "n_eligible": 12,
+    "n_accepted": 12,
+    "n_rejected": 0,
+    "n_left_out": 0,
+    "accepted_rate": 1.0
+   }
+  },
+  "tilt_removed": {
+   "all_eligible": {
+    "n_total": 13,
+    "n_eligible": 5,
+    "n_accepted": 0,
+    "n_rejected": 5,
+    "n_left_out": 0,
+    "accepted_rate": 0.0
+   }
+  },
+  "mirrored_roll": {
+   "primary_no_roll": {
+    "n_total": 13,
+    "n_eligible": 3,
+    "n_accepted": 0,
+    "n_rejected": 3,
+    "n_left_out": 1,
+    "accepted_rate": 0.0
+   },
+   "with_left_out": {
+    "n_total": 13,
+    "n_eligible": 4,
+    "n_accepted": 1,
+    "n_rejected": 3,
+    "n_left_out": 1,
+    "accepted_rate": 0.25
+   }
+  },
+  "tilt_scaled": {
+   "all_eligible": {
+    "n_total": 17,
+    "n_eligible": 5,
+    "n_accepted": 2,
+    "n_rejected": 3,
+    "n_left_out": 0,
+    "accepted_rate": 0.4
+   }
+  },
+  "partial": {
+   "all_eligible": {
+    "n_total": 10,
+    "n_eligible": 2,
+    "n_accepted": 1,
+    "n_rejected": 1,
+    "n_left_out": 0,
+    "accepted_rate": 0.5
+   }
+  },
+  "thrust_limit": {
+   "all_eligible": {
+    "n_total": 7,
+    "n_eligible": 0,
+    "n_accepted": 0,
+    "n_rejected": 0,
+    "n_left_out": 0,
+    "accepted_rate": null
+   }
+  }
+ },
+ "rates": {
+  "feasible_correct_accepted": {
+   "n_eligible": 12,
+   "n_hit": 12,
+   "rate": 1.0,
+   "rate_lo": 1.0,
+   "rate_hi": 1.0
+  },
+  "tilt_removed_caught": {
+   "n_eligible": 5,
+   "n_hit": 5,
+   "rate": 1.0,
+   "rate_lo": 1.0,
+   "rate_hi": 1.0
+  },
+  "mirrored_caught_primary": {
+   "n_eligible": 3,
+   "n_hit": 3,
+   "rate": 1.0,
+   "rate_lo": 1.0,
+   "rate_hi": 1.0
+  },
+  "mirrored_caught_with_left_out": {
+   "n_eligible": 4,
+   "n_hit": 3,
+   "rate": 0.75,
+   "rate_lo": 0.0,
+   "rate_hi": 1.0
+  }
+ },
+ "balanced_accuracy_primary": {
+  "value": 1.0,
+  "lo": 1.0,
+  "hi": 1.0
+ },
+ "balanced_accuracy_with_left_out": {
+  "value": 0.916667,
+  "lo": 0.666667,
+  "hi": 1.0
+ },
+ "reading": {
+  "primary_outcomes": {
+   "feasible_correct_accepted": "holds",
+   "tilt_removed_caught": "holds",
+   "mirrored_caught_primary": "too few to say"
+  },
+  "overall": "too few to say"
+ },
+ "bootstrap": {
+  "n": 5000,
+  "seed": 1,
+  "cluster": "scene_seed",
+  "scenes": [
+   201,
+   202,
+   203,
+   204,
+   205,
+   206
+  ]
+ },
+ "outputs": {
+  "heldout_clip_scores.csv": "results/t6/heldout_clip_scores.csv",
+  "heldout_rule_summary.csv": "results/t6/heldout_rule_summary.csv",
+  "heldout_by_scene.csv": "results/t6/heldout_by_scene.csv",
+  "heldout_rule_choice.json": "results/t6/heldout_rule_choice.json",
+  "report": "reports/T6_heldout_final.md"
+ }
+}
