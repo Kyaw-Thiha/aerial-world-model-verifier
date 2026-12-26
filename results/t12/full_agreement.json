@@ -4,11 +4,11 @@
   "models": {
    "solarwm": {
     "primary_stills_left_out": {
-     "n_clips": 41,
+     "n_clips": 47,
      "median_reader": 0.9222603587177147,
-     "median_cam": 0.984250397988341,
-     "median_abs_diff": 0.061990039270626296,
-     "spearman": 0.746864111498258,
+     "median_cam": 0.990342681224971,
+     "median_abs_diff": 0.06808232250725632,
+     "spearman": 0.6404949121184089,
      "passed": true,
      "limits": {
       "median_diff_max": 0.15,
@@ -16,11 +16,19 @@
      }
     },
     "with_stills": {
-     "n_clips": 44,
-     "median_reader": 0.9183645548152308,
-     "median_cam": 0.9791085014710194,
-     "median_abs_diff": 0.06074394665578853,
-     "spearman": 0.7944742114457581,
+     "n_clips": 50,
+     "median_reader": 0.9191499880699177,
+     "median_cam": 0.9849511344764146,
+     "median_abs_diff": 0.06580114640649692,
+     "spearman": 0.7009076534274852,
+     "passed": true
+    },
+    "without_braking_stills_left_out": {
+     "n_clips": 41,
+     "median_reader": 0.9222603587177147,
+     "median_cam": 0.984250397988341,
+     "median_abs_diff": 0.061990039270626296,
+     "spearman": 0.746864111498258,
      "passed": true
     },
     "roll_axis_stills_left_out": {
@@ -39,16 +47,17 @@
      "spearman": 0.8332393654818802,
      "passed": true
     },
-    "n_common_eligible": 44,
-    "n_still_in_common": 3
+    "n_common_eligible": 50,
+    "n_still_in_common": 3,
+    "n_braking_in_common": 6
    },
    "sana": {
     "primary_stills_left_out": {
-     "n_clips": 22,
-     "median_reader": 0.8698521367772847,
-     "median_cam": 0.9168146345118227,
-     "median_abs_diff": 0.04696249773453798,
-     "spearman": 0.34952004517221913,
+     "n_clips": 25,
+     "median_reader": 0.792375359000064,
+     "median_cam": 0.8863673674481672,
+     "median_abs_diff": 0.09399200844810329,
+     "spearman": 0.4776923076923077,
      "passed": false,
      "limits": {
       "median_diff_max": 0.15,
@@ -56,6 +65,14 @@
      }
     },
     "with_stills": {
+     "n_clips": 25,
+     "median_reader": 0.792375359000064,
+     "median_cam": 0.8863673674481672,
+     "median_abs_diff": 0.09399200844810329,
+     "spearman": 0.4776923076923077,
+     "passed": false
+    },
+    "without_braking_stills_left_out": {
      "n_clips": 22,
      "median_reader": 0.8698521367772847,
      "median_cam": 0.9168146345118227,
@@ -79,18 +96,21 @@
      "spearman": -0.17786561264822137,
      "passed": false
     },
-    "n_common_eligible": 22,
-    "n_still_in_common": 0
+    "n_common_eligible": 25,
+    "n_still_in_common": 0,
+    "n_braking_in_common": 3
    }
   },
   "per_model_pass": {
    "solarwm": true,
    "sana": false
   },
+  "population_note": "Common eligible clips; braking paths are included in the primary agreement population, and only still pictures are left out. The without-braking rows are a sensitivity. Braking paths remain excluded from the own-mistake count and its chance test.",
   "limits": {
    "median_gain_difference_max": 0.15,
    "rank_correlation_min": 0.5,
    "still_primary": "left out; with-stills also reported",
+   "sensitivity": "without braking paths (stills left out)",
    "roll_axis": "reported separately; combined gain decides the limits"
   }
  },
