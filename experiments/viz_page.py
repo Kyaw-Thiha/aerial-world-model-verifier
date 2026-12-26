@@ -23,8 +23,8 @@ import sys
 sys.path.insert(0, str(ROOT))
 
 from experiments.viz_overlay import (ROOT as _R, _h04_clips, _h04_scores, _heldout_table,
-                                     _split_rows, _t01_table, fits_text, format_gain,
-                                     h04_token)
+                                     _split_rows, _t01_table, _t12_table, fits_text,
+                                     format_gain, h04_token)
 
 GROUP_TEXT = {
     "1_correct_level_mirrored": (
@@ -44,10 +44,10 @@ GROUP_TEXT = {
         "The reader and camera motion give the most different whole-clip gains."),
     "6_same_path": (
         "Two models on the same path",
-        "SANA-WM and SolarWM flying one commanded path."),
+        "SANA-WM and SolarWM flying one clean T12 path, side by side and each alone."),
     "7_t12_own_mistakes": (
-        "Mistakes the models made on their own in the test set",
-        "Paths found by the rule, up to ten."),
+        "Own mistakes in the clean test",
+        "No own mistakes were found in the clean test."),
     "8_held_out": (
         "Flights kept back until the end",
         "Held-out clips: caught, accepted, and misses."),
@@ -106,6 +106,36 @@ def _entry_info(entry: dict) -> dict:
                 "flight": f"{row['family']} | {row['maneuver']} | {plain}",
                 "gains": [("reader", gain)], "result": res, "result_label": res,
                 "note": note, "title": entry.get("title", "")}
+    if src == "t12_pair":
+        path = entry["path"]
+        sw = _t12_table()[("solarwm", entry.get("tag_solarwm", "t12f_own_s42"),
+                           f"{path}__S1")]
+        sa = _t12_table()[("sana", entry.get("tag_sana", "t12f_sana_s42"),
+                           f"{path}__S1")]
+        gains = [("SolarWM reader", float(sw["reader_gain"])),
+                 ("SANA-WM reader", float(sa["reader_gain"]))]
+        res = fits_text(sw["eligible"] == "True" and sa["eligible"] == "True",
+                        float(sw["reader_gain"])) if \
+            fits_text(sw["eligible"] == "True", float(sw["reader_gain"])) == "fits" and \
+            fits_text(sa["eligible"] == "True", float(sa["reader_gain"])) == "fits" \
+            else "doesn't fit"
+        return {"model": "Both models", "path": path,
+                "flight": "clean path, seed 42, side by side", "gains": gains,
+                "result": res, "result_label": "both fit" if res == "fits" else res,
+                "note": entry.get("note", "clean path, T12"),
+                "title": entry.get("title", "")}
+    if src == "t12":
+        row = _t12_table()[(entry["model"], entry["tag"], entry["clip"])]
+        model = {"solarwm": "SolarWM", "sana": "SANA-WM"}.get(entry["model"], entry["model"])
+        res = fits_text(row["eligible"] == "True", float(row["reader_gain"]))
+        seed = entry["tag"].rsplit("s", 1)[-1]
+        return {"model": model, "path": row["path"],
+                "flight": f"clean path, seed {seed}",
+                "gains": [("reader", float(row["reader_gain"])),
+                          ("camera motion", float(row["cam_gain"]))],
+                "result": res, "result_label": res,
+                "note": entry.get("note", "clean path, T12"),
+                "title": entry.get("title", "")}
     if src == "t01":
         tg = _t01_table("tilt_gain")[(entry["model"], entry["tag"], entry["clip"])]
         sm = _t01_table("second_method")[(entry["model"], entry["tag"], entry["clip"])]
@@ -116,7 +146,8 @@ def _entry_info(entry: dict) -> dict:
         res = fits_text(tg["eligible"] == "True", gains[0][1])
         return {"model": model, "path": tg["path"], "flight": flight, "gains": gains,
                 "result": res, "result_label": res,
-                "note": "faulty command, development", "title": entry.get("title", "")}
+                "note": entry.get("note", "faulty command, development"),
+                "title": entry.get("title", "")}
     res = entry.get("result", "")
     return {"model": entry.get("model", ""), "path": entry.get("path", ""),
             "flight": "", "gains": entry.get("gains", []),
@@ -134,6 +165,9 @@ def write_index(config_path: Path, viz_root: Path, out_path: Path) -> None:
     for e in entries:
         if e["group"] not in groups:
             groups.append(e["group"])
+    for g in ("7_t12_own_mistakes",):
+        if g not in groups:
+            groups.append(g)
     by_group = {g: [e for e in entries if e["group"] == g] for g in groups}
 
     cards = []
@@ -165,6 +199,15 @@ def write_index(config_path: Path, viz_root: Path, out_path: Path) -> None:
             &middot; <a href="{html.escape(half)}">half speed</a></div>
         </div>
       </article>''')
+        if not body:
+            empty = (f'<p class="caption">{html.escape(caption)}</p>'
+                     if g == "7_t12_own_mistakes" else "")
+            cards.append(f'''
+    <section class="group" id="{html.escape(g)}">
+      <h2>{html.escape(title)}</h2>
+      {empty}
+    </section>''')
+            continue
         cards.append(f'''
     <section class="group" id="{html.escape(g)}">
       <h2>{html.escape(title)}</h2>
@@ -233,6 +276,7 @@ def write_index(config_path: Path, viz_root: Path, out_path: Path) -> None:
         <option value="SolarWM">SolarWM</option>
         <option value="SANA-WM">SANA-WM</option>
         <option value="Simulated">Simulated</option>
+        <option value="Both models">Both models</option>
       </select>
     </label>
     <label>Result
@@ -279,32 +323,38 @@ def write_index(config_path: Path, viz_root: Path, out_path: Path) -> None:
 
 
 # ------------------------------------------------------------------ highlights
-def _title_frames(lines: list[str], width: int = 864, height: int = 700, fps: int = 16,
+HL_W, HL_H = 1734, 700
+
+
+def _title_frames(lines: list[str], width: int = HL_W, height: int = HL_H, fps: int = 16,
                   dur_s: float = 3.0):
     """Yield BGR frames for a dark title card with centred plain text."""
     import cv2
+    sc = width / 864.0 * 0.85
     head = lines[0]
     body = lines[1:]
-    head_fs = 1.15
-    body_fs = 0.78
+    head_fs = 1.15 * sc
+    body_fs = 0.78 * sc
+    head_th = max(2, int(round(2 * sc)))
+    body_th = max(1, int(round(1 * sc)))
     img = np.empty((height, width, 3), dtype=np.uint8)
     img[:] = (32, 28, 24)
-    y = 250
-    (w, h), _ = cv2.getTextSize(head, cv2.FONT_HERSHEY_SIMPLEX, head_fs, 2)
+    y = int(round(200 * sc))
+    (w, h), _ = cv2.getTextSize(head, cv2.FONT_HERSHEY_SIMPLEX, head_fs, head_th)
     cv2.putText(img, head, ((width - w) // 2, y), cv2.FONT_HERSHEY_SIMPLEX, head_fs,
-                (245, 245, 245), 2, cv2.LINE_AA)
-    y += 80
+                (245, 245, 245), head_th, cv2.LINE_AA)
+    y += int(round(80 * sc))
     for line in body:
-        (w, h), _ = cv2.getTextSize(line, cv2.FONT_HERSHEY_SIMPLEX, body_fs, 1)
+        (w, h), _ = cv2.getTextSize(line, cv2.FONT_HERSHEY_SIMPLEX, body_fs, body_th)
         cv2.putText(img, line, ((width - w) // 2, y), cv2.FONT_HERSHEY_SIMPLEX, body_fs,
-                    (210, 215, 220), 1, cv2.LINE_AA)
-        y += 48
+                    (210, 215, 220), body_th, cv2.LINE_AA)
+        y += int(round(52 * sc))
     n = int(round(dur_s * fps))
     return [img.copy() for _ in range(n)]
 
 
 def _make_title_video(path: Path, lines: list[str], dur_s: float) -> None:
-    W, H, fps = 864, 700, 16
+    W, H, fps = HL_W, HL_H, 16
     cmd = ["ffmpeg", "-y", "-v", "error", "-f", "rawvideo", "-pix_fmt", "bgr24",
            "-s", f"{W}x{H}", "-r", str(fps), "-i", "-", "-c:v", "libx264",
            "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
@@ -319,8 +369,8 @@ def _make_title_video(path: Path, lines: list[str], dur_s: float) -> None:
 
 
 def _normalise_clip(src: Path, dst: Path) -> None:
-    vf = ("scale=864:700:force_original_aspect_ratio=decrease,"
-          "pad=864:700:(ow-iw)/2:(oh-ih)/2:color=black,fps=16,format=yuv420p")
+    vf = (f"scale={HL_W}:{HL_H}:force_original_aspect_ratio=decrease,"
+          f"pad={HL_W}:{HL_H}:(ow-iw)/2:(oh-ih)/2:color=black,fps=16,format=yuv420p")
     cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(src), "-vf", vf, "-an",
            "-c:v", "libx264", "-preset", "veryfast", "-crf", "20",
            "-pix_fmt", "yuv420p", "-threads", "4", str(dst)]
@@ -354,6 +404,11 @@ def _pick_highlights(entries: list[dict]) -> list[tuple[str, list[str], float, s
         for nm in ("h04_s_10_level", "h04_s_10_mirrored"):
             e = by_name[nm]
             segs.append(("clip", [], 0.0, f"{e['group']}/{e['name']}_half.mp4"))
+    pair = by_name.get("same_path_accel_15_side_by_side")
+    if pair is not None:
+        segs.append(("title", ["Clean paths",
+                               "On clean paths both models tilt the right way"], 3.0, None))
+        segs.append(("clip", [], 0.0, f"{pair['group']}/{pair['name']}_half.mp4"))
     if row2:
         e = row2[0]
         segs.append(("title", ["A flight the model may have got wrong",
@@ -372,7 +427,7 @@ def build_highlights(config_path: Path, viz_root: Path, out_path: Path) -> float
     """Assemble the highlight reel from title cards and half-speed clip copies."""
     cfg = yaml.safe_load(config_path.read_text())
     segs = _pick_highlights(cfg.get("entries", []))
-    W, H, fps = 864, 700, 16
+    W, H, fps = HL_W, HL_H, 16
     with tempfile.TemporaryDirectory() as td:
         td = Path(td)
         parts = []

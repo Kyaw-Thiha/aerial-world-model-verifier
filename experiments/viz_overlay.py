@@ -186,6 +186,46 @@ def _t01_paths() -> dict:
     return _CACHE["t01_paths"]
 
 
+def _t12_table() -> dict:
+    """(model, tag, clip_id) -> full_clips.csv row."""
+    if "t12_table" not in _CACHE:
+        rows = csv.DictReader(open(ROOT / "results/t12/full_clips.csv"))
+        _CACHE["t12_table"] = {(r["model"], r["tag"], r["clip_id"]): r for r in rows}
+    return _CACHE["t12_table"]
+
+
+def _t12_reader() -> dict:
+    """(model, tag, clip_id, fov) -> {frame_index: reader row}."""
+    if "t12_reader" not in _CACHE:
+        by: dict[tuple, dict[int, dict]] = {}
+        for p in sorted((ROOT / "results/t12/depicted").rglob("*.jsonl")):
+            with open(p) as f:
+                for line in f:
+                    if not line.strip():
+                        continue
+                    r = json.loads(line)
+                    fov = round(float(r.get("fov_deg", 90.0)), 2)
+                    key = (r["model"], r["tag"], r["clip_id"], fov)
+                    by.setdefault(key, {})[int(Path(r["frame"]).stem)] = r
+        _CACHE["t12_reader"] = by
+    return _CACHE["t12_reader"]
+
+
+def _t12_paths() -> dict:
+    if "t12_paths" not in _CACHE:
+        _CACHE["t12_paths"] = dict(np.load(ROOT / "results/t12/paths.npz", allow_pickle=True))
+    return _CACHE["t12_paths"]
+
+
+def _t12_pose_path(model: str, tag: str, clip_id: str, picture_fov: float) -> Path:
+    fs = f"{float(picture_fov):g}"
+    for name in (f"poses_fov{fs}", f"fov{fs}"):
+        p = ROOT / "data/t12/poses" / name / model / tag / f"{clip_id}.npz"
+        if p.exists():
+            return p
+    return ROOT / "data/t12/poses" / f"poses_fov{fs}" / model / tag / f"{clip_id}.npz"
+
+
 def _heldout_table() -> dict:
     if "heldout_table" not in _CACHE:
         _CACHE["heldout_table"] = {r["clip_id"]: r for r in
@@ -294,6 +334,8 @@ def build_spec(entry: dict) -> dict:
         return _spec_n05(entry)
     if source == "heldout":
         return _spec_heldout(entry)
+    if source == "t12":
+        return _spec_t12(entry)
     raise ValueError(f"unknown source {source!r}")
 
 
@@ -466,6 +508,46 @@ def _spec_heldout(entry: dict) -> dict:
 
 
 # ------------------------------------------------------------------ drawing helpers
+def _spec_t12(entry: dict) -> dict:
+    """T12 clean-path clip: reader depicted rows and camera-motion poses."""
+    model, tag, clip = entry["model"], entry["tag"], entry["clip"]
+    row = _t12_table()[(model, tag, clip)]
+    path = entry.get("path") or re.sub(r"__S\d+$", "", clip)
+    pa = _t12_paths()
+    req = np.asarray(pa[f"solarwm__{path}__lean_req"], dtype=np.float64)
+    pos = np.asarray(pa[f"solarwm__{path}__pos"], dtype=np.float64)
+    video = ROOT / "data/t12/clips" / model / tag / clip / "clip.mp4"
+    if not video.exists():
+        video = Path(row["mp4"])
+    focal = float(row["focal_px"])
+    w, h, focal = _video_size(video, focal=focal)
+    n = len(req)
+    reader_fov = round(float(row["reader_fov_deg"]), 2)
+    rows = _t12_reader().get((model, tag, clip, reader_fov), {})
+    shown, bad = _reader_series(rows, n)
+    picture_fov = float(row["picture_fov"])
+    pose_path = _t12_pose_path(model, tag, clip, picture_fov)
+    cam = None
+    if pose_path.exists():
+        R = np.load(pose_path)["c2w"][:, :3, :3]
+        cam = _propagated_lean(R)
+    model_name = {"solarwm": "SolarWM", "sana": "SANA-WM"}.get(model, model)
+    seed = tag.rsplit("s", 1)[-1]
+    title = f"{model_name} | {path} | seed {seed} | clean path"
+    reader_gain = float(row["reader_gain"])
+    cam_gain = float(row["cam_gain"])
+    eligible = row["eligible"] == "True"
+    labels = {"title": title, "note": entry.get("note", "clean path, T12"),
+              "still": row.get("still") == "True",
+              "extra": [entry["title"]] if entry.get("title") else []}
+    gains = [{"name": "reader gain", "value": reader_gain},
+             {"name": "camera motion gain", "value": cam_gain}]
+    return {"video": video, "width": w, "height": h, "focal": focal, "R_cb": R_CB,
+            "required_lean": req, "shown_up": shown, "uncertain": bad, "cam_lean": cam,
+            "commanded_path": pos, "gains": gains,
+            "result": fits_text(eligible, reader_gain), "labels": labels}
+
+
 def _pad(a, n: int) -> np.ndarray:
     a = np.asarray(a, dtype=np.float64)
     if len(a) == n:
@@ -956,6 +1038,48 @@ def render_clip(spec: dict, out_path: Path | None, half_path: Path | None = None
     return wrote
 
 
+def render_pair(entry: dict, out_path: Path, half_path: Path | None = None) -> int:
+    """Side-by-side video of SolarWM and SANA-WM on the same T12 path."""
+    import tempfile
+    path = entry["path"]
+    tag_sw = entry.get("tag_solarwm", "t12f_own_s42")
+    tag_sana = entry.get("tag_sana", "t12f_sana_s42")
+    subdir = out_path.parent
+    subdir.mkdir(parents=True, exist_ok=True)
+    specs = []
+    for model, tag in (("solarwm", tag_sw), ("sana", tag_sana)):
+        specs.append({"source": "t12", "model": model, "tag": tag,
+                      "clip": f"{path}__S1", "path": path, "row": entry.get("row"),
+                      "note": entry.get("note", "clean path, T12")})
+    with tempfile.TemporaryDirectory() as td:
+        td = Path(td)
+        parts = []
+        frames = []
+        for k, e in enumerate(specs):
+            sp = build_spec(e)
+            dst = td / f"part{k}.mp4"
+            frames.append(render_clip(sp, dst, None))
+            parts.append(dst)
+        fc = ("[0:v]scale=-2:700[a];[1:v]scale=-2:700[b];[a][b]hstack=inputs=2[out]")
+        cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(parts[0]), "-i", str(parts[1]),
+               "-filter_complex", fc, "-map", "[out]", "-c:v", "libx264",
+               "-preset", "veryfast", "-crf", "19", "-pix_fmt", "yuv420p",
+               "-threads", "4", "-movflags", "+faststart", str(out_path)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode != 0:
+            raise RuntimeError(f"side-by-side failed: {res.stderr}")
+    if half_path is not None:
+        half_path = Path(half_path)
+        cmd = ["ffmpeg", "-y", "-v", "error", "-i", str(out_path),
+               "-vf", "setpts=2.0*PTS", "-r", "16", "-c:v", "libx264",
+               "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p",
+               "-threads", "4", "-movflags", "+faststart", str(half_path)]
+        res = subprocess.run(cmd, capture_output=True, text=True)
+        if res.returncode != 0:
+            raise RuntimeError(f"pair half-speed failed: {res.stderr}")
+    return min(frames) if frames else 0
+
+
 # ------------------------------------------------------------------ paper stills
 def write_paper_stills(out_dir: Path) -> list[Path]:
     """Four print stills: s_10 correct/level/mirrored and s_20 draw 0, at max |required roll|."""
@@ -1073,7 +1197,47 @@ def select_rows() -> list[dict]:
                         "name": f"typical_t01_{slug}_{best['path']}",
                         "source": "t01", "model": model, "tag": best["tag"],
                         "clip": best["clip_id"], "path": best["path"],
-                        "title": f"typical {model} (T01)"})
+                        "title": f"typical {model} (T01)", "note": "faulty command"})
+
+    # row 3, T12 addition: one typical clean clip per model, closest to the model median
+    t12_rows = list(_t12_table().values())
+    for model, slug in (("solarwm", "solarwm"), ("sana", "sana")):
+        rows = [r for r in t12_rows if r["model"] == model
+                and r["eligible"] == "True" and r["still"] == "False"]
+        med = float(np.median([float(r["reader_gain"]) for r in rows]))
+        best = sorted(rows, key=lambda r: (abs(float(r["reader_gain"]) - med),
+                                           r["path"], r["tag"], r["clip_id"]))[0]
+        entries.append({"row": 3, "group": "3_typical",
+                        "name": f"typical_t12_{slug}_{best['path']}",
+                        "source": "t12", "model": model, "tag": best["tag"],
+                        "clip": best["clip_id"], "path": best["path"],
+                        "title": f"typical {model} (T12 clean path)",
+                        "note": "clean path, T12"})
+
+    # row 6: first path by name delivered by both models and not still, seed 42
+    both = []
+    t12_by = {(r["model"], r["tag"], r["path"]): r for r in _t12_table().values()}
+    for path in sorted({r["path"] for r in _t12_table().values()}):
+        sw = t12_by.get(("solarwm", "t12f_own_s42", path))
+        sa = t12_by.get(("sana", "t12f_sana_s42", path))
+        if sw is not None and sa is not None and sw["delivered"] == "True" \
+                and sa["delivered"] == "True" and sw["still"] == "False" \
+                and sa["still"] == "False":
+            both.append(path)
+    if both:
+        path = both[0]
+        entries.append({"row": 6, "group": "6_same_path",
+                        "name": f"same_path_{path}_side_by_side",
+                        "source": "t12_pair", "path": path,
+                        "tag_solarwm": "t12f_own_s42", "tag_sana": "t12f_sana_s42",
+                        "title": "side by side"})
+        for model, tag, slug in (("solarwm", "t12f_own_s42", "solarwm"),
+                                 ("sana", "t12f_sana_s42", "sana")):
+            entries.append({"row": 6, "group": "6_same_path",
+                            "name": f"same_path_{path}_{slug}",
+                            "source": "t12", "model": model, "tag": tag,
+                            "clip": f"{path}__S1", "path": path,
+                            "title": "same path"})
 
     # row 4: H04 correct eligible outside 0.5-1.5 and wrong eligible inside, up to 3 each
     outside = [r for r in sc if r["arm"] == "A_flatness" and r["eligible"] == "True"
@@ -1150,8 +1314,8 @@ def write_config(entries: list[dict], path: Path) -> None:
         "3_typical": "A typical clip for each model: the gain closest to that model's median.",
         "4_where_check_fails": "Clips where the check gives the wrong answer: correct clips it rejects and wrong clips it accepts.",
         "5_methods_disagree": "Clips where the reader and camera motion give the most different gains.",
-        "6_same_path": "SANA-WM and SolarWM on the same commanded path.",
-        "7_t12_own_mistakes": "Own mistakes found in T12 (the test set).",
+        "6_same_path": "SANA-WM and SolarWM on the same clean T12 path.",
+        "7_t12_own_mistakes": "No own mistakes were found in the clean test.",
         "8_held_out": "Held-out simulated flights.",
     }
     out = {"groups": groups, "entries": entries}
@@ -1194,10 +1358,13 @@ def main() -> int:
             continue
         if rows and entry["row"] not in rows:
             continue
-        spec = build_spec(entry)
         out = Path(args.out_root) / entry["group"] / f"{entry['name']}.mp4"
         half = None if args.no_half else out.with_name(out.stem + "_half.mp4")
-        n = render_clip(spec, out, half, stills=stills, stills_dir=stills_dir)
+        if entry["source"] == "t12_pair":
+            n = render_pair(entry, out, half)
+        else:
+            spec = build_spec(entry)
+            n = render_clip(spec, out, half, stills=stills, stills_dir=stills_dir)
         print(f"{entry['group']}/{entry['name']}.mp4  ({n} frames)")
     return 0
 

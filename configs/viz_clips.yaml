@@ -5,8 +5,8 @@ groups:
   4_where_check_fails: 'Clips where the check gives the wrong answer: correct clips it rejects and wrong
     clips it accepts.'
   5_methods_disagree: Clips where the reader and camera motion give the most different gains.
-  6_same_path: SANA-WM and SolarWM on the same commanded path.
-  7_t12_own_mistakes: Own mistakes found in T12 (the test set).
+  6_same_path: SANA-WM and SolarWM on the same clean T12 path.
+  7_t12_own_mistakes: No own mistakes were found in the clean test.
   8_held_out: Held-out simulated flights.
 entries:
 - row: 1
@@ -84,6 +84,7 @@ entries:
   clip: arc_12__S1
   path: arc_12
   title: typical sana (T01)
+  note: faulty command
 - row: 3
   group: 3_typical
   name: typical_t01_solarwm_climb_turn_20
@@ -93,6 +94,27 @@ entries:
   clip: climb_turn_20__S1
   path: climb_turn_20
   title: typical solarwm (T01)
+  note: faulty command
+- row: 3
+  group: 3_typical
+  name: typical_t12_solarwm_s_8
+  source: t12
+  model: solarwm
+  tag: t12f_own_s42
+  clip: s_8__S1
+  path: s_8
+  title: typical solarwm (T12 clean path)
+  note: clean path, T12
+- row: 3
+  group: 3_typical
+  name: typical_t12_sana_arcn_10
+  source: t12
+  model: sana
+  tag: t12f_sana_s42
+  clip: arcn_10__S1
+  path: arcn_10
+  title: typical sana (T12 clean path)
+  note: clean path, T12
 - row: 4
   group: 4_where_check_fails
   name: rejected_correct_main_arc_20_A_flatness_g0
@@ -183,6 +205,32 @@ entries:
   clip: arcn_20__S1
   path: arcn_20
   title: the two methods disagree
+- row: 6
+  group: 6_same_path
+  name: same_path_accel_brake_15_side_by_side
+  source: t12_pair
+  path: accel_brake_15
+  tag_solarwm: t12f_own_s42
+  tag_sana: t12f_sana_s42
+  title: side by side
+- row: 6
+  group: 6_same_path
+  name: same_path_accel_brake_15_solarwm
+  source: t12
+  model: solarwm
+  tag: t12f_own_s42
+  clip: accel_brake_15__S1
+  path: accel_brake_15
+  title: same path
+- row: 6
+  group: 6_same_path
+  name: same_path_accel_brake_15_sana
+  source: t12
+  model: sana
+  tag: t12f_sana_s42
+  clip: accel_brake_15__S1
+  path: accel_brake_15
+  title: same path
 - row: 8
   group: 8_held_out
   name: heldout_caught_i02_heldout_042
