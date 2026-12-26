@@ -1,8 +1,5 @@
-"""T12 Step 6 case C, cause 1: reader at SolarWM's own focal on H04 and T12.
-
-POST HOC. Reads T12 paths/poses/depicted, H04 correct-arm clips/poses/old depicted and the
-new fov58.11 readings (T12 cur_s42; H04 from awmv-t-results mirrored locally). Writes
-results/t12/focal_check.json and .csv. Never changes Step 5's own-mistake count.
+"""Post hoc focal check: the reader at SolarWM's own focal on H04 and T12.
+Writes results/t12/focal_check.json and .csv; never changes the own-mistake count.
 """
 from __future__ import annotations
 
@@ -21,9 +18,7 @@ sys.path.insert(0, str(ROOT / "experiments"))
 
 import experiments.t12_score as ts  # noqa: E402
 from experiments.t3_common import interval, score  # noqa: E402
-from experiments.t3_second_method import (R_CB, h04_token, load_pose,  # noqa: E402
-                                          propagated)
-from src.verdict.lean import depicted_lean_from_gravity  # noqa: E402
+from experiments.t3_second_method import h04_token, load_pose, propagated  # noqa: E402
 
 T12_DEPICTED = ROOT / "results/t12/depicted"
 H04_CLIPS = ROOT / "results/n04/clips.csv"
@@ -66,17 +61,6 @@ def _bool(v) -> bool:
     return bool(v)
 
 
-def _reader_score(frames: dict[int, list] | None, lean: np.ndarray,
-                  tilt: np.ndarray) -> dict:
-    if not frames:
-        return {"gain": float("nan"), "roll_gain": float("nan"), "eligible": False,
-                "frames": 0}
-    ix = sorted(frames)
-    y = np.full((max(ix) + 1, 2), np.nan)
-    y[ix] = depicted_lean_from_gravity(np.array([frames[i] for i in ix], float), R_CB)
-    return score(lean, y, tilt)
-
-
 def _cam_score(pose_path: Path, lean: np.ndarray, tilt: np.ndarray) -> dict:
     pose = load_pose(pose_path)
     if pose is None:
@@ -107,10 +91,6 @@ def _load_jsonl_frames(files: list[Path], clip_filter: set[str] | None = None,
     return dict(frames)
 
 
-def _t12_reader_frames(rows: list[dict], tag: str, fov_deg: float) -> dict:
-    return ts.reader_frames_by_clip(rows, "solarwm", tag, fov_deg)
-
-
 def _t12_rows(tag: str, pose_fov_dir: str, pa: dict, env: dict, frames: dict,
               fam: dict) -> list[dict]:
     rows = []
@@ -118,7 +98,7 @@ def _t12_rows(tag: str, pose_fov_dir: str, pa: dict, env: dict, frames: dict,
         cid = f"{path}__S1"
         lean = np.asarray(pa[f"solarwm__{path}__lean_req"], float)
         tilt = np.asarray(pa[f"solarwm__{path}__tilt_req"], float)
-        rsc = _reader_score(frames.get(cid, {}), lean, tilt)
+        rsc = ts._reader_score(frames.get(cid, {}), lean, tilt)
         pose_path = T12_POSES / f"poses_fov{pose_fov_dir}" / "solarwm" / tag / f"{cid}.npz"
         csc = _cam_score(pose_path, lean, tilt)
         rows.append({
@@ -134,10 +114,6 @@ def _t12_rows(tag: str, pose_fov_dir: str, pa: dict, env: dict, frames: dict,
     return rows
 
 
-def _h04_clip_rows() -> list[dict]:
-    return [r for r in csv.DictReader(open(H04_CLIPS)) if r.get("arm") == "A_flatness"]
-
-
 def _h04_rows(clips: list[dict], reader_frames: dict, pose_fov_dir: str,
               hp: np.ndarray) -> list[dict]:
     rows = []
@@ -146,7 +122,7 @@ def _h04_rows(clips: list[dict], reader_frames: dict, pose_fov_dir: str,
         token = h04_token(c["path"])
         lean = np.asarray(hp[f"{token}__lean_req_w037"], float)
         tilt = np.asarray(hp[f"{token}__tilt_req_w037"], float)
-        rsc = _reader_score(reader_frames.get(clip, {}), lean, tilt)
+        rsc = ts._reader_score(reader_frames.get(clip, {}), lean, tilt)
         pose_path = H04_POSES / pose_fov_dir / f"{clip}.npz"
         csc = _cam_score(pose_path, lean, tilt)
         rows.append({
@@ -313,7 +289,7 @@ def main() -> int:
     pa, env, fam = ts.load_paths()
     hp = np.load(H04_PATHS, allow_pickle=True)
     t12_rows_all = ts.load_depicted(T12_DEPICTED)
-    h04_clips = _h04_clip_rows()
+    h04_clips = [r for r in csv.DictReader(open(H04_CLIPS)) if r.get("arm") == "A_flatness"]
     h04_clip_set = {c["clip"] for c in h04_clips}
     old_h04_frames = _load_jsonl_frames([H04_OLD_DEPICTED], clip_filter=h04_clip_set)
     new_h04_dir = _h04_new_dir(58.11)
@@ -326,7 +302,8 @@ def main() -> int:
     for cfg in CONDITIONS:
         cid = cfg["id"]
         if cfg["set"] == "T12":
-            frames = _t12_reader_frames(t12_rows_all, cfg["clip_set"], cfg["reader_fov"])
+            frames = ts.reader_frames_by_clip(t12_rows_all, "solarwm", cfg["clip_set"],
+                                              cfg["reader_fov"])
             rows = _t12_rows(cfg["clip_set"], cfg["pose_fov_dir"], pa, env, frames, fam)
         else:
             frames = old_h04_frames if abs(cfg["reader_fov"] - 90.0) < 0.05 else new_h04_frames

@@ -1,12 +1,5 @@
-"""T12 case C, cause 1: the frozen reader on the 78 H04 correct-arm mp4 clips.
-
-Same GeoCalib feed as remote/t12_readers.py (commit 1dedb29, square centre crop, 224x224,
-pinhole focal prior f = (size/2)/tan(fov/2)), but the frames are decoded from the H04 mp4s
-on awmv-n-data (``gen/videos/<clip>.mp4``). Output is one JSONL per clip on awmv-t-results:
-
-    /r/t12/depicted_h04/fov<fov>/<clip>.jsonl
-
-Finished clips are skipped; a clip file is written only after all decoded frames finish.
+"""The frozen reader (same feed as ``remote/t12_readers.py``) on the H04 mp4 clips.
+Writes ``/r/t12/depicted_h04/fov<fov>/<clip>.jsonl``; finished clips are skipped.
 
     set -a; . ./.env; set +a
     pixi run modal run --detach remote/t12_h04_reader.py::main --fov-deg 58.11 --arm A_flatness --shards 4
@@ -94,7 +87,7 @@ def depicted(arm: str = "A_flatness", size: int = SIZE, fov_deg: float = 58.11,
                 break
             orig = [int(img.shape[1]), int(img.shape[0])]
             h, w = img.shape[:2]
-            if h != w:
+            if h != w:  # square centre crop
                 side = min(h, w)
                 y0, x0 = (h - side) // 2, (w - side) // 2
                 img = img[y0:y0 + side, x0:x0 + side]

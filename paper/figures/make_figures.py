@@ -52,6 +52,7 @@ def fig_h04_arms():
 
 def fig_t12_agreement():
     rows = read(ROOT / "results/t12/full_clips.csv")
+    # clips where the camera barely moved, marked with a cross
     nonmoving = {("t12f_own_s43", "fig8_10__S1"), ("t12f_own_s43", "slalom_16__S1")}
     panels = [("solarwm_own", "SolarWM-5B", "#d62728"), ("sana", "SANA-WM", "#1f77b4")]
     fig, axes = plt.subplots(1, 2, figsize=(3.5, 2.05), sharex=True, sharey=True)
@@ -61,14 +62,14 @@ def fig_t12_agreement():
                and r["cam_score_eligible"] == "True"]
         ax.axhspan(0.5, 1.5, color="0.85", alpha=0.55, lw=0)
         ax.axvspan(0.5, 1.5, color="0.85", alpha=0.55, lw=0)
-        normal = [r for r in sel if (r["tag"], r["clip_id"]) not in nonmoving]
-        moved = [r for r in sel if (r["tag"], r["clip_id"]) in nonmoving]
-        ax.scatter([float(r["reader_gain"]) for r in normal],
-                   [float(r["cam_gain"]) for r in normal],
+        moving = [r for r in sel if (r["tag"], r["clip_id"]) not in nonmoving]
+        crossed = [r for r in sel if (r["tag"], r["clip_id"]) in nonmoving]
+        ax.scatter([float(r["reader_gain"]) for r in moving],
+                   [float(r["cam_gain"]) for r in moving],
                    s=8, color=color, alpha=0.65, linewidths=0, label=label)
-        if moved:
-            ax.scatter([float(r["reader_gain"]) for r in moved],
-                       [float(r["cam_gain"]) for r in moved],
+        if crossed:
+            ax.scatter([float(r["reader_gain"]) for r in crossed],
+                       [float(r["cam_gain"]) for r in crossed],
                        s=20, color="black", marker="x", linewidths=0.9,
                        label="Non-moving")
         lim = (-0.05, 1.55)

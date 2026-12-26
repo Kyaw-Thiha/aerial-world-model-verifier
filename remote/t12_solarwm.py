@@ -1,13 +1,5 @@
-"""T12: SolarWM-Wan2.2-5B on the clean clip set.
-
-A copy of ``remote/t01_solarwm.py`` with the T12 input directories, output prefix and app
-name changed. ``--picture cur`` uses ``data/t12/solarwm`` (the padded current picture);
-``--picture own`` uses ``data/t12/solarwm_own`` (the matching 864x480 picture, 432 px focal).
-
-Weights: ``junchaoh-cs/SolarWM-Wan2.2-5B`` (already on ``awmv-h2-weights``). The SolarWM code
-is taken from ``/tmp/SolarWM``, pinned at commit ``bef02908`` (unchanged). ``--ids`` runs a
-subset; finished clips (frames and clip.mp4 present) are skipped. Clip mp4s are kept at
-``clip.mp4``.
+"""T12: SolarWM-Wan2.2-5B on the clean clip set; a copy of ``remote/t01_solarwm.py``.
+``--picture cur`` is the padded picture, ``own`` the matching 864x480 one (432 px focal).
 
     set -a; . ./.env; set +a
     pixi run modal run --detach remote/t12_solarwm.py::main --picture cur --tag t12p_cur --chunks 4 --sub 7 --seed 42
@@ -97,6 +89,7 @@ def _build_data(sample_ids: list[str], out_root: Path, base: Path) -> Path:
     with tarfile.open(shard, "w") as tar:
         for sid in sample_ids:
             src = base / sid
+            # the dataset wants a video: repeat the conditioning image for all 81 frames
             frames = [Image.open(src / "image.png").convert("RGB")] * 81
             mp4 = raw_dir / f"{sid}.mp4"
             imageio.mimsave(mp4, [np.asarray(f) for f in frames], fps=16,

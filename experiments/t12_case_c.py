@@ -1,12 +1,5 @@
-"""T12 Step 6, case C: why do SANA-WM's two methods not agree?
-
-POST HOC. This script never changes Step 5's own-mistake count.
-Reads results/t12/full_clips.csv, data/t12 poses/paths and results/t12/depicted.
-Writes results/t12/case_c.json and results/t12/case_c.csv.
-
-The registered agreement population is common eligible clips (reader score eligible and
-picture-focal camera-motion score eligible), with still pictures left out; braking clips
-stay in the primary population. The without-braking rows are a sensitivity.
+"""Post hoc: why do SANA-WM's two methods not agree? Never changes the own-mistake count.
+Writes results/t12/case_c.json and case_c.csv.
 """
 from __future__ import annotations
 
@@ -54,7 +47,8 @@ def _bool(v) -> bool:
 
 
 def load_clips(path: Path = FULL_CLIPS) -> list[dict]:
-    return list(csv.DictReader(open(path)))
+    # the other SolarWM picture is a separate group and never part of the main population
+    return [r for r in csv.DictReader(open(path)) if r["set"] != "t12_other_picture"]
 
 
 def is_common_eligible(r: dict) -> bool:
@@ -70,16 +64,6 @@ def primary_population(rows: list[dict], model: str) -> list[dict]:
 
 def all_common_population(rows: list[dict], model: str) -> list[dict]:
     return [r for r in rows if r.get("model") == model and is_common_eligible(r)]
-
-
-def _finite_pairs(rows: list[dict]) -> tuple[np.ndarray, np.ndarray]:
-    rg, cg = [], []
-    for r in rows:
-        a, b = _num(r.get("reader_gain")), _num(r.get("cam_gain"))
-        if np.isfinite(a) and np.isfinite(b):
-            rg.append(a)
-            cg.append(b)
-    return np.asarray(rg, float), np.asarray(cg, float)
 
 
 def spread_stats(v: np.ndarray) -> dict:
@@ -144,7 +128,10 @@ def path_bootstrap(rows: list[dict], n_boot: int = N_BOOT, seed: int = SEED) -> 
 
 def agreement_stats(rows: list[dict], bootstrap: bool = True) -> dict:
     """Medians, median absolute difference, Spearman rank, spread and optional bootstrap."""
-    rg, cg = _finite_pairs(rows)
+    pairs = [(_num(r.get("reader_gain")), _num(r.get("cam_gain"))) for r in rows]
+    pairs = [(a, b) for a, b in pairs if np.isfinite(a) and np.isfinite(b)]
+    rg = np.asarray([a for a, _ in pairs], float)
+    cg = np.asarray([b for _, b in pairs], float)
     n = len(rg)
     if n == 0:
         return {"n_clips": 0, "n_paths": 0, "median_reader": float("nan"),
@@ -335,13 +322,14 @@ def compute_geometry_and_halves(rows: list[dict], pa: np.ndarray, reader_cache: 
 
 
 def half_agreement(rows: list[dict], recs: dict, half: str) -> dict:
+    """agreement_stats with each clip's gains replaced by its first- or second-half gains."""
     synth = []
     for r in rows:
         x = recs.get((r["tag"], r["clip_id"]), {})
         synth.append({**r,
                       "reader_gain": x.get(f"reader_{half}_half_gain", float("nan")),
                       "cam_gain": x.get(f"cam_{half}_half_gain", float("nan"))})
-    return agreement_stats(synth, bootstrap=False)
+    return agreement_stats(synth)
 
 
 def heading_growth_summary(rows: list[dict], recs: dict) -> dict:
@@ -464,7 +452,7 @@ def main() -> int:
             "n_still_excluded": len(all_common[m]) - len(pops[m]),
             "n_braking_in_primary": sum(1 for r in pops[m] if _bool(r.get("braking_path"))),
         }
-    # SolarWM sensitivity explicitly requested: drop fig8_10 and slalom_16 from seed 43
+    # SolarWM sensitivity: drop the two seed-43 clips whose camera barely turned
     removals = [("t12f_own_s43", "fig8_10"), ("t12f_own_s43", "slalom_16")]
     sw_sub = [r for r in pops["solarwm"]
               if not any(r.get("tag") == t and r.get("path") == p for t, p in removals)]
@@ -524,18 +512,6 @@ def main() -> int:
         rows = pops[m]
         a_first = half_agreement(rows, recs, "first")
         a_second = half_agreement(rows, recs, "second")
-        # add bootstrap for the half rows too
-        # build synthetic fractions and use path bootstrap via helper
-        synth_first = [{**r, "reader_gain": recs.get((r["tag"], r["clip_id"]), {}).get(
-            "reader_first_half_gain", float("nan")),
-            "cam_gain": recs.get((r["tag"], r["clip_id"]), {}).get(
-                "cam_first_half_gain", float("nan"))} for r in rows]
-        synth_second = [{**r, "reader_gain": recs.get((r["tag"], r["clip_id"]), {}).get(
-            "reader_second_half_gain", float("nan")),
-            "cam_gain": recs.get((r["tag"], r["clip_id"]), {}).get(
-                "cam_second_half_gain", float("nan"))} for r in rows]
-        a_first["path_bootstrap"] = path_bootstrap(synth_first)
-        a_second["path_bootstrap"] = path_bootstrap(synth_second)
         hg = heading_growth_summary(rows, recs)
         c2["per_model"][m] = {
             "first_half": a_first, "second_half": a_second,
@@ -611,8 +587,8 @@ def main() -> int:
     causes = [c1, c2, c3, c4]
     first_explaining = next((c for c in causes if c["explains_sana"]), None)
     sana_passing = c4["per_model"]["sana"]["leave_one_path_out"]["paths_that_bring_inside"]
-    primary_path = sana_passing[0]["path"] if sana_passing else None
-    primary_obj = sana_passing[0] if sana_passing else None
+    primary_obj = sana_passing[0] if sana_passing else None  # largest rank correlation
+    primary_path = primary_obj["path"] if primary_obj else None
     sc2 = c2["per_model"]["sana"]
     sc3 = c3["per_model"]["sana"]
     ruled_out = [
@@ -681,7 +657,7 @@ def main() -> int:
             "slope": _num(r.get("slope")), "turn_deg": _num(r.get("turn_deg")),
         })
 
-    # Check ourselves against the registered agreement file when it exists.
+    # cross-check the baseline against the registered agreement file when it exists
     registered_check = None
     if FULL_AGREEMENT.exists():
         fa = json.loads(FULL_AGREEMENT.read_text())["main"]["models"]

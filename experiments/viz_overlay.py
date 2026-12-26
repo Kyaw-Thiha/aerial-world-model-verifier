@@ -217,15 +217,6 @@ def _t12_paths() -> dict:
     return _CACHE["t12_paths"]
 
 
-def _t12_pose_path(model: str, tag: str, clip_id: str, picture_fov: float) -> Path:
-    fs = f"{float(picture_fov):g}"
-    for name in (f"poses_fov{fs}", f"fov{fs}"):
-        p = ROOT / "data/t12/poses" / name / model / tag / f"{clip_id}.npz"
-        if p.exists():
-            return p
-    return ROOT / "data/t12/poses" / f"poses_fov{fs}" / model / tag / f"{clip_id}.npz"
-
-
 def _heldout_table() -> dict:
     if "heldout_table" not in _CACHE:
         _CACHE["heldout_table"] = {r["clip_id"]: r for r in
@@ -238,11 +229,6 @@ def _split_rows() -> dict:
         clips = json.loads((ROOT / "configs/sim_splits_frozen.json").read_text())["clips"]
         _CACHE["split_rows"] = {c["clip_id"]: c for c in clips}
     return _CACHE["split_rows"]
-
-
-def _heldout_score_rows(cid: str) -> dict[int, dict]:
-    p = ROOT / f"results/g07/scores/{cid}_score.json"
-    return {int(r["frame"]): r for r in json.loads(p.read_text())["rows"]}
 
 
 def _uncertain_limits() -> tuple[float, float]:
@@ -314,14 +300,6 @@ def _is_still(path: Path) -> bool:
     return bool(np.median(mads) < 1.0 and np.mean(mads >= 1.0) < 0.25)
 
 
-def _h04_video(clip: str) -> Path:
-    for cand in (ROOT / "data/n04/clips" / f"{clip}.mp4",
-                 ROOT / "data/m02_inputs/h04" / f"{clip}.mp4"):
-        if cand.exists():
-            return cand
-    raise FileNotFoundError(f"H04 clip video not found: {clip}")
-
-
 # ------------------------------------------------------------------ specs
 def build_spec(entry: dict) -> dict:
     """Build the overlay spec for one config entry."""
@@ -347,7 +325,12 @@ def _spec_h04(entry: dict) -> dict:
     hp = _paths_npz()
     req = np.asarray(hp[f"{token}__lean_req_w037"], dtype=np.float64)
     pos = np.asarray(hp[f"{token}__pos"], dtype=np.float64)
-    video = _h04_video(clip)
+    for video in (ROOT / "data/n04/clips" / f"{clip}.mp4",
+                  ROOT / "data/m02_inputs/h04" / f"{clip}.mp4"):
+        if video.exists():
+            break
+    else:
+        raise FileNotFoundError(f"H04 clip video not found: {clip}")
     w, h, focal = _video_size(video)
     n = len(req)
     rows = _h04_reader().get(clip, {})
@@ -459,7 +442,8 @@ def _spec_heldout(entry: dict) -> dict:
     cap.release()
     src_fps = 30.0
     n = int(round((n_video - 1) * 16.0 / src_fps)) + 1
-    rows = _heldout_score_rows(cid)
+    scores = json.loads((ROOT / f"results/g07/scores/{cid}_score.json").read_text())
+    rows = {int(r["frame"]): r for r in scores["rows"]}
     req = np.full((n, 2), np.nan)
     lean_shown = np.full((n, 2), np.nan)
     for j in range(n):
@@ -507,7 +491,6 @@ def _spec_heldout(entry: dict) -> dict:
             "source_fps": src_fps}
 
 
-# ------------------------------------------------------------------ drawing helpers
 def _spec_t12(entry: dict) -> dict:
     """T12 clean-path clip: reader depicted rows and camera-motion poses."""
     model, tag, clip = entry["model"], entry["tag"], entry["clip"]
@@ -526,7 +509,11 @@ def _spec_t12(entry: dict) -> dict:
     rows = _t12_reader().get((model, tag, clip, reader_fov), {})
     shown, bad = _reader_series(rows, n)
     picture_fov = float(row["picture_fov"])
-    pose_path = _t12_pose_path(model, tag, clip, picture_fov)
+    fs = f"{picture_fov:g}"
+    # either folder name for the picture-focal poses
+    pose_path = ROOT / "data/t12/poses" / f"poses_fov{fs}" / model / tag / f"{clip}.npz"
+    if not pose_path.exists():
+        pose_path = ROOT / "data/t12/poses" / f"fov{fs}" / model / tag / f"{clip}.npz"
     cam = None
     if pose_path.exists():
         R = np.load(pose_path)["c2w"][:, :3, :3]
@@ -548,6 +535,7 @@ def _spec_t12(entry: dict) -> dict:
             "result": fits_text(eligible, reader_gain), "labels": labels}
 
 
+# ------------------------------------------------------------------ drawing helpers
 def _pad(a, n: int) -> np.ndarray:
     a = np.asarray(a, dtype=np.float64)
     if len(a) == n:
@@ -613,10 +601,6 @@ def _value_ranges(vals: list[np.ndarray]) -> float:
     return max(5.0, math.ceil(m / 5.0) * 5.0)
 
 
-def _series_y(vals: np.ndarray, y_center: float, half: float, rng: float) -> np.ndarray:
-    return y_center - np.clip(vals / rng, -1.0, 1.0) * half
-
-
 def _draw_series(img, vals, x0, x1, y_center, half, rng, color, thick, dashed=False,
                  dash=9.0, gap=6.0):
     import cv2
@@ -624,8 +608,8 @@ def _draw_series(img, vals, x0, x1, y_center, half, rng, color, thick, dashed=Fa
     if n < 2:
         return
     xs = np.linspace(x0, x1, n)
-    ys = _series_y(vals, y_center, half, rng)
-    run = []
+    ys = y_center - np.clip(vals / rng, -1.0, 1.0) * half
+    run = []  # NaN frames break the curve into separate runs
     runs = []
     for x, y in zip(xs, ys):
         if np.isfinite(y):
@@ -802,29 +786,29 @@ def _canvas_frame(frame: np.ndarray, i: int, spec: dict, ctx: dict, strip: np.nd
               (gx + gp["col_req"], base), fs, CYAN, th)
         _text(canvas, f"{sh:+.1f}" if np.isfinite(sh) else "n/a",
               (gx + gp["col_shown"], base), fs, ORANGE, th)
-    mr, mp = ctx["mean_offset"]
-    off = (f"mean offset: roll {mr:+.1f} deg, pitch {mp:+.1f} deg"
-           if np.isfinite(mr) and np.isfinite(mp) else "mean offset: n/a")
+    off_roll, off_pitch = ctx["mean_offset"]
+    off = (f"mean offset: roll {off_roll:+.1f} deg, pitch {off_pitch:+.1f} deg"
+           if np.isfinite(off_roll) and np.isfinite(off_pitch) else "mean offset: n/a")
     _text(canvas, off, (gx + gp["pad"], int(rows_top + 2 * gp["row_h"] + gp["gap3"] + hh)),
           fs, WHITE, th)
 
     # commanded path map (bottom-left)
-    mp_ = layout["map"]
+    panel = layout["map"]
     _text(canvas, "commanded path",
-          (mp_["x"] + mp_["pad"], mp_["y"] + mp_["pad"] + mp_["h_head"]),
-          mp_["title_fs"], WHITE, mp_["title_th"])
+          (panel["x"] + panel["pad"], panel["y"] + panel["pad"] + panel["h_head"]),
+          panel["title_fs"], WHITE, panel["title_th"])
     pos = ctx["pos"]
-    bx0, by0 = mp_["x"] + mp_["pad"], mp_["y"] + mp_["pad"] + mp_["h_head"] + mp_["h_gap"]
-    bw, bh = mp_["w"] - 2 * mp_["pad"], mp_["h"] - mp_["pad"] * 2 - mp_["h_head"] - mp_["h_gap"]
+    bx0, by0 = panel["x"] + panel["pad"], panel["y"] + panel["pad"] + panel["h_head"] + panel["h_gap"]
+    bw, bh = panel["w"] - 2 * panel["pad"], panel["h"] - panel["pad"] * 2 - panel["h_head"] - panel["h_gap"]
     if len(pos) and np.isfinite(pos[:, :2]).any():
         xy = pos[:, :2]
         fin = np.isfinite(xy).all(axis=1)
         lo, hi = xy[fin].min(axis=0), xy[fin].max(axis=0)
         span = np.maximum(hi - lo, 1e-6)
-        sc = min((bw - 2 * mp_["m"]) / span[0], (bh - 2 * mp_["m"]) / span[1])
+        scale = min((bw - 2 * panel["m"]) / span[0], (bh - 2 * panel["m"]) / span[1])
         mid = (lo + hi) / 2.0
-        px = bx0 + bw / 2.0 + (xy[:, 0] - mid[0]) * sc
-        py = by0 + bh / 2.0 - (xy[:, 1] - mid[1]) * sc
+        px = bx0 + bw / 2.0 + (xy[:, 0] - mid[0]) * scale
+        py = by0 + bh / 2.0 - (xy[:, 1] - mid[1]) * scale
         pts = np.column_stack([px, py])[fin]
         if len(pts) > 1:
             cv2.polylines(canvas, [np.round(pts).astype(np.int32)], False, (210, 210, 210),
@@ -1187,14 +1171,10 @@ def write_paper_stills(out_dir: Path) -> list[Path]:
 
 
 # ------------------------------------------------------------------ config selection
-def _is_t01(entry: dict) -> bool:
-    return entry["source"] == "t01"
-
-
 def select_rows() -> list[dict]:
-    """Rows 1-5 of configs/viz_clips.yaml by the Step 8c rules."""
+    """Entries for configs/viz_clips.yaml, each row picked by a fixed rule."""
     entries = []
-    # row 2: the fixed mistake list written by step 1 before anyone watched
+    # row 2: the mistake list t10_own_mistakes.py fixed before anyone watched
     viz_path = ROOT / "results/t10/viz_list.json"
     if viz_path.exists():
         viz = json.loads(viz_path.read_text())
@@ -1218,8 +1198,8 @@ def select_rows() -> list[dict]:
                         "draw": 0, "title": f"s_10 {label}"})
 
     # row 3: one typical clip per model = gain closest to the model median
-    sc = list(_h04_scores().values())
-    h04_a = [r for r in sc if r["arm"] == "A_flatness" and r["eligible"] == "True"]
+    h04_scores = list(_h04_scores().values())
+    h04_a = [r for r in h04_scores if r["arm"] == "A_flatness" and r["eligible"] == "True"]
     med = float(np.median([float(r["reader_gain"]) for r in h04_a]))
     best = sorted(h04_a, key=lambda r: (abs(float(r["reader_gain"]) - med),
                                         h04_token(r["path"]), int(r["draw"]), r["clip"]))[0]
@@ -1227,10 +1207,10 @@ def select_rows() -> list[dict]:
                     "source": "h04", "clip": best["clip"], "path": h04_token(best["path"]),
                     "arm": best["arm"], "draw": int(best["draw"]),
                     "title": "typical SolarWM (H04 correct)"})
-    tg_map = _t01_table("tilt_gain")
-    sm = _t01_table("second_method")
+    t01_gain = _t01_table("tilt_gain")
+    t01_cam = _t01_table("second_method")
     for model, slug in (("sana", "sana"), ("solarwm", "solarwm")):
-        rows = [r for r in tg_map.values() if r["model"] == model and r["eligible"] == "True"]
+        rows = [r for r in t01_gain.values() if r["model"] == model and r["eligible"] == "True"]
         med = float(np.median([float(r["gain"]) for r in rows]))
         best = sorted(rows, key=lambda r: (abs(float(r["gain"]) - med), r["path"],
                                            int(r["tag"][1:]), r["clip_id"]))[0]
@@ -1240,7 +1220,7 @@ def select_rows() -> list[dict]:
                         "clip": best["clip_id"], "path": best["path"],
                         "title": f"typical {model} (T01)", "note": "faulty command"})
 
-    # row 3, T12 addition: one typical clean clip per model, closest to the model median
+    # row 3 also: one typical T12 clean clip per model, closest to the model median
     t12_rows = list(_t12_table().values())
     for model, slug in (("solarwm", "solarwm"), ("sana", "sana")):
         rows = [r for r in t12_rows if r["model"] == model
@@ -1281,9 +1261,9 @@ def select_rows() -> list[dict]:
                             "title": "same path"})
 
     # row 4: H04 correct eligible outside 0.5-1.5 and wrong eligible inside, up to 3 each
-    outside = [r for r in sc if r["arm"] == "A_flatness" and r["eligible"] == "True"
+    outside = [r for r in h04_scores if r["arm"] == "A_flatness" and r["eligible"] == "True"
                and not (BAND[0] <= float(r["reader_gain"]) <= BAND[1])]
-    wrong_in = [r for r in sc if r["arm"] in ("B_level", "C_mirrored_roll")
+    wrong_in = [r for r in h04_scores if r["arm"] in ("B_level", "C_mirrored_roll")
                 and r["eligible"] == "True"
                 and BAND[0] <= float(r["reader_gain"]) <= BAND[1]]
     for tag_, rows in (("rejected_correct", outside), ("accepted_wrong", wrong_in)):
@@ -1298,8 +1278,8 @@ def select_rows() -> list[dict]:
 
     # row 5: T01, 2 clips with the largest reader vs camera-motion gain difference per model
     common = []
-    for key, r in tg_map.items():
-        s = sm.get(key)
+    for key, r in t01_gain.items():
+        s = t01_cam.get(key)
         if s is not None and r["eligible"] == "True" and s["eligible"] == "True" \
                 and r["in_envelope"] == "True" and s["in_envelope"] == "True":
             common.append((key, r, s))

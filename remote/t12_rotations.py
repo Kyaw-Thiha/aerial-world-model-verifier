@@ -1,13 +1,5 @@
 """T12: DPVO camera rotations on the clean clips at the picture's focal length.
-
-A copy of ``remote/t3_rotations.py`` with the T12 prefixes, the exact field of view in the
-pose folder name (``poses_fov<fov>``), an ``--ids`` subset and finished-clip skipping.
-``--fov-deg`` is horizontal: 121.89 (SolarWM current picture, 240 px), 90 (SolarWM matching
-picture, 432 px) and 122.38 (SANA-WM, 352 px).
-
-Reads ``/r/t12/<model>/<tag>/<clip>/clip.mp4`` on ``awmv-t-results`` and writes
-``/r/t12/poses_fov<fov>/<model>/<tag>/<clip>.npz`` (c2w, t, n_input, n_pose, fps) plus a run
-JSON under ``/r/t12/runs/poses_fov<fov>/``.
+``--fov-deg`` is horizontal: 121.89 (SolarWM current picture), 90 (matching), 122.38 (SANA-WM).
 
     pixi run modal run --detach remote/t12_rotations.py::main --model solarwm --tag t12p_cur --fov-deg 121.89
 """
@@ -71,7 +63,7 @@ def _run_dpvo(frames, intr: tuple[float, float, float, float], fps: float, unit:
     from dpvo.dpvo import DPVO
 
     h, w = frames[0].shape[:2]
-    h, w = h - h % 16, w - w % 16
+    h, w = h - h % 16, w - w % 16  # DPVO needs sides divisible by 16
     fx, fy, cx, cy = [float(v) for v in intr]
     K = np.array([fx, fy, cx, cy], dtype=np.float32)
     weights = Path(A_DATA) / "dpvo_models" / "dpvo.pth"
@@ -99,7 +91,7 @@ def _run_dpvo(frames, intr: tuple[float, float, float, float], fps: float, unit:
     from scipy.spatial.transform import Rotation
     c2w = np.tile(np.eye(4), (len(poses), 1, 1))
     if len(poses):
-        q = poses[:, 3:7]
+        q = poses[:, 3:7]  # DPVO rows are x, y, z, qx, qy, qz, qw
         q = q / np.linalg.norm(q, axis=1, keepdims=True)
         c2w[:, :3, :3] = Rotation.from_quat(q).as_matrix()
         c2w[:, :3, 3] = poses[:, :3]

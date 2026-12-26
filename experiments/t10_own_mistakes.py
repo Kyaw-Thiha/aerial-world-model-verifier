@@ -1,4 +1,4 @@
-"""Step 1: find the tilt mistakes the video models make by themselves.
+"""Find the tilt mistakes the video models make by themselves.
 Rule in configs/t10_own_mistakes_prereg.yaml; writes results/t10/.
 """
 from __future__ import annotations
@@ -74,7 +74,7 @@ def _gain_side(g: float) -> str:
 
 
 def heading_follow(R_est: np.ndarray, R_cmd: np.ndarray, speed: np.ndarray) -> dict:
-    """Heading-follow numbers for one clip (prereg definitions; heading frames at speed >= 0.2 m/s)."""
+    """Prereg heading-follow numbers for one clip, on frames at speed >= 0.2 m/s."""
     R_est = np.asarray(R_est, float)
     R_cmd = np.asarray(R_cmd, float)
     speed = np.asarray(speed, float).reshape(-1)
@@ -82,7 +82,7 @@ def heading_follow(R_est: np.ndarray, R_cmd: np.ndarray, speed: np.ndarray) -> d
     if n < 2:
         return {"commanded_turn_deg": float("nan"), "slope": float("nan"),
                 "heading_err_deg": float("nan"), "n_heading_frames": 0}
-    R_world = np.einsum("ij,njk->nik", R_cmd[0], R_est[:n])
+    R_world = np.einsum("ij,njk->nik", R_cmd[0], R_est[:n])  # start the estimate at the command
     yaw_cmd = np.degrees(np.unwrap(np.arctan2(R_cmd[:n, 1, 2], R_cmd[:n, 0, 2])))
     yaw_shown = np.degrees(np.unwrap(np.arctan2(R_world[:, 1, 2], R_world[:, 0, 2])))
     turn = float(np.nanmax(yaw_cmd) - np.nanmin(yaw_cmd)) if np.isfinite(yaw_cmd).all() else float("nan")
@@ -107,12 +107,7 @@ def _cond2(turn, slope, err) -> bool:
 
 def own_mistake_table(rows: list[dict] | "pd.DataFrame") -> list[dict]:
     """Apply the four-condition own-mistake rule and path counting to clip rows.
-
-    Expected row keys: eligible, still, reader_gain, cam_gain, cam_gain_own (SolarWM),
-    turn_deg/slope/heading_err_deg (picture focal), and the *_own heading keys for
-    SolarWM; optional model, path, family, set, rule_compliant, braking_path.
-    Returns copied rows with cond1..cond4, cond2_focal, own_mistake and path fields.
-    """
+    Returns copies with cond1..cond4, cond2_focal, own_mistake and per-path fields added."""
     if hasattr(rows, "to_dict"):
         rows = rows.to_dict("records")
     out = []
@@ -128,13 +123,13 @@ def own_mistake_table(rows: list[dict] | "pd.DataFrame") -> list[dict]:
                      _num(r.get("heading_err_deg")))
         c2o = False
         c2side = ""
-        cgam_own = _num(r.get("cam_gain_own"))
+        cam_own = _num(r.get("cam_gain_own"))
         if model == "solarwm":
             c2o = _cond2(_num(r.get("turn_deg_own")), _num(r.get("slope_own")),
                          _num(r.get("heading_err_own")))
             c2 = bool(c2p or c2o)
             c2side = "both" if (c2p and c2o) else ("picture" if c2p else ("own" if c2o else "none"))
-            coside = _gain_side(cgam_own)
+            coside = _gain_side(cam_own)
             c4 = bool(rside and rside != "fit" and coside == rside)
             c4_app = True
         else:
@@ -184,18 +179,6 @@ def own_mistake_table(rows: list[dict] | "pd.DataFrame") -> list[dict]:
                 "path_any_strict": bool(n_strict > 0),
             })
     return out
-
-
-def _video_paths(rows: list[dict]) -> list[str]:
-    paths = []
-    for r in rows:
-        p = str(r.get("_mp4", ""))
-        if not p:
-            raise ValueError(f"missing mp4 path for {r.get('clip_id')}")
-        if not Path(p).exists():
-            raise FileNotFoundError(p)
-        paths.append(p)
-    return sorted(set(paths))
 
 
 def motion_for_paths(paths: list[str]) -> dict:
@@ -486,10 +469,9 @@ def chance_for(rows: list[dict]) -> dict:
         return int(same.sum()), int(b_out.sum())
 
     obs_same, obs_both = _stat(reader_side, cam_side)
-    path_lists = {p: [r for r in by_path[p]] for p in paths}
-    src_cam = {p: np.array([_gain_side(_num(r["cam_gain"])) for r in path_lists[p]], dtype=object)
+    src_cam = {p: np.array([_gain_side(_num(r["cam_gain"])) for r in by_path[p]], dtype=object)
                for p in paths}
-    src_read = {p: np.array([_gain_side(_num(r["reader_gain"])) for r in path_lists[p]], dtype=object)
+    src_read = {p: np.array([_gain_side(_num(r["reader_gain"])) for r in by_path[p]], dtype=object)
                 for p in paths}
     idx_by_path = {p: np.where(path_idx == p)[0] for p in paths}
 
@@ -502,8 +484,8 @@ def chance_for(rows: list[dict]) -> dict:
             cs = np.empty(len(pop), dtype=object)
             for j, p in enumerate(paths):
                 src = src_cam[paths[perm[j]]]
-                n = len(path_lists[p])
-                vals = [src[i % len(src)] for i in range(n)]
+                n = len(by_path[p])
+                vals = [src[i % len(src)] for i in range(n)]  # cycle the donor to this path's size
                 cs[idx_by_path[p]] = vals
             null_same[k], null_both[k] = _stat(reader_side, cs)
         return null_same, null_both
@@ -520,7 +502,7 @@ def chance_for(rows: list[dict]) -> dict:
         rs = np.empty(len(pop), dtype=object)
         for j, p in enumerate(paths):
             src = src_read[paths[perm[j]]]
-            n = len(path_lists[p])
+            n = len(by_path[p])
             rs[idx_by_path[p]] = [src[i % len(src)] for i in range(n)]
         null_reader[k] = _stat(rs, cam_side)[0]
     p_reader = float((1 + int((null_reader >= obs_same).sum())) / (1 + N_PERM))
@@ -674,7 +656,16 @@ def main() -> int:
     raw = build_h04_rows(hp, {}, rot_limit, path_limit)
     raw += build_t01_rows(req, {}, rot_limit, path_limit)
     raw += build_x01_rows(xp, {}, rot_limit, path_limit)
-    motion = motion_for_paths(_video_paths(raw))
+    # rows are built without motion to collect their videos; still-picture fields are filled below
+    videos = []
+    for r in raw:
+        p = str(r.get("_mp4", ""))
+        if not p:
+            raise ValueError(f"missing mp4 path for {r.get('clip_id')}")
+        if not Path(p).exists():
+            raise FileNotFoundError(p)
+        videos.append(p)
+    motion = motion_for_paths(sorted(set(videos)))
     for r in raw:
         m = motion.get(str(r.get("_mp4", "")), {})
         r["still"] = bool(m.get("still", False))

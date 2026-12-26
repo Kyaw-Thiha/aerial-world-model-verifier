@@ -1,13 +1,5 @@
-"""T12: the frozen depicted-attitude reader on the clean clip set.
-
-A copy of ``remote/t01_readers.py`` with the T12 volume prefixes and an explicit ``--fov-deg``
-that is passed to the reader and written into the output folder name. Output is one JSONL per
-clip, so finished clips are skipped on a rerun and never overwritten.
-
-Same feed as H03/H04/G06: square centre crop, 224x224, GeoCalib pinhole at commit
-``1dedb29`` with a scalar focal prior f = (size/2) / tan(fov/2). Reads
-``/r/t12/<model>/<tag>/<clip>/frames/*.png`` on the ``awmv-t-results`` volume and writes
-``/r/t12/depicted/<model>_<tag>_fov<fov>_s<shard>/<clip>.jsonl`` plus summary.json.
+"""T12: the frozen depicted-attitude reader (the H03/H04/G06 feed) on the clean clip set.
+Writes one JSONL per clip under ``/r/t12/depicted/`` on ``awmv-t-results``.
 
     set -a; . ./.env; set +a
     pixi run modal run --detach remote/t12_readers.py::main --model solarwm --tag t12p_cur --fov-deg 90
@@ -75,7 +67,7 @@ def depicted(model: str = "solarwm", tag: str = "t12p_cur", size: int = 224,
     for clip in clips:
         out_file = out_dir / f"{clip.name}.jsonl"
         frames = sorted((clip / "frames").glob("*.png"))[::max(1, int(stride))]
-        if out_file.exists():
+        if out_file.exists():  # skip only if it has one row per sampled frame
             try:
                 done = out_file.read_text().splitlines()
             except Exception:
@@ -90,7 +82,7 @@ def depicted(model: str = "solarwm", tag: str = "t12p_cur", size: int = 224,
                 continue
             orig = [int(img.shape[1]), int(img.shape[0])]
             h, w = img.shape[:2]
-            if h != w:
+            if h != w:  # square centre crop
                 side = min(h, w)
                 y0, x0 = (h - side) // 2, (w - side) // 2
                 img = img[y0:y0 + side, x0:x0 + side]

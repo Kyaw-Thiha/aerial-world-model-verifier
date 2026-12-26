@@ -1,50 +1,54 @@
-# Morning report, 25 December 2026
+# Morning report, 26 December 2026
 
-**1. Main result.** The check tells right from wrong tilt, but the two methods do not agree on how much
-tilt there is. So the draft makes no claim about amounts.
+**1. The claim the results support.** The check separates right from wrong tilt on flights with known
+answers, where command-following scores do not; on clean paths both video models tilted the right
+way, so how often models make this mistake is still open.
 
-- **Known answers (H04, SolarWM only):** camera-motion gain is 0.89 for correct clips, 0.00 for level
-  and -0.79 (roll) for mirrored.
-- **Hover-start clips (T01), reader against camera motion:** SANA-WM 0.67 and 0.48, SolarWM 0.62 and
-  0.68. The rank correlations are -0.07 and 0.39; the limit was 0.5.
-- **I found a fault in the T01 clips.** All 46 designed paths told both generators to turn about
-  180 degrees in one frame during the hover, and back. Leaving those frames out changes the
-  gains little, but we can't tell how the models would act on a clean command. H04 is not affected.
+**The main gap is not closed.** The check found no mistake that a model made by itself.
 
-**2. Tasks**
+**2. What happened in each step**
 
-| Task | State | Main number | File |
-|---|---|---|---|
-| 1. Tilt gain | done, provisional | 0.67 [0.61, 0.80] and 0.62 [0.55, 0.69], as you expected | `reports/T2_tilt_gain_hover_start.md` |
-| 2. Field of view | done | SolarWM assumes 436 px; its picture is 240 px | `docs/decisions.md` |
-| 3. Second method | done | control passes, agreement **fails** | `reports/T3_second_method.md` |
-| 4. Reader after compression | done | gain stays above 0.9; scene spread 0.196 (SANA-WM, just passes) and 0.289 (SolarWM, **fails**), limit 0.20 | `reports/T4_reader_after_compression.md` |
-| 5. Existing metrics | done | AUROC: gain 0.99 or more, error against command 0.41 | `reports/T5_baselines_corrected.md` |
-| 6. Held-out clips | rule ready, **not run** | keep the combined gain, 0.5 to 1.5 | `reports/T6_rule_choice_dev.md` |
-| 7. Earlier work | first pass | same check not found; closest are VehDyn and Aero-World | `docs/related_work_2026-12.md` |
-| 8. Draft | 7 pages, claim open | | `paper/`, PDF in `data/paper_draft_2026-12-25.pdf` |
+| Step | Result | Number that decided it |
+|---|---|---|
+| 1. Own mistakes, old clips | a weak lead, one path | `s_20`, 2 of 3 draws; 0 under the strict reading |
+| 2. Held-out run | see below | 12 of 12, 5 of 5, 3 of 3 |
+| 3. Clean paths | 25 pass, as you expected | largest heading step 7.0 degrees |
+| 4. Pilot | all groups pass; matching picture chosen | heading error 1.5 degrees (SolarWM), 4.5 (SANA-WM) |
+| 5. Full run | "these models tilt correctly here" | 0 own mistakes in 75 clips; 48 of 61 follow the turn |
+| 6. Two methods | agree for SolarWM, narrow miss for SANA-WM | rank correlation 0.64 and 0.48, limit 0.5 |
+| 8. Videos | done | 29 videos |
 
-Two more findings:
+- **`s_20` was not confirmed.** With SolarWM's matching picture it tilts correctly on the new `s_20` path.
+- **The camera assumption matters.** With the old picture, SolarWM's gain reads 0.56 or 0.76
+  (reader), depending on the focal length assumed. With the matching picture it reads 0.95. So part
+  of its earlier "too little tilt" was our set-up. H04 used the old picture, but its result barely
+  changes with the focal length.
 
-- SolarWM's straight braking clips can't be the paper's example: 5 of 6 are still pictures.
-- An error against the *required* tilt, scaled by that tilt, reaches 0.91 to 0.92 (tried afterwards).
-  The gain is better, but a reviewer may ask about this one.
+**3. Held-out result.** Run once. Correct flights accepted: 12 of 12. Tilt removed, caught: 5 of 5.
+Mirrored, caught: 3 of 3, which is too few to judge under the rule. Only 28 of the 100 clips need
+enough tilt to be tested.
 
-**3. Folders.** Removed `awmv-t` and `awmv-archive`; both are still in the desktop trash. None kept.
-The other folders were already gone. The five branches merged cleanly and 371 tests pass.
+**4. Spend.** 12.87 USD tonight, 19.16 USD since 25 December. No Modal apps are running.
 
-**4. Spent.** 6.29 USD of 10, all billed. No Modal apps are running.
+**5. Videos**
 
-**5. Choices I made.** The narrow claim without amounts, as your table says. The sleep guard at 98 C
-instead of 90 C. Two fixes to the Task 3 rule before it was committed. The rest are in `docs/STATUS.md`.
+- `/home/kevin/Documents/Projects/aerial-world-model-verifier/data/viz/highlights.mp4` (80 seconds)
+- `/home/kevin/Documents/Projects/aerial-world-model-verifier/data/viz/index.html`
 
-**6. Needs you**
+One suspected mistake (`s_20`, three near copies) looks real on video for roll. The reader's pitch is
+clearly wrong there.
 
-1. **The claim.** I suggest the narrow one, built on H04.
-2. **Make the T01 clips again with a fixed path?** About 13 USD for both models. Without it, the paper
-   has one generator with sound evidence, not two. I suggest doing it, and giving SolarWM a picture
-   that matches its own camera.
-3. **The held-out rule.** Should mirrored clips on straight flights count as wrong? They need no roll, so
-   mirroring changes nothing. All 3 "misses" on development clips were of this kind. I suggest leaving
-   them out, and deciding before the run.
-4. Author names for the draft.
+**6. Choices I made for you.** The main ones: SolarWM's heading could pass at either focal length; I
+fixed a scoring error that had left out braking clips (no verdict changed); I ran one extra
+focal-length check. The rest are in `docs/STATUS.md`.
+
+**7. Needs you**
+
+1. **Push to GitHub.** It was refused all night because your SSH key is locked. Nothing is lost.
+   Run `ssh-add ~/.ssh/id_ed25519`, then `git push origin main`.
+2. **The claim.** I suggest the one in point 1.
+3. **Author names.**
+4. **OpenCode key.** It expired at about 03:19. Only the last code tidy-up and file cleanup were
+   left, so I ran them with Claude Sonnet workers instead. You need a new key for the next run.
+
+The draft is 7 pages: `data/paper_draft_2026-12-26.pdf`.

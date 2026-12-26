@@ -12,6 +12,7 @@ import html
 import json
 import os
 import subprocess
+import sys
 import tempfile
 from pathlib import Path
 
@@ -19,12 +20,10 @@ import numpy as np
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-import sys
 sys.path.insert(0, str(ROOT))
 
-from experiments.viz_overlay import (ROOT as _R, _h04_clips, _h04_scores, _heldout_table,
-                                     _split_rows, _t01_table, _t12_table, fits_text,
-                                     format_gain, h04_token)
+from experiments.viz_overlay import (_h04_clips, _h04_scores, _heldout_table, _split_rows,
+                                     _t01_table, _t12_table, fits_text, format_gain, h04_token)
 
 GROUP_TEXT = {
     "1_correct_level_mirrored": (
@@ -117,11 +116,8 @@ def _entry_info(entry: dict) -> dict:
                            f"{path}__S1")]
         gains = [("SolarWM reader", float(sw["reader_gain"])),
                  ("SANA-WM reader", float(sa["reader_gain"]))]
-        res = fits_text(sw["eligible"] == "True" and sa["eligible"] == "True",
-                        float(sw["reader_gain"])) if \
-            fits_text(sw["eligible"] == "True", float(sw["reader_gain"])) == "fits" and \
-            fits_text(sa["eligible"] == "True", float(sa["reader_gain"])) == "fits" \
-            else "doesn't fit"
+        res = "fits" if all(fits_text(r["eligible"] == "True", float(r["reader_gain"])) == "fits"
+                            for r in (sw, sa)) else "doesn't fit"
         return {"model": "Both models", "path": path,
                 "flight": "clean path, seed 42, side by side", "gains": gains,
                 "result": res, "result_label": "both fit" if res == "fits" else res,
@@ -157,10 +153,6 @@ def _entry_info(entry: dict) -> dict:
             "result": res, "result_label": res, "note": entry.get("note", "")}
 
 
-def _result_class(result: str) -> str:
-    return "fits" if result == "fits" else ("no" if result == "doesn't fit" else "other")
-
-
 def write_index(config_path: Path, viz_root: Path, out_path: Path) -> None:
     cfg = yaml.safe_load(config_path.read_text())
     entries = cfg.get("entries", [])
@@ -168,9 +160,8 @@ def write_index(config_path: Path, viz_root: Path, out_path: Path) -> None:
     for e in entries:
         if e["group"] not in groups:
             groups.append(e["group"])
-    for g in ("7_t12_own_mistakes",):
-        if g not in groups:
-            groups.append(g)
+    if "7_t12_own_mistakes" not in groups:  # shown even with no clips: none were found
+        groups.append("7_t12_own_mistakes")
     groups.sort()
     by_group = {g: [e for e in entries if e["group"] == g] for g in groups}
 
@@ -186,6 +177,7 @@ def write_index(config_path: Path, viz_root: Path, out_path: Path) -> None:
                               for name, v in info.get("gains", []))
             note = info.get("note", "")
             kind = info.get("title", "")
+            css = {"fits": "fits", "doesn't fit": "no"}.get(info["result"], "other")
             kind_html = (f'<div class="kind">{html.escape(kind)}</div>' if kind else "")
             note_html = (f'<div class="note">{html.escape(note)}</div>' if note else "")
             body.append(f'''
@@ -196,7 +188,7 @@ def write_index(config_path: Path, viz_root: Path, out_path: Path) -> None:
           <div class="head">{info.get('head') or (html.escape(info['model']) + ' &middot; ' + html.escape(info['path']) + ' &middot; ' + html.escape(info.get('flight', '')))}</div>
           {kind_html}
           <div class="gains">{html.escape(gains)}</div>
-          <div class="result {_result_class(info['result'])}">{html.escape(info.get('result_label', info['result']))}</div>
+          <div class="result {css}">{html.escape(info.get('result_label', info['result']))}</div>
           {note_html}
           <div class="links"><a href="{html.escape(src)}">video</a>
             &middot; <a href="{html.escape(half)}">half speed</a></div>
@@ -331,7 +323,7 @@ HL_W, HL_H = 1734, 700
 
 def _title_frames(lines: list[str], width: int = HL_W, height: int = HL_H, fps: int = 16,
                   dur_s: float = 3.0):
-    """Yield BGR frames for a dark title card with centred plain text."""
+    """BGR frames of a dark title card with centred plain text."""
     import cv2
     sc = width / 864.0 * 0.85
     head = lines[0]
@@ -387,8 +379,8 @@ def _pick_highlights(entries: list[dict]) -> list[tuple[str, list[str], float, s
     by_name = {e["name"]: e for e in entries}
     row2 = [e for e in entries if e["row"] == 2]
     row4 = [e for e in entries if e["row"] == 4]
-    fail = next((e for e in row4 if e["name"].startswith("accepted_wrong")), None)
-    fail2 = next((e for e in row4 if e["name"].startswith("rejected_correct")), None)
+    lets_pass = next((e for e in row4 if e["name"].startswith("accepted_wrong")), None)
+    rejects = next((e for e in row4 if e["name"].startswith("rejected_correct")), None)
     segs = [("title", ["The idea",
                        "A flight path needs the camera to tilt.",
                        "Cyan solid line: the tilt the path needs.",
@@ -417,12 +409,12 @@ def _pick_highlights(entries: list[dict]) -> list[tuple[str, list[str], float, s
         segs.append(("title", ["A flight the model may have got wrong",
                                "Too little roll. One path only."], 3.0, None))
         segs.append(("clip", [], 0.0, f"{e['group']}/{e['name']}_half.mp4"))
-    if fail is not None:
+    if lets_pass is not None:
         segs.append(("title", ["Where the check fails",
                                "A wrong flight the check lets pass."], 3.0, None))
-        segs.append(("clip", [], 0.0, f"{fail['group']}/{fail['name']}_half.mp4"))
-    if not row2 and fail2 is not None:
-        segs.append(("clip", [], 0.0, f"{fail2['group']}/{fail2['name']}_half.mp4"))
+        segs.append(("clip", [], 0.0, f"{lets_pass['group']}/{lets_pass['name']}_half.mp4"))
+    if not row2 and rejects is not None:
+        segs.append(("clip", [], 0.0, f"{rejects['group']}/{rejects['name']}_half.mp4"))
     return segs
 
 

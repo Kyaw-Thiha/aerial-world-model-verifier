@@ -1,10 +1,7 @@
-"""T12: a clean hover-start path set for SolarWM and SANA-WM (HANDOFF_night2 step 3).
+"""T12: a clean hover-start path set for SolarWM and SANA-WM.
 
-T01's hover-start geometry at V0 = 3.5 m/s with yaw held at the nearest moving heading
-where speed is under 0.2 m/s. A designed T01 path is kept only when its heading step is at
-most 7.5 deg/frame, its total heading change (peak-to-peak range; net gives the same 25) is
-at most 180 deg, it is inside the design envelope, and the commanded attitude's own lean is
-eligible for the gain. 25 paths pass. Both SolarWM pictures and SANA's inputs are written.
+Keeps the T01 hover-start paths (V0 = 3.5 m/s) that pass the heading, envelope and gain filters
+(25 paths) and writes the inputs for both SolarWM pictures and SANA-WM.
 
     pixi run python experiments/t12_paths.py
 """
@@ -130,7 +127,7 @@ def build(out_dir: Path, data_dir: Path) -> tuple[list[dict], dict]:
     selected = [n for n, d in designed.items() if d["row"]["filter_pass"]]
     if set(selected) != set(EXPECTED_PATHS):
         raise RuntimeError(f"T12 filter selected {sorted(selected)}, expected {EXPECTED_PATHS}")
-    ordered = [(n, next(p for p in CANDIDATES if p[0] == n)) for n in EXPECTED_PATHS]
+    ordered = [(n, next(p for p in CANDIDATES if p[0] == n)) for n in EXPECTED_PATHS]  # fix the order
 
     arrays: dict[str, np.ndarray] = {}
     summary: list[dict] = []
@@ -145,22 +142,21 @@ def build(out_dir: Path, data_dir: Path) -> tuple[list[dict], dict]:
                       "thrust_ratio", "t", "lean_req", "tilt_req", "z"):
                 arrays[f"{model}__{name}__{k}"] = np.asarray(src["arrays"][k])
 
-    for name, _ in ordered:
+    for name, _ in ordered:  # S2 is the other scene flown on the same path arrays
         for model in CAMERA_MODELS:
             key = f"{model}__{name}"
             for k in ("pos", "vel", "acc", "yaw", "roll", "pitch", "tilt_deg",
                       "thrust_ratio", "t", "lean_req", "tilt_req", "z"):
                 arrays[f"{model}__{name}__S2__{k}"] = arrays[f"{key}__{k}"]
-            src = next(s for s in summary if s["model"] == model and s["path"] == name
-                       and s["scene"] == "S1")
-            summary.append({**src, "path": f"{name}__S2", "scene": "S2"})
+            s1_row = next(s for s in summary if s["model"] == model and s["path"] == name
+                          and s["scene"] == "S1")
+            summary.append({**s1_row, "path": f"{name}__S2", "scene": "S2"})
 
     out_dir.mkdir(parents=True, exist_ok=True)
     np.savez_compressed(out_dir / "paths.npz", **arrays)
     (out_dir / "paths_summary.json").write_text(json.dumps(summary, indent=1))
 
-    # ------------------------------------------------------------- per-model inputs
-    cache: dict = {}
+    pictures: dict = {}  # conditioning picture per (scene, model)
     for scene in SCENES:
         src = x01._first_frame(scene)
         for model, c in CAMERA_MODELS.items():
@@ -169,7 +165,7 @@ def build(out_dir: Path, data_dir: Path) -> tuple[list[dict], dict]:
                 matching_picture(src, dst, c["size"])
             else:
                 x01.prepare_image(src, dst, c["size"])
-            cache[(scene, model)] = dst
+            pictures[(scene, model)] = dst
 
     def write_camera(model: str, sid: str, name: str, scene: str) -> None:
         c = CAMERA_MODELS[model]
@@ -177,7 +173,7 @@ def build(out_dir: Path, data_dir: Path) -> tuple[list[dict], dict]:
         key = f"{model}__{name}"
         d = data_dir / model / sid
         d.mkdir(parents=True, exist_ok=True)
-        Image.open(cache[(scene, model)]).save(d / "image.png")
+        Image.open(pictures[(scene, model)]).save(d / "image.png")
         poses = x01.c2w_positions(arrays[f"{key}__pos"], arrays[f"{key}__yaw"],
                                   arrays[f"{key}__roll"], arrays[f"{key}__pitch"])
         np.save(d / "poses.npy", poses.astype(np.float32))

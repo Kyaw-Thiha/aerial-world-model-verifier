@@ -1,10 +1,5 @@
-"""T12 scoring: pilot verdicts (Step 4), full own-mistake count (Step 5) and agreement (Step 6).
-
-Rule: configs/t12_prereg.yaml. Pilot rows and verdicts come from data/t12 and results/t12/depicted;
-full stage imports experiments/t10_own_mistakes.py for the unchanged own-mistake rule and adds
-T12's union path/family count, two-model chance test, follow-the-turn fraction and Step 6
-agreement limits. Still pictures are left out of primary agreement; the with-stills result and
-the roll axis are reported separately. Tilt gain and rotation error never decide the pilot.
+"""T12 scoring: pilot verdicts, then the full own-mistake count and method agreement.
+Rule: configs/t12_prereg.yaml; reads data/t12 and results/t12/depicted.
 
     pixi run python experiments/t12_score.py --stage pilot
     pixi run python experiments/t12_score.py --stage full --chosen cur
@@ -73,7 +68,6 @@ ROT_LIMIT = 68.56
 STILL_MAD = 1.0
 
 
-# ------------------------------------------------------------------ locating files
 def base_path(clip_id: str) -> str:
     return re.sub(r"__S\d+$", "", str(clip_id))
 
@@ -94,7 +88,6 @@ def find_clip(clips_root: Path, group: str, model: str, tag: str,
     for p in cands:
         if p.exists():
             return p
-    want = {f"{clip_id}.mp4", "clip.mp4"}
     for p in sorted(root.rglob("clip.mp4") if root.exists() else []):
         parts = p.parts
         if tag in parts and (group in parts or model in parts) and clip_id in parts:
@@ -190,7 +183,6 @@ def reader_frames_by_clip(rows: list[dict], model: str, tag: str,
     return out
 
 
-# ------------------------------------------------------------------ per-clip scores
 def _reader_score(frames: dict[int, list] | None, lr: np.ndarray,
                   tilt: np.ndarray) -> dict:
     if not frames:
@@ -232,7 +224,7 @@ def _camera_view(pose: dict | None, geom: dict) -> dict:
     }
 
 
-def _motion_for_paths(paths: list[str]) -> dict:
+def _motion_for_paths(paths: list[str]) -> dict:  # tests replace this to skip video decoding
     return t10.motion_for_paths(paths)
 
 
@@ -301,7 +293,6 @@ def build_clip_row(group: str, tag: str, clip_id: str, pa: dict, env: dict, fam:
     return row
 
 
-# ------------------------------------------------------------------ pilot (Step 4)
 def _verdict_rank(v: str) -> int:
     return {"Pass": 2, "Partial": 1, "Fail": 0}.get(v, 0)
 
@@ -329,11 +320,10 @@ def run_pilot(clips_root: Path, poses_root: Path, depicted_root: Path,
               out_dir: Path) -> dict:
     pa, env, fam = load_paths()
     reader_rows = load_depicted(depicted_root)
-    groups = []
     clip_rows = []
     motion_paths = []
     specs = []
-    for group in ("solarwm_cur", "solarwm_own", "sana"):
+    for group in PILOT_GROUPS:
         cfg = GROUP_CFG[group]
         tag = PILOT_TAGS[group]
         for path in PILOT_PATHS:
@@ -341,19 +331,15 @@ def run_pilot(clips_root: Path, poses_root: Path, depicted_root: Path,
             cp = find_clip(clips_root, group, cfg["model"], tag, clip_id)
             if cp is not None:
                 motion_paths.append(str(cp))
-            specs.append((group, tag, clip_id, cp))
+            specs.append((group, tag, clip_id))
     motion = _motion_for_paths(sorted(set(motion_paths))) if motion_paths else {}
-    for group in ("solarwm_cur", "solarwm_own", "sana"):
-        tag = PILOT_TAGS[group]
-        for (grp, t, clip_id, cp) in [s for s in specs if s[0] == group]:
-            row = build_clip_row(group, tag, clip_id, pa, env, fam, reader_rows,
-                                 motion, clips_root, poses_root)
-            if row is None:
-                continue
-            row["still"] = bool(row.get("still", False))
+    for group, tag, clip_id in specs:
+        row = build_clip_row(group, tag, clip_id, pa, env, fam, reader_rows,
+                             motion, clips_root, poses_root)
+        if row is not None:
             clip_rows.append(row)
     group_out = {}
-    for group in ("solarwm_cur", "solarwm_own", "sana"):
+    for group in PILOT_GROUPS:
         rows = [r for r in clip_rows if r["group"] == group]
         expected = set(PILOT_PATHS)
         delivered = [r for r in rows if r["delivered"]]
@@ -400,11 +386,6 @@ def run_pilot(clips_root: Path, poses_root: Path, depicted_root: Path,
     write_csv(out_dir / "pilot_clips.csv", clip_rows)
     write_json(out_dir / "pilot_summary.json", summary)
     return summary
-
-
-# ------------------------------------------------------------------ full (Steps 5-6)
-def _full_groups(chosen: str) -> tuple[str, str]:
-    return ("solarwm_cur", "solarwm_own") if chosen == "cur" else ("solarwm_own", "solarwm_cur")
 
 
 def follows_the_turn(rows: list[dict]) -> dict:
@@ -456,7 +437,7 @@ def chance_two_models(rows_by_model: dict[str, list[dict]],
     null_both = {m: np.zeros(n_perm, int) for m in models}
     comb_same = np.zeros(n_perm, int)
     comb_both = np.zeros(n_perm, int)
-    for k in range(n_perm):
+    for k in range(n_perm):  # one shuffle of both models per iteration, so totals are paired
         cs_total = cb_total = 0
         for m in models:
             pr = preps[m]
@@ -466,7 +447,7 @@ def chance_two_models(rows_by_model: dict[str, list[dict]],
             perm = rng.permutation(len(paths))
             cs = np.empty(len(pr["pop"]), dtype=object)
             for j, p in enumerate(paths):
-                src = pr["src_cam"][paths[perm[j]]]
+                src = pr["src_cam"][paths[perm[j]]]  # cycled below to this path's clip count
                 n = len(pr["by_path"][p])
                 cs[pr["idx_by_path"][p]] = [src[i % len(src)] for i in range(n)]
             rs = pr["reader_side"]
@@ -535,8 +516,7 @@ def agreement_models(rows_by_label: dict[str, list[dict]]) -> dict:
     out = {}
     verdicts = {}
     for label, rows in rows_by_label.items():
-        # T3's agreement population: all common eligible clips, braking paths included;
-        # only still pictures are left out of the primary rows.
+        # primary population: common eligible clips, braking included, still pictures left out
         common = [r for r in rows
                   if r.get("reader_eligible") and r.get("cam_score_eligible")]
         no_still = [r for r in common if not r.get("still")]
@@ -636,7 +616,7 @@ def run_full(clips_root: Path, poses_root: Path, depicted_root: Path, out_dir: P
         raise SystemExit(f"--chosen must be cur or own, got {chosen}")
     pa, env, fam = load_paths()
     reader_rows = load_depicted(depicted_root)
-    chosen_group, other_group = _full_groups(chosen)
+    chosen_group, other_group = f"solarwm_{chosen}", "solarwm_own" if chosen == "cur" else "solarwm_cur"
 
     motion_paths = []
     for group, tags in ((chosen_group, FULL_TAGS[chosen_group]),
@@ -667,13 +647,13 @@ def run_full(clips_root: Path, poses_root: Path, depicted_root: Path, out_dir: P
                     rows.append(row)
         return rows, missing
 
-    chiral_rows = []
+    main_raw = []
     missing_main = []
     for group in (chosen_group, "sana"):
         rows, missing = build_group(group, FULL_TAGS[group], "t12")
-        chiral_rows.extend(rows)
+        main_raw.extend(rows)
         missing_main.extend(missing)
-    main_rows = t10.own_mistake_table(chiral_rows)
+    main_rows = t10.own_mistake_table(main_raw)
     main_by_model = defaultdict(list)
     for r in main_rows:
         main_by_model[r["model"]].append(r)

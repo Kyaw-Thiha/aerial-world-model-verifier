@@ -530,3 +530,19 @@ Ceiling for the handoff: **10 USD**. Costs are from `modal billing report --for 
 
 **Spend: 6.29 USD** of the 10 USD ceiling. Tasks 1, 2, 5, 6 and 7 used no GPU. New Modal volume:
 `awmv-t4-results`. New folders on existing volumes: `t01/poses_fov122`, `poses/gen/fov122`.
+
+## Night 2: clean two-generator set T12 (2026-12-26)
+
+Ceiling for the night: **18 USD** new, no launch at 15 USD. Start: 6.29 USD already spent. Costs are
+from `modal billing report --start 2026-12-25 --end 2026-12-28 --resolution h`.
+
+| date | step | job | GPU | clips | USD |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-26 | 4, 5 | `awmv-t12-solarwm`, pilot and full run, two pictures | A100-80GB | 91 | **5.14** |
+| 2026-12-26 | 4, 5 | `awmv-t12-sana`, pilot and full run | A100-80GB | 33 | **4.80** |
+| 2026-12-26 | 4, 5, 6 | `awmv-t12-readers` | A10 | 149 readings | **1.54** |
+| 2026-12-26 | 4, 5 | `awmv-t12-rotations` | A10 | 157 tracks | **1.07** |
+| 2026-12-26 | 6 | `awmv-t12-h04-reader`, H04 correct arm at 58.11 degrees | A10 | 79 | **0.31** |
+
+**Spend: 12.87 USD.** Total since 25 December: **19.16 USD**. Outputs are under `t12/` on the
+volume `awmv-t-results`.

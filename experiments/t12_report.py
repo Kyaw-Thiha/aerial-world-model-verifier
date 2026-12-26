@@ -1,8 +1,6 @@
 """T12 report: build reports/T12_two_generators.md from results/t12/*.json and *.csv.
 
-All shown numbers come from the result files (pilot/full summaries, pilot and full clip/path
-CSVs, full chance and agreement JSON, and the path summary JSON). Missing groups or missing
-full-run files are reported as missing rather than filled in.
+Every number shown comes from the result files; missing groups or files are reported as missing.
 
     pixi run python experiments/t12_report.py
     pixi run python experiments/t12_report.py --results results/t12 --out reports/T12_two_generators.md
@@ -121,14 +119,11 @@ def _model_names(models: list[str]) -> str:
 
 
 # ---------------------------------------------------------------- pilot section
-def _pilot_group_rows(clips: list[dict], group: str) -> list[dict]:
-    return [r for r in clips
+def _pilot_stats(clips: list[dict], group: str) -> dict:
+    # delivered turning clips only: the straight braking path is left out
+    rows = [r for r in clips
             if r.get("group") == group and _b(r.get("delivered"))
             and r.get("path") != "accel_brake_18"]
-
-
-def _pilot_stats(clips: list[dict], group: str) -> dict:
-    rows = _pilot_group_rows(clips, group)
     return {
         "n": len(rows),
         "head": _median([r.get("heading_err_deg") for r in rows]),
@@ -546,22 +541,8 @@ def _agreement_rows(models: list[str], ag: dict) -> tuple[list[list[str]], str |
     return rows, limits_txt
 
 
-def _agreement_table(models: list[str], ag: dict) -> tuple[str, list[list[str]], str | None]:
-    rows, limits = _agreement_rows(models, ag)
-    return _table([
-        "Model", "Population", "Common clips", "Reader median gain", "Camera median gain",
-        "Median absolute difference", "Spearman rank", "Passed"], rows), rows, limits
-
-
-def _stat_cols(s: dict) -> list[str]:
-    return [_fmt_int(s.get("n_clips")), _fmt(s.get("median_reader"), 3),
-            _fmt(s.get("median_cam"), 3), _fmt(s.get("median_abs_diff"), 3),
-            _fmt(s.get("spearman"), 3),
-            "yes" if _b(s.get("passed")) else "no"]
-
-
 def _case_c_results(case_c: dict, case_c_csv: list[dict]) -> str:
-    """Render the post hoc case C diagnosis from cw-own's case_c.json/case_c.csv."""
+    """Render the post hoc case C diagnosis from case_c.json/case_c.csv."""
     lines = []
     sc = case_c.get("sana_conclusion") or {}
     first = sc.get("first_explaining_cause")
@@ -659,7 +640,11 @@ def _case_c_results(case_c: dict, case_c_csv: list[dict]) -> str:
             for half, lab in (("first_half", "first half"), ("second_half", "second half")):
                 st = d.get(half) or {}
                 if st:
-                    rows.append([MODEL_LABEL.get(m, m), lab] + _stat_cols(st))
+                    rows.append([
+                        MODEL_LABEL.get(m, m), lab, _fmt_int(st.get("n_clips")),
+                        _fmt(st.get("median_reader"), 3), _fmt(st.get("median_cam"), 3),
+                        _fmt(st.get("median_abs_diff"), 3), _fmt(st.get("spearman"), 3),
+                        "yes" if _b(st.get("passed")) else "no"])
         if rows:
             lines.append("")
             lines.append("**2. Camera drift (halves).**")
@@ -727,14 +712,14 @@ def _case_c_results(case_c: dict, case_c_csv: list[dict]) -> str:
             boot = d.get("path_bootstrap") or {}
             spread = d.get("spread") or {}
             if boot or spread:
-                sr = spread.get("reader") if isinstance(spread.get("reader"), dict) else {}
-                sc = spread.get("cam") if isinstance(spread.get("cam"), dict) else {}
+                reader = spread.get("reader") if isinstance(spread.get("reader"), dict) else {}
+                cam = spread.get("cam") if isinstance(spread.get("cam"), dict) else {}
                 lines.append(
                     f"{MODEL_LABEL.get(m, m)}: path-bootstrap correlation "
                     f"{_fmt(boot.get('lo'), 3)} to {_fmt(boot.get('hi'), 3)}; "
-                    f"gain spread reader median {_fmt(sr.get('median'), 3)} "
-                    f"(IQR {_fmt(sr.get('iqr'), 3)}) / camera median "
-                    f"{_fmt(sc.get('median'), 3)} (IQR {_fmt(sc.get('iqr'), 3)}).")
+                    f"gain spread reader median {_fmt(reader.get('median'), 3)} "
+                    f"(IQR {_fmt(reader.get('iqr'), 3)}) / camera median "
+                    f"{_fmt(cam.get('median'), 3)} (IQR {_fmt(cam.get('iqr'), 3)}).")
     sw = case_c.get("solarwm_comparison") or {}
     if sw:
         lines.append(
@@ -829,8 +814,6 @@ def _full_section(full_summary: dict | None, full_chance: dict | None,
         label = GROUP_LABEL.get(grp, str(grp))
         counts = other.get("counts") or {}
         other_count = counts.get("solarwm") if isinstance(counts, dict) else None
-        if not other_count and counts.get("solarwm"):
-            other_count = counts.get("solarwm")
         n_other = other.get("n_paths_counted", 0)
         sc = other.get("strict_counts") or {}
         if isinstance(sc, dict) and "solarwm" in sc and isinstance(sc.get("solarwm"), dict):
@@ -959,8 +942,10 @@ def _full_section(full_summary: dict | None, full_chance: dict | None,
                 f"Agreement is provisional: {_model_names(missing_ag)} is missing from the "
                 "agreement models.")
             lines.append("")
-        table_txt, _, limits_txt = _agreement_table(ag_models, ag)
-        lines.append(table_txt)
+        agree_rows, limits_txt = _agreement_rows(ag_models, ag)
+        lines.append(_table([
+            "Model", "Population", "Common clips", "Reader median gain", "Camera median gain",
+            "Median absolute difference", "Spearman rank", "Passed"], agree_rows))
         lines.append("")
         if limits_txt:
             lines.append(limits_txt + ". The combined gain decides the limits; "
@@ -1008,8 +993,7 @@ def _full_section(full_summary: dict | None, full_chance: dict | None,
                     f"Case for the other SolarWM picture: **{ag_other.get('case')}**. It is "
                     "not added to the main agreement result.")
                 lines.append("")
-        need_case_c = bool(failing) or case == "C"
-        if need_case_c:
+        if failing or case == "C":
             lines.append("### Case C diagnosis order")
             lines.append("")
             if case == "B":
