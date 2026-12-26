@@ -34,3 +34,12 @@ because a fix only matters if the clips are generated again.
   rejected) was applied to it. Harder tilt-only rivals were added afterwards and are marked post hoc.
 - Task 6 rules tied on development clips, so the simpler one was kept.
 - The draft uses the narrow claim without amounts, as the handoff's table says for this outcome.
+
+# Night 2, 26 December 2026
+
+- GitHub refused the push at the start of the night (the SSH key was not unlocked), so all work
+  is committed locally and the push is tried again after each step.
+- **Held-out run, conditions before the run:** rehearsal gives the known development numbers
+  (21 of 24, 10 of 10, 5 of 5 with 3 left out); the script checks the split and refuses existing
+  outputs; all tests pass; rule committed in `c78bb85` and script in `afe023c`, push refused;
+  a second agent compared script and rule and found no difference.
