@@ -103,7 +103,7 @@ def depicted(model: str = "solarwm", tag: str = "t12p_cur", size: int = 224,
                                    priors={"focal": torch.tensor(float(f), device=device)})
             row = gate_row(res, {"frame": p.name, "clip_id": clip.name,
                                  "frame_std": float(img.std()), "orig_size": orig,
-                                 "model": model, "tag": tag})
+                                 "model": model, "tag": tag, "fov_deg": float(fov_deg)})
             rows.append(json.dumps(row))
             n += 1
         out_file.write_text("\n".join(rows) + ("\n" if rows else ""))
