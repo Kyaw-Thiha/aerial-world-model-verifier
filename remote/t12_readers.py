@@ -2,7 +2,7 @@
 
 A copy of ``remote/t01_readers.py`` with the T12 volume prefixes and an explicit ``--fov-deg``
 that is passed to the reader and written into the output folder name. Output is one JSONL per
-clip, so finished clips are skipped on a partial rerun; a finished shard refuses to overwrite.
+clip, so finished clips are skipped on a rerun and never overwritten.
 
 Same feed as H03/H04/G06: square centre crop, 224x224, GeoCalib pinhole at commit
 ``1dedb29`` with a scalar focal prior f = (size/2) / tan(fov/2). Reads
@@ -67,8 +67,6 @@ def depicted(model: str = "solarwm", tag: str = "t12p_cur", size: int = 224,
     clips = clips[shard::shards]
     fov_name = f"{float(fov_deg):g}"
     out_dir = Path("/r/t12") / "depicted" / f"{model}_{tag}_fov{fov_name}_s{shard}"
-    if (out_dir / "summary.json").exists():
-        raise RuntimeError(f"output exists, refusing to overwrite: {out_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
     f = (size / 2.0) / np.tan(np.deg2rad(fov_deg / 2.0))
     t0 = time.time()
@@ -116,7 +114,7 @@ def depicted(model: str = "solarwm", tag: str = "t12p_cur", size: int = 224,
             "size": size, "f_px": float(f), "fov_deg": float(fov_deg),
             "stride": stride, "ids": keep, "seconds": time.time() - t0,
             "geocalib_commit": GEOCALIB_COMMIT}
-    (out_dir / "summary.json").write_text(json.dumps(info, indent=1))
+    (out_dir / f"summary_{int(t0)}.json").write_text(json.dumps(info, indent=1))
     vol.commit()
     return info
 
