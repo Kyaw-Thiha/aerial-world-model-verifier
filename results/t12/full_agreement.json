@@ -1,0 +1,98 @@
+{
+ "main": {
+  "case": "B",
+  "models": {
+   "solarwm": {
+    "primary_stills_left_out": {
+     "n_clips": 41,
+     "median_reader": 0.9222603587177147,
+     "median_cam": 0.984250397988341,
+     "median_abs_diff": 0.061990039270626296,
+     "spearman": 0.746864111498258,
+     "passed": true,
+     "limits": {
+      "median_diff_max": 0.15,
+      "spearman_min": 0.5
+     }
+    },
+    "with_stills": {
+     "n_clips": 44,
+     "median_reader": 0.9183645548152308,
+     "median_cam": 0.9791085014710194,
+     "median_abs_diff": 0.06074394665578853,
+     "spearman": 0.7944742114457581,
+     "passed": true
+    },
+    "roll_axis_stills_left_out": {
+     "n_clips": 41,
+     "median_reader": 0.7068278734094652,
+     "median_cam": 0.8404175171334608,
+     "median_abs_diff": 0.13358964372399562,
+     "spearman": 0.794076655052265,
+     "passed": true
+    },
+    "roll_axis_with_stills": {
+     "n_clips": 44,
+     "median_reader": 0.7038447565652424,
+     "median_cam": 0.8119374653355298,
+     "median_abs_diff": 0.10809270877028743,
+     "spearman": 0.8332393654818802,
+     "passed": true
+    },
+    "n_common_eligible": 44,
+    "n_still_in_common": 3
+   },
+   "sana": {
+    "primary_stills_left_out": {
+     "n_clips": 22,
+     "median_reader": 0.8698521367772847,
+     "median_cam": 0.9168146345118227,
+     "median_abs_diff": 0.04696249773453798,
+     "spearman": 0.34952004517221913,
+     "passed": false,
+     "limits": {
+      "median_diff_max": 0.15,
+      "spearman_min": 0.5
+     }
+    },
+    "with_stills": {
+     "n_clips": 22,
+     "median_reader": 0.8698521367772847,
+     "median_cam": 0.9168146345118227,
+     "median_abs_diff": 0.04696249773453798,
+     "spearman": 0.34952004517221913,
+     "passed": false
+    },
+    "roll_axis_stills_left_out": {
+     "n_clips": 22,
+     "median_reader": 0.640436919828955,
+     "median_cam": 0.8025298202066552,
+     "median_abs_diff": 0.1620929003777002,
+     "spearman": -0.17786561264822137,
+     "passed": false
+    },
+    "roll_axis_with_stills": {
+     "n_clips": 22,
+     "median_reader": 0.640436919828955,
+     "median_cam": 0.8025298202066552,
+     "median_abs_diff": 0.1620929003777002,
+     "spearman": -0.17786561264822137,
+     "passed": false
+    },
+    "n_common_eligible": 22,
+    "n_still_in_common": 0
+   }
+  },
+  "per_model_pass": {
+   "solarwm": true,
+   "sana": false
+  },
+  "limits": {
+   "median_gain_difference_max": 0.15,
+   "rank_correlation_min": 0.5,
+   "still_primary": "left out; with-stills also reported",
+   "roll_axis": "reported separately; combined gain decides the limits"
+  }
+ },
+ "other_picture": null
+}

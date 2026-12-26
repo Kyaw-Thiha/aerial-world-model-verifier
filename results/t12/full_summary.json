@@ -1,0 +1,595 @@
+{
+ "stage": "full",
+ "prereg": "configs/t12_prereg.yaml",
+ "chosen_solarwm_picture": "own",
+ "chosen_group": "solarwm_own",
+ "other_solarwm_group": "solarwm_cur",
+ "main_models": [
+  "sana",
+  "solarwm"
+ ],
+ "main_count": {
+  "n_paths_union": 0,
+  "paths_union": [],
+  "n_families_union": 0,
+  "families_union": [],
+  "n_paths_any_union": 0,
+  "paths_any_union": [],
+  "per_model": {
+   "sana": {
+    "model": "sana",
+    "n_paths_counted": 0,
+    "counted_paths": [],
+    "any_mistake_paths": [],
+    "n_paths_any": 0,
+    "counted_families": [],
+    "n_families_counted": 0,
+    "n_clips": 25,
+    "n_cond1": 25,
+    "n_own_mistake_clips": 0
+   },
+   "solarwm": {
+    "model": "solarwm",
+    "n_paths_counted": 0,
+    "counted_paths": [],
+    "any_mistake_paths": [],
+    "n_paths_any": 0,
+    "counted_families": [],
+    "n_families_counted": 0,
+    "n_clips": 50,
+    "n_cond1": 47,
+    "n_own_mistake_clips": 0
+   }
+  },
+  "chance_combined": {
+   "observed": 2,
+   "p_one_sided": 0.004799040191961607,
+   "null_mean": 0.1888,
+   "null_sd": 0.4029324509145423,
+   "null_q95": 1.0,
+   "null_q99": 1.0,
+   "null_max": 2,
+   "n_shuffled_ge_observed": 23
+  },
+  "per_model_chance": {
+   "sana": {
+    "n_clips": 22,
+    "n_paths": 22,
+    "same_side_primary": {
+     "observed": 0,
+     "p_one_sided": 1.0,
+     "null_mean": 0.0,
+     "null_sd": 0.0,
+     "null_q95": 0.0,
+     "null_q99": 0.0,
+     "null_max": 0,
+     "n_shuffled_ge_observed": 5000
+    },
+    "both_outside_secondary": {
+     "observed": 0,
+     "p_one_sided": 1.0,
+     "null_mean": 0.0,
+     "null_sd": 0.0,
+     "null_q95": 0.0,
+     "null_q99": 0.0,
+     "null_max": 0,
+     "n_shuffled_ge_observed": 5000
+    }
+   },
+   "solarwm": {
+    "n_clips": 41,
+    "n_paths": 22,
+    "same_side_primary": {
+     "observed": 2,
+     "p_one_sided": 0.004799040191961607,
+     "null_mean": 0.1888,
+     "null_sd": 0.4029324509145423,
+     "null_q95": 1.0,
+     "null_q99": 1.0,
+     "null_max": 2,
+     "n_shuffled_ge_observed": 23
+    },
+    "both_outside_secondary": {
+     "observed": 2,
+     "p_one_sided": 0.004799040191961607,
+     "null_mean": 0.1888,
+     "null_sd": 0.4029324509145423,
+     "null_q95": 1.0,
+     "null_q99": 1.0,
+     "null_max": 2,
+     "n_shuffled_ge_observed": 23
+    }
+   }
+  },
+  "result_row": "tilt_correctly"
+ },
+ "strict_picture_focal_count": {
+  "n_paths_union": 0,
+  "paths_union": [],
+  "n_families_union": 0,
+  "per_model": {
+   "sana": {
+    "model": "sana",
+    "n_paths_counted": 0,
+    "counted_paths": [],
+    "any_mistake_paths": [],
+    "n_paths_any": 0,
+    "counted_families": [],
+    "n_families_counted": 0,
+    "n_clips": 25,
+    "n_cond1": 25,
+    "n_own_mistake_clips": 0
+   },
+   "solarwm": {
+    "model": "solarwm",
+    "n_paths_counted": 0,
+    "counted_paths": [],
+    "any_mistake_paths": [],
+    "n_paths_any": 0,
+    "counted_families": [],
+    "n_families_counted": 0,
+    "n_clips": 50,
+    "n_cond1": 47,
+    "n_own_mistake_clips": 0
+   }
+  }
+ },
+ "other_solarwm_picture": {
+  "group": "solarwm_cur",
+  "n_paths_counted": 0,
+  "counts": {},
+  "strict_counts": {},
+  "not_added_to_main_count": true
+ },
+ "follows_the_turn": {
+  "n_clips": 61,
+  "n_cond2": 48,
+  "fraction": 0.7868852459016393,
+  "most_follow": true,
+  "by_model": {
+   "sana": {
+    "n": 21,
+    "n_cond2": 13,
+    "fraction": 0.6190476190476191,
+    "most_follow": true
+   },
+   "solarwm": {
+    "n": 40,
+    "n_cond2": 35,
+    "fraction": 0.875,
+    "most_follow": true
+   }
+  }
+ },
+ "agreement": {
+  "case": "B",
+  "models": {
+   "solarwm": {
+    "primary_stills_left_out": {
+     "n_clips": 41,
+     "median_reader": 0.9222603587177147,
+     "median_cam": 0.984250397988341,
+     "median_abs_diff": 0.061990039270626296,
+     "spearman": 0.746864111498258,
+     "passed": true,
+     "limits": {
+      "median_diff_max": 0.15,
+      "spearman_min": 0.5
+     }
+    },
+    "with_stills": {
+     "n_clips": 44,
+     "median_reader": 0.9183645548152308,
+     "median_cam": 0.9791085014710194,
+     "median_abs_diff": 0.06074394665578853,
+     "spearman": 0.7944742114457581,
+     "passed": true
+    },
+    "roll_axis_stills_left_out": {
+     "n_clips": 41,
+     "median_reader": 0.7068278734094652,
+     "median_cam": 0.8404175171334608,
+     "median_abs_diff": 0.13358964372399562,
+     "spearman": 0.794076655052265,
+     "passed": true
+    },
+    "roll_axis_with_stills": {
+     "n_clips": 44,
+     "median_reader": 0.7038447565652424,
+     "median_cam": 0.8119374653355298,
+     "median_abs_diff": 0.10809270877028743,
+     "spearman": 0.8332393654818802,
+     "passed": true
+    },
+    "n_common_eligible": 44,
+    "n_still_in_common": 3
+   },
+   "sana": {
+    "primary_stills_left_out": {
+     "n_clips": 22,
+     "median_reader": 0.8698521367772847,
+     "median_cam": 0.9168146345118227,
+     "median_abs_diff": 0.04696249773453798,
+     "spearman": 0.34952004517221913,
+     "passed": false,
+     "limits": {
+      "median_diff_max": 0.15,
+      "spearman_min": 0.5
+     }
+    },
+    "with_stills": {
+     "n_clips": 22,
+     "median_reader": 0.8698521367772847,
+     "median_cam": 0.9168146345118227,
+     "median_abs_diff": 0.04696249773453798,
+     "spearman": 0.34952004517221913,
+     "passed": false
+    },
+    "roll_axis_stills_left_out": {
+     "n_clips": 22,
+     "median_reader": 0.640436919828955,
+     "median_cam": 0.8025298202066552,
+     "median_abs_diff": 0.1620929003777002,
+     "spearman": -0.17786561264822137,
+     "passed": false
+    },
+    "roll_axis_with_stills": {
+     "n_clips": 22,
+     "median_reader": 0.640436919828955,
+     "median_cam": 0.8025298202066552,
+     "median_abs_diff": 0.1620929003777002,
+     "spearman": -0.17786561264822137,
+     "passed": false
+    },
+    "n_common_eligible": 22,
+    "n_still_in_common": 0
+   }
+  },
+  "per_model_pass": {
+   "solarwm": true,
+   "sana": false
+  },
+  "limits": {
+   "median_gain_difference_max": 0.15,
+   "rank_correlation_min": 0.5,
+   "still_primary": "left out; with-stills also reported",
+   "roll_axis": "reported separately; combined gain decides the limits"
+  }
+ },
+ "agreement_other_picture": null,
+ "missing_clips": {
+  "main": [],
+  "other": [
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "accel_brake_15__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "accel_brake_18__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "accel_brake_20__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "arc_10__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "arc_12__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "arc_14__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "arc_16__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "arcn_10__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "arcn_15__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "climb_turn_10__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "climb_turn_15__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "fig8_10__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "fig8_15__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "s_12__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "s_16__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "s_20__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "s_24__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "s_6__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "s_8__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "slalom_12__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "slalom_16__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "slalom_20__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "slalom_24__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "slalom_6__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s42",
+    "clip_id": "slalom_8__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "accel_brake_15__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "accel_brake_18__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "accel_brake_20__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "arc_10__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "arc_12__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "arc_14__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "arc_16__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "arcn_10__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "arcn_15__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "climb_turn_10__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "climb_turn_15__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "fig8_10__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "fig8_15__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "s_12__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "s_16__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "s_20__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "s_24__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "s_6__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "s_8__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "slalom_12__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "slalom_16__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "slalom_20__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "slalom_24__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "slalom_6__S1"
+   },
+   {
+    "group": "solarwm_cur",
+    "tag": "t12f_cur_s43",
+    "clip_id": "slalom_8__S1"
+   }
+  ]
+ },
+ "chance": {
+  "n_permutations": 5000,
+  "seed": 1,
+  "unit": "base path",
+  "models": [
+   "sana",
+   "solarwm"
+  ],
+  "combined_same_side_primary": {
+   "observed": 2,
+   "p_one_sided": 0.004799040191961607,
+   "null_mean": 0.1888,
+   "null_sd": 0.4029324509145423,
+   "null_q95": 1.0,
+   "null_q99": 1.0,
+   "null_max": 2,
+   "n_shuffled_ge_observed": 23
+  },
+  "combined_both_outside_secondary": {
+   "observed": 2,
+   "p_one_sided": 0.004799040191961607,
+   "null_mean": 0.1888,
+   "null_sd": 0.4029324509145423,
+   "null_q95": 1.0,
+   "null_q99": 1.0,
+   "null_max": 2,
+   "n_shuffled_ge_observed": 23
+  },
+  "per_model": {
+   "sana": {
+    "n_clips": 22,
+    "n_paths": 22,
+    "same_side_primary": {
+     "observed": 0,
+     "p_one_sided": 1.0,
+     "null_mean": 0.0,
+     "null_sd": 0.0,
+     "null_q95": 0.0,
+     "null_q99": 0.0,
+     "null_max": 0,
+     "n_shuffled_ge_observed": 5000
+    },
+    "both_outside_secondary": {
+     "observed": 0,
+     "p_one_sided": 1.0,
+     "null_mean": 0.0,
+     "null_sd": 0.0,
+     "null_q95": 0.0,
+     "null_q99": 0.0,
+     "null_max": 0,
+     "n_shuffled_ge_observed": 5000
+    }
+   },
+   "solarwm": {
+    "n_clips": 41,
+    "n_paths": 22,
+    "same_side_primary": {
+     "observed": 2,
+     "p_one_sided": 0.004799040191961607,
+     "null_mean": 0.1888,
+     "null_sd": 0.4029324509145423,
+     "null_q95": 1.0,
+     "null_q99": 1.0,
+     "null_max": 2,
+     "n_shuffled_ge_observed": 23
+    },
+    "both_outside_secondary": {
+     "observed": 2,
+     "p_one_sided": 0.004799040191961607,
+     "null_mean": 0.1888,
+     "null_sd": 0.4029324509145423,
+     "null_q95": 1.0,
+     "null_q99": 1.0,
+     "null_max": 2,
+     "n_shuffled_ge_observed": 23
+    }
+   }
+  },
+  "shuffle": "camera-motion gain sides shuffled between base paths within each model, both models permuted in the same shuffle iteration"
+ }
+}
