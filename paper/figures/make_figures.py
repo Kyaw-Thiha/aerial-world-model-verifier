@@ -50,31 +50,49 @@ def fig_h04_arms():
     plt.close(fig)
 
 
-def fig_t01_methods():
-    reader = read(ROOT / "results/t01/tilt_gain.csv")
-    camera = read(ROOT / "results/t3/t01_detail.csv")
-
-    def key(r):
-        return (r["model"], r["tag"], r["clip_id"])
-
-    cam = {key(r): float(r["gain"]) for r in camera if r["eligible"] == "True"}
-    styles = {"sana": ("#1f77b4", "SANA-WM"), "solarwm": ("#d62728", "SolarWM-5B")}
-    fig, ax = plt.subplots(figsize=(3.4, 2.6))
-    for model, (color, label) in styles.items():
-        pts = [(float(r["gain"]), cam[key(r)]) for r in reader
-               if r["eligible"] == "True" and r["model"] == model and key(r) in cam]
-        ax.scatter([p[0] for p in pts], [p[1] for p in pts], s=8, color=color,
-                   alpha=0.65, linewidths=0, label=label)
-    lim = [-0.35, 1.85]
-    ax.plot(lim, lim, color="0.4", lw=0.7, ls="--")
-    ax.set_xlim(lim)
-    ax.set_ylim(lim)
-    ax.set_xlabel("Reader tilt gain")
-    ax.set_ylabel("Camera-motion tilt gain")
-    ax.legend(frameon=False, fontsize=7, loc="upper left")
-    ax.spines[["top", "right"]].set_visible(False)
-    fig.tight_layout()
-    fig.savefig(OUT / "fig_t01_methods.pdf")
+def fig_t12_agreement():
+    rows = read(ROOT / "results/t12/full_clips.csv")
+    nonmoving = {("t12f_own_s43", "fig8_10__S1"), ("t12f_own_s43", "slalom_16__S1")}
+    panels = [("solarwm_own", "SolarWM-5B", "#d62728"), ("sana", "SANA-WM", "#1f77b4")]
+    fig, axes = plt.subplots(1, 2, figsize=(3.5, 2.05), sharex=True, sharey=True)
+    for ax, (group, label, color) in zip(axes, panels):
+        sel = [r for r in rows if r["group"] == group and r["cond1"] == "True"
+               and r["still"] != "True" and r["reader_eligible"] == "True"
+               and r["cam_score_eligible"] == "True"]
+        ax.axhspan(0.5, 1.5, color="0.85", alpha=0.55, lw=0)
+        ax.axvspan(0.5, 1.5, color="0.85", alpha=0.55, lw=0)
+        normal = [r for r in sel if (r["tag"], r["clip_id"]) not in nonmoving]
+        moved = [r for r in sel if (r["tag"], r["clip_id"]) in nonmoving]
+        ax.scatter([float(r["reader_gain"]) for r in normal],
+                   [float(r["cam_gain"]) for r in normal],
+                   s=8, color=color, alpha=0.65, linewidths=0, label=label)
+        if moved:
+            ax.scatter([float(r["reader_gain"]) for r in moved],
+                       [float(r["cam_gain"]) for r in moved],
+                       s=20, color="black", marker="x", linewidths=0.9,
+                       label="Non-moving")
+        lim = (-0.05, 1.55)
+        ax.plot(lim, lim, color="0.4", lw=0.6, ls="--")
+        ax.set_xlim(lim)
+        ax.set_ylim(lim)
+        ax.set_title(label, fontsize=8, pad=2)
+        ax.set_xlabel("Reader gain")
+        ax.spines[["top", "right"]].set_visible(False)
+    axes[0].set_ylabel("Camera-motion gain")
+    handles = [
+        plt.Line2D([], [], linestyle="none", marker="o", color="#d62728", ms=4,
+                   label="SolarWM-5B"),
+        plt.Line2D([], [], linestyle="none", marker="o", color="#1f77b4", ms=4,
+                   label="SANA-WM"),
+        plt.Line2D([], [], linestyle="none", marker="x", color="black", ms=4,
+                   label="Non-moving"),
+        plt.Rectangle((0, 0), 1, 1, facecolor="0.85", edgecolor="none",
+                      label="0.5 to 1.5"),
+    ]
+    fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False,
+               fontsize=6.3, handletextpad=0.2, columnspacing=0.7)
+    fig.subplots_adjust(left=0.12, right=0.98, top=0.90, bottom=0.29, wspace=0.13)
+    fig.savefig(OUT / "fig_t12_agreement.pdf")
     plt.close(fig)
 
 
@@ -133,5 +151,5 @@ def fig_t5_h04():
 
 
 fig_h04_arms()
-fig_t01_methods()
+fig_t12_agreement()
 fig_t5_h04()

@@ -13,7 +13,7 @@ expected to score exactly 1 on simulated clips.
 
 \paragraph{Reader after compression.}
 The pre-registered compression test applies one encode--decode pass of each generator's video
-autoencoder to 48 development clips (no denoising or generation) and reads the frames with the
+variational autoencoder (VAE) to 48 development clips (no denoising or generation) and reads the frames with the
 same tilt reader. On the 24 eligible correct clips there are two limits: median corrected gain
 after compression $\ge 0.70$, and a spread $\le 0.20$ across the six development-scene medians
 after compression. SolarWM-5B (Wan2.2 VAE) gives median gain 0.938 [0.917, 0.969] after
@@ -32,16 +32,13 @@ generation.
 \paragraph{Second method from camera motion.}
 A second tilt estimate propagates camera rotation from the generated video into the thrust axis,
 starting from an assumed level initial thrust axis ($u_0 = R_{cb}^{\top} e_3$), and is scored
-with the same gain, eligibility and path bootstrap. This start matches the T01 hover-start paths
-by design but is an approximation for H04, which starts at cruise speed with a drag pitch
+with the same gain, eligibility and path bootstrap. This start matches hover-start paths by
+design but is an approximation for H04, which starts at cruise speed with a drag pitch
 (Section~\ref{sec:physics}). Camera motion is estimated at the focal length that matches the
 input picture:
 240\,px for SolarWM and 352\,px for SANA-WM. This method does not use the tilt reader. The
 required tilt is still the commanded path's required tilt; the method only replaces how the
 shown tilt is measured. It was tested first on the clean H04 control arms (physically correct,
-level, mirrored roll) and then compared with the reader on T01 under pre-registered limits: a
-control limit on H04 and an agreement limit on T01. The H04 control passes and the T01 agreement
-fails; both are reported in Section~\ref{sec:generators}. A translation-based path-following
-test on T01 gives 0/105 eligible clips under the registered rule, while the published AUC@30
-rule accepts 6/105 (3 SANA-WM, 3 SolarWM-5B); because DPVO translation is noisy on these short
-hover-start paths, this is weak evidence, and no follower-only rescore was defined.
+level, mirrored roll) with a pre-registered control limit, which it passes
+(Section~\ref{sec:generators}). It was not usable on the first hover-start set because that set
+had a delivered yaw command fault in hover; see Section~\ref{sec:limits}.

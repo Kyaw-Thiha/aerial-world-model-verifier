@@ -15,20 +15,18 @@
 \maketitle
 
 \begin{abstract}
-We ask whether the camera tilt in a generated drone flight fits the commanded motion.
-Command-following and visual-quality scores do not answer this: a camera can follow a path while
-staying level when it requires a bank. We define a signal-weighted tilt gain. On clean SolarWM-5B
-control clips (72 clips, 20 paths per arm), a camera-motion tilt estimate separates correct, level
-and mirrored-roll arms (median gains 0.889, $-0.0004$ and roll $-0.786$). Command-following
-scores fail here (AUROC 0.405--0.452). Raw rotation error against the required attitude is also
-near chance (0.547/0.524); separation appears only after removing the level-start offset and
-scaling error by required tilt (post hoc: 0.66--0.77 at 240\,px, 0.91/0.92 at 90$^\circ$), while
-the gain is best of the ways tried (0.994/0.988 reader; 1.000/0.997 camera). The draft claim,
-open for the project lead, is that the check separates level and mirrored flights from correct
-ones, with no amounts. The 160-clip T01 hover-start test is provisional because all 46 designed
-paths share a one-frame yaw command fault; methods disagree on T01. Limits include mixed reader
-robustness after compression, a SolarWM camera mismatch and a scoring error corrected here. We do
-not claim aerial world models break physics.
+A drone must tilt to turn, speed up or brake. Videos made by aerial world models are judged on
+whether they follow the commanded path and look sharp, but not on whether the camera tilts as the
+motion requires. We define a tilt gain: the share of the required tilt that a video shows. On
+generated flights with known answers, the gain separates correct flights from level ones and
+from ones that roll the wrong way, while scores that compare the camera with its command stay
+near chance. We fixed an accept band on development clips and applied it once to 100 held-out
+simulated clips, of which 28 need enough tilt to be tested. It accepted all 12 correct flights
+and rejected all 5 with the tilt removed; the group with mirrored roll was too small to judge. On
+25 clean paths, two video models tilted the right way, and the check found no mistake that a
+model made by itself. How often models make such mistakes is therefore open. We also show that a
+wrong assumption about the model's camera can look like missing tilt. The check separates right
+from wrong tilt; it does not measure how much a model tilts.
 \end{abstract}
 
 \begin{IEEEkeywords}

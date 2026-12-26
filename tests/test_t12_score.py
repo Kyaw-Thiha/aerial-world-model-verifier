@@ -201,3 +201,28 @@ def test_run_full_synthetic(tmp_path, monkeypatch):
     assert "agreement" in summary and "case" in summary["agreement"]
     assert summary["main_count"]["result_row"] in (
         "gap_closed", "some_cases", "tilt_correctly", "cant_tell")
+
+
+def test_agreement_includes_braking_and_has_without_braking_sensitivity():
+    base = [
+        ("c1", False, False, 1.0, 1.02, 1.0, 1.01),
+        ("c2", False, False, 1.1, 1.07, 1.1, 1.08),
+        ("c3", False, False, 1.2, 1.25, 1.2, 1.22),
+        ("c4", False, False, 0.9, 0.88, 0.9, 0.87),
+        ("b1", False, True, 0.7, 0.72, 0.7, 0.69),
+        ("s1", True, False, 0.1, 2.0, 0.1, 2.0),
+    ]
+    rows = []
+    for cid, still, braking, rg, cg, rr, cr in base:
+        rows.append({"clip_id": cid, "path": cid, "still": still,
+                     "braking_path": braking, "reader_eligible": True,
+                     "cam_score_eligible": True, "reader_gain": rg, "cam_gain": cg,
+                     "reader_roll_gain": rr, "cam_roll_gain": cr})
+    m = ts.agreement_models({"solarwm": rows})["models"]["solarwm"]
+    # 4 turning clips and 1 braking clip in primary; the still clip is left out
+    assert m["primary_stills_left_out"]["n_clips"] == 5
+    assert m["with_stills"]["n_clips"] == 6
+    assert m["without_braking_stills_left_out"]["n_clips"] == 4
+    assert m["n_braking_in_common"] == 1
+    assert m["n_still_in_common"] == 1
+    assert m["roll_axis_stills_left_out"]["n_clips"] == 5

@@ -269,7 +269,7 @@ def build_clip_row(group: str, tag: str, clip_id: str, pa: dict, env: dict, fam:
         "focal_deg": cfg["picture_fov"], "reader_fov_deg": cfg["reader_fov"],
         "focal_px": cfg["focal_px"], "in_envelope": env.get(path, False),
         "delivered": clip_p is not None,
-        "mp4": str(clip_p) if clip_p is not None else "",
+        "mp4": str(clip_p.relative_to(ROOT) if clip_p.is_relative_to(ROOT) else clip_p) if clip_p is not None else "",
         "still": still,
         "still_frames": m.get("frames", 0),
         "still_mad_median": t10._num(m.get("mad_median")),
@@ -535,28 +535,31 @@ def agreement_models(rows_by_label: dict[str, list[dict]]) -> dict:
     out = {}
     verdicts = {}
     for label, rows in rows_by_label.items():
+        # T3's agreement population: all common eligible clips, braking paths included;
+        # only still pictures are left out of the primary rows.
         common = [r for r in rows
-                  if r.get("reader_eligible") and r.get("cam_score_eligible")
-                  and not r.get("braking_path")]
+                  if r.get("reader_eligible") and r.get("cam_score_eligible")]
         no_still = [r for r in common if not r.get("still")]
         primary = _agree_stats(no_still, "reader_gain", "cam_gain")
         with_stills = _agree_stats(common, "reader_gain", "cam_gain")
-        roll_turn = [r for r in rows
-                     if r.get("reader_eligible") and r.get("cam_score_eligible")
-                     and not r.get("braking_path")
-                     and np.isfinite(t10._num(r.get("reader_roll_gain")))
-                     and np.isfinite(t10._num(r.get("cam_roll_gain")))]
-        roll_no_still = _agree_stats([r for r in roll_turn if not r.get("still")],
+        without_braking = _agree_stats(
+            [r for r in no_still if not r.get("braking_path")], "reader_gain", "cam_gain")
+        roll_common = [r for r in common
+                       if np.isfinite(t10._num(r.get("reader_roll_gain")))
+                       and np.isfinite(t10._num(r.get("cam_roll_gain")))]
+        roll_no_still = _agree_stats([r for r in roll_common if not r.get("still")],
                                      "reader_roll_gain", "cam_roll_gain")
-        roll_with = _agree_stats(roll_turn, "reader_roll_gain", "cam_roll_gain")
+        roll_with = _agree_stats(roll_common, "reader_roll_gain", "cam_roll_gain")
         out[label] = {
             "primary_stills_left_out": {**primary, "limits":
                                         {"median_diff_max": AGREE_MEDIAN_MAX,
                                          "spearman_min": AGREE_RHO_MIN}},
             "with_stills": with_stills,
+            "without_braking_stills_left_out": without_braking,
             "roll_axis_stills_left_out": roll_no_still,
             "roll_axis_with_stills": roll_with,
             "n_common_eligible": len(common), "n_still_in_common": len(common) - len(no_still),
+            "n_braking_in_common": sum(1 for r in common if r.get("braking_path")),
         }
         verdicts[label] = primary["passed"]
     passed = [k for k, v in verdicts.items() if v]
@@ -567,9 +570,15 @@ def agreement_models(rows_by_label: dict[str, list[dict]]) -> dict:
     else:
         case = "C"
     return {"case": case, "models": out, "per_model_pass": verdicts,
+            "population_note": "Common eligible clips; braking paths are included in the "
+                               "primary agreement population, and only still pictures are "
+                               "left out. The without-braking rows are a sensitivity. Braking "
+                               "paths remain excluded from the own-mistake count and its "
+                               "chance test.",
             "limits": {"median_gain_difference_max": AGREE_MEDIAN_MAX,
                        "rank_correlation_min": AGREE_RHO_MIN,
                        "still_primary": "left out; with-stills also reported",
+                       "sensitivity": "without braking paths (stills left out)",
                        "roll_axis": "reported separately; combined gain decides the limits"}}
 
 

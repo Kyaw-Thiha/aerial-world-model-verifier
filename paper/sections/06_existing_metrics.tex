@@ -24,7 +24,8 @@ A search through December 2026 found no published check of drone tilt against pa
 \paragraph{Baseline comparison on H04.}
 Table~\ref{tab:t5auroc} and Fig.~\ref{fig:t5auroc} compare the gain with existing scores on the
 clean H04 known-answer clips at the primary 240\,px focal. Each arm has 72 clips over 20 paths
-(69 clips over 19 paths for the roll rows); AUROC is oriented so that higher means more likely
+(69 clips over 19 paths for the roll rows); AUROC (area under the receiver operating
+characteristic curve; 0.5 is chance) is oriented so that higher means more likely
 correct, with path-clustered bootstrap intervals (5,000 resamples, seed 1). Command-following
 scores do not separate the arms: rotation error against the commanded attitude gives AUROC 0.415
 [0.342, 0.488] for level and 0.405 [0.344, 0.457] for mirrored roll, and camera-path AUC@30
@@ -78,6 +79,27 @@ are post hoc. Dotted line is AUROC 0.5.}
 \label{fig:t5auroc}
 \end{figure}
 
+\paragraph{Why the scaled error tracks the gain, and where it differs.}
+Let $R$ and $S$ be the mean-removed required and shown lean, stacked over both axes and all
+frames, and let $d = S - R$. The gain is the projection $g = \langle R,S\rangle/\langle
+R,R\rangle$, and the scaled error is $E = \|d\|/\|R\|$. Then
+\begin{equation}
+  E^2 = \frac{\|S-R\|^2}{\|R\|^2}
+      = (1-g)^2 + \frac{\|S-gR\|^2}{\|R\|^2}.
+  \label{eq:scaled-error}
+\end{equation}
+The first term is wrong size or sign of tilt along the required direction. The second is shown
+tilt in a direction the commanded path does not require. If the shown tilt lies along the
+required tilt ($S \approx gR$), $E = |1-g|$ and the two scores order clips alike. They differ
+when the camera shows extra tilt off the path: that component is orthogonal to $R$, so it leaves
+the gain unchanged, but it raises $E$. On the 72 eligible correct H04 clips at 240\,px, using
+reader leans, the median gain is 0.870, the median scaled error is 0.733 and the median $|1-g|$
+is 0.302; the median share of squared scaled error from the first term is 0.196, so about 0.804
+comes from shown tilt not explained by the path. This is why the scaled error still separates
+level from correct clips through its first term, but ranks noisy correct clips worse than the
+gain does: the gain ignores tilt off the path by construction. The scaled-error rows were tried
+after seeing the other results and are post hoc, not pre-registered.
+
 \paragraph{Post hoc tilt-only rivals and 90-degree sensitivity.}
 The tilt-only rivals marked post hoc in Table~\ref{tab:t5auroc} remove yaw drift and the
 camera's level-start offset, and divide the offset-removed RMS lean error by the required lean
@@ -94,16 +116,6 @@ row and the corresponding primary gain row are negative with intervals below zer
 bound $-0.014$), and every primary paired difference remains negative at both focals. Both the
 required-attitude comparison and the scoring therefore matter, and the gain is the best of the
 ways tried; the tilt-only rows are post hoc.
-
-\paragraph{T01 accept/reject counts.}
-On the 105 common eligible T01 clips (33 paths; secondary because of the command fault),
-rotation error against the command accepts while the reader gain rejects 17 clips, and rejects
-while the gain accepts 23 (both accept 59, both reject 6); using frames 12--78 gives 21, 20, 62
-and 2. The camera-path translation rule $1-\mathrm{AUC@30}_{\text{trans}} \le 0.29$ accepts 0 of
-105 clips while the reader gain accepts 82 (5, 82, 0 and 18 on frames 12--78), because DPVO
-translation AUC on these short hover-start clips is low. Command-following scores are distorted
-by the yaw flip, so we report T01 as a count comparison, not a pass/fail claim; the clean H04
-verdict carries the claim.
 
 On the earlier 25-path set, R2 reported that the trajectory-adherence baseline accepted 19 of 21
 measurable SolarWM/SANA clips, and that 16 of those 19 failed the tilt acceptance band under the

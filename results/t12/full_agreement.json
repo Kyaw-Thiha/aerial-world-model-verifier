@@ -114,5 +114,69 @@
    "roll_axis": "reported separately; combined gain decides the limits"
   }
  },
- "other_picture": null
+ "other_picture": {
+  "case": "C",
+  "models": {
+   "solarwm_other_picture": {
+    "primary_stills_left_out": {
+     "n_clips": 25,
+     "median_reader": 0.5607005848928656,
+     "median_cam": 0.6505094975092736,
+     "median_abs_diff": 0.089808912616408,
+     "spearman": 0.43461538461538457,
+     "passed": false,
+     "limits": {
+      "median_diff_max": 0.15,
+      "spearman_min": 0.5
+     }
+    },
+    "with_stills": {
+     "n_clips": 25,
+     "median_reader": 0.5607005848928656,
+     "median_cam": 0.6505094975092736,
+     "median_abs_diff": 0.089808912616408,
+     "spearman": 0.43461538461538457,
+     "passed": false
+    },
+    "without_braking_stills_left_out": {
+     "n_clips": 22,
+     "median_reader": 0.5531218621274481,
+     "median_cam": 0.6694731610517652,
+     "median_abs_diff": 0.11635129892431717,
+     "spearman": 0.5245623941276115,
+     "passed": true
+    },
+    "roll_axis_stills_left_out": {
+     "n_clips": 22,
+     "median_reader": 0.4708702537998346,
+     "median_cam": 0.517812738386497,
+     "median_abs_diff": 0.04694248458666239,
+     "spearman": 0.39582156973461324,
+     "passed": false
+    },
+    "roll_axis_with_stills": {
+     "n_clips": 22,
+     "median_reader": 0.4708702537998346,
+     "median_cam": 0.517812738386497,
+     "median_abs_diff": 0.04694248458666239,
+     "spearman": 0.39582156973461324,
+     "passed": false
+    },
+    "n_common_eligible": 25,
+    "n_still_in_common": 0,
+    "n_braking_in_common": 3
+   }
+  },
+  "per_model_pass": {
+   "solarwm_other_picture": false
+  },
+  "population_note": "Common eligible clips; braking paths are included in the primary agreement population, and only still pictures are left out. The without-braking rows are a sensitivity. Braking paths remain excluded from the own-mistake count and its chance test.",
+  "limits": {
+   "median_gain_difference_max": 0.15,
+   "rank_correlation_min": 0.5,
+   "still_primary": "left out; with-stills also reported",
+   "sensitivity": "without braking paths (stills left out)",
+   "roll_axis": "reported separately; combined gain decides the limits"
+  }
+ }
 }
