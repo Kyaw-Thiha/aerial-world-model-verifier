@@ -166,3 +166,65 @@ heldout_run:
     - "results/t6/heldout_by_scene.csv (per condition and scene_seed counts out of eligible)"
     - "results/t6/heldout_rule_choice.json (chosen rule, counts, balanced accuracy over primary conditions, bootstrap intervals, inputs read)"
     - "reports/T6_heldout_final.md"
+
+# ------------------------------------------------------------------ amendment 1 (2026-12-26)
+amendment_1:
+  date: 2026-12-26
+  amends: configs/t6_heldout_prereg.yaml
+  status: "amendment written before the held-out run; nothing above this section is changed"
+  written_after: >
+    The development rule choice was computed on the 200 development clips only
+    (results/t6/rule_choice.json, reports/T6_rule_choice_dev.md).  No held-out score was
+    computed or opened for this amendment.  The 100 held-out simulated clips were scored
+    once before, on 23 November, with an earlier evaluation (report G07). That report
+    and its numbers are in this repository; they were not used to write this amendment.
+  rule:
+    chosen: "A"
+    unchanged: >
+      Rule A stays: a clip is accepted when it is eligible by the same T01 whole-clip rule as
+      selection.eligibility (experiments/t3_common.py::score) and its combined gain from
+      experiments/t3_common.py::score is within [0.5, 1.5], inclusive of both bounds.  Rule B
+      is not used on the held-out run.
+    mirrored_exclusion: >
+      Mirrored clips whose commanded path needs no roll are left out of the mirrored primary
+      set: those whose required roll lean has a standard deviation under 2 degrees.  This is
+      decided from the required lean only, as degrees(std(required lean axis 1)) computed over
+      the finite rows experiments/t3_common.py::score uses (rows where every required and shown
+      lean component is finite), with the same numpy std (ddof = 0) as score()'s axis test.
+    mirrored_both_versions: >
+      Report how many mirrored clips are left out, and report the mirrored result both on the
+      primary set that leaves them out and with them included.  The primary set is the one
+      used in the three primary rates; the included version is reported beside it.
+  denominators:
+    three_rates: >
+      Three rates over eligible clips: correct accepted (eligible feasible clips accepted),
+      tilt removed caught (eligible tilt_removed clips rejected), mirrored caught (eligible
+      mirrored_roll clips rejected on the mirrored primary set that leaves out clips whose
+      required roll lean std is under 2 degrees, as defined above).  Ineligible clips of every
+      condition are counted and excluded from all denominators.
+    mirrored_versions: >
+      The mirrored caught rate is reported on the primary set and, alongside it, with the
+      left-out clips included.  Scene-cluster bootstrap intervals are computed for both.
+    other_conditions: >
+      All eligible clips of the other conditions (tilt_scaled, partial, thrust_limit) are
+      reported descriptively; nothing about them enters the three primary rates.
+  what_had_been_seen:
+    development_only: >
+      Development results only: on the 200 development clips rule A gave eligible feasible
+      accepted 21/24, eligible tilt_removed rejected 10/10 (caught 10 of 10), eligible
+      mirrored_roll rejected 5/8 (caught 5 of 8, missed 3 of 8).  All 3 of the 3 development
+      mirrored misses were straight braking (accel_brake paths whose required roll spread is
+      under 2 degrees).  Descriptive conditions on development: tilt_scaled accepted 9/10,
+      partial accepted 4/6, thrust_limit 0 eligible of 13.  No held-out result was seen.
+  reading_table_md: |
+    | Result | Meaning | Next |
+    |---|---|---|
+    | All three at least 80%, each with 5 or more clips | The rule holds | It's a main result in the draft |
+    | Any rate from 60 to 80% | Holds in part | Report all three, and name the weak one in the abstract and limits |
+    | Any rate under 60% | The rule fails there | Report it as a failure. The paper offers the gain as a score, and drops the accept or reject rule |
+    | Fewer than 5 eligible clips in a group | Too few to say | Report counts only for that group |
+  reading_application: >
+    The reading table above is applied as written to the three primary rates over eligible
+    clips, with the mirrored caught rate taken on the primary set that leaves out no-roll
+    mirrored clips.  The mirrored caught rate with the left-out clips included is reported
+    beside it.  Change nothing after seeing the held-out result.
