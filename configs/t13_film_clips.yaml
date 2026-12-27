@@ -1,0 +1,201 @@
+# T13 step 8: clips for the night 3 film and video page, chosen by rule from
+# results/t13/test/versions.csv before any test video was rendered or watched.
+version: 1
+date: '2026-12-27'
+source: results/t13/test/versions.csv
+rule_film: From results/t13/test/versions.csv, part A, correct flights only. For each model and each medium
+  test path, skip the path if the frozen check wrongly rejects its size 0 clip; otherwise take the smallest
+  error size the frozen check caught on that path, or 'over 10' if it caught none. The median of those
+  sizes over the model's remaining medium paths is the middle. The chosen path is the one whose size is
+  closest to the middle, ties by path name. Chapter 3 uses SolarWM's chosen path at 0, 2, 5 and 10 degrees;
+  if the SANA-WM chosen path differs it is shown at 0 and 10 degrees too. Chapter 4 uses the same path
+  when its testB none and mirrored clips exist, otherwise the first medium path by name of that model
+  that has both. Chapter 6 takes one miss as the first 10 degree clip missed on a correct flight, and
+  one false rejection as the first correct flight wrongly rejected at size 0, both ordered by model (SolarWM
+  first) then path name.
+rule_extra: 'For the video page, up to 12 more clips: medium and steep correct part A paths not already
+  used in the film, round robin over four groups (SolarWM medium, SolarWM steep, SANA-WM medium, SANA-WM
+  steep), each group in path name order. For each path take the clip at the smallest error size the frozen
+  check caught, or the 10 degree clip if it caught none. The film and extra lists together stay within
+  24 videos.'
+tests:
+  chapter3:
+    solarwm:
+      path: m3
+      picture: p12
+      clip_id: m3__p12__correct
+      sizes:
+      - 0.0
+      - 2.0
+      - 5.0
+      - 10.0
+      levels:
+      - zero_0
+      - little_2
+      - little_5
+      - little_10
+  chapter4:
+    solarwm:
+      path: m1
+      picture: p08
+      same_as_chosen_path: false
+      none:
+        clip_id: m1__p08__none
+        level: zero_0
+      mirrored:
+        clip_id: m1__p08__mirrored
+        level: zero_0
+    sana:
+      path: m1
+      picture: p08
+      same_as_chosen_path: false
+      none:
+        clip_id: m1__p08__none
+        level: zero_0
+      mirrored:
+        clip_id: m1__p08__mirrored
+        level: zero_0
+  chapter6:
+    miss:
+      model: solarwm
+      path: m7
+      picture: p04
+      clip_id: m7__p04__correct
+      tilt_group: medium
+      level: little_10
+      size_deg: 10.0
+    false_rejection:
+      model: solarwm
+      path: g1
+      picture: p03
+      clip_id: g1__p03__correct
+      tilt_group: gentle
+      level: zero_0
+      size_deg: 0.0
+  extra:
+  - model: solarwm
+    path: m2
+    picture: p10
+    clip_id: m2__p10__correct
+    tilt_group: medium
+    level: much_1
+    size_deg: 1.0
+    smallest_caught_deg: 1.0
+  - model: solarwm
+    path: s1
+    picture: p12
+    clip_id: s1__p12__correct
+    tilt_group: steep
+    level: little_10
+    size_deg: 10.0
+    smallest_caught_deg: over 10
+  - model: sana
+    path: m5
+    picture: p17
+    clip_id: m5__p17__correct
+    tilt_group: medium
+    level: little_5
+    size_deg: 5.0
+    smallest_caught_deg: 5.0
+  - model: sana
+    path: s3
+    picture: p17
+    clip_id: s3__p17__correct
+    tilt_group: steep
+    level: little_7.5
+    size_deg: 7.5
+    smallest_caught_deg: 7.5
+  - model: solarwm
+    path: m4
+    picture: p16
+    clip_id: m4__p16__correct
+    tilt_group: medium
+    level: much_1
+    size_deg: 1.0
+    smallest_caught_deg: 1.0
+  - model: solarwm
+    path: s2
+    picture: p16
+    clip_id: s2__p16__correct
+    tilt_group: steep
+    level: much_1
+    size_deg: 1.0
+    smallest_caught_deg: 1.0
+  - model: sana
+    path: m7
+    picture: p04
+    clip_id: m7__p04__correct
+    tilt_group: medium
+    level: little_10
+    size_deg: 10.0
+    smallest_caught_deg: 10.0
+  - model: sana
+    path: s5
+    picture: p04
+    clip_id: s5__p04__correct
+    tilt_group: steep
+    level: little_5
+    size_deg: 5.0
+    smallest_caught_deg: 5.0
+  - model: solarwm
+    path: m6
+    picture: p03
+    clip_id: m6__p03__correct
+    tilt_group: medium
+    level: much_10
+    size_deg: 10.0
+    smallest_caught_deg: 10.0
+  - model: solarwm
+    path: s3
+    picture: p17
+    clip_id: s3__p17__correct
+    tilt_group: steep
+    level: little_10
+    size_deg: 10.0
+    smallest_caught_deg: 10.0
+  - model: sana
+    path: s7
+    picture: p08
+    clip_id: s7__p08__correct
+    tilt_group: steep
+    level: little_7.5
+    size_deg: 7.5
+    smallest_caught_deg: 7.5
+  - model: solarwm
+    path: m8
+    picture: p05
+    clip_id: m8__p05__correct
+    tilt_group: medium
+    level: much_3
+    size_deg: 3.0
+    smallest_caught_deg: 3.0
+chosen_by_model:
+  solarwm:
+    path: m3
+    picture: p12
+    clip_id: m3__p12__correct
+    kind: little
+    smallest_caught_deg: 5.0
+    middle_deg: 4.0
+    paths_used_for_median:
+      m3: 5.0
+      m4: 1.0
+      m6: 10.0
+      m8: 3.0
+    paths_skipped_wrongly_rejected_at_0:
+    - m1
+    - m2
+    - m7
+  sana:
+    path: m3
+    picture: p12
+    clip_id: m3__p12__correct
+    kind: little
+    smallest_caught_deg: 5.0
+    middle_deg: 5.0
+    paths_used_for_median:
+      m1: 3.0
+      m3: 5.0
+      m5: 5.0
+      m7: 10.0
+    paths_skipped_wrongly_rejected_at_0: []
