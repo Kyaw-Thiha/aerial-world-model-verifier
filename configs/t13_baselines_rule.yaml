@@ -146,3 +146,54 @@ amendment_1:
   date: 2026-12-27
   change: "wording of the limit direction only (smallest upper or largest lower threshold); the rule floor(0.05 n) is the same"
   seen_before: "development camera-path scores only; no test clip"
+
+amendment_2:
+  date: 2026-12-27
+  seen_before: >
+    The frozen test's own result only: results/t13/test/summary.json and versions.csv,
+    written by experiments/t13_test.py. No baseline score (camera-path or MUSIQ) had been
+    computed on any test version before this amendment.
+  reason: >
+    The coordinator asked for our frozen check to be shown in the same tables for a fair
+    side-by-side comparison, with one row per score since camera_runs is 1, and with the
+    medium+steep and per-model views needed by the frozen reading rules.
+  changes:
+    frozen_check_rows: >
+      Add our frozen check S3 to the same tables as score frozen_check, marked in the
+      report "descriptive, not the frozen result". Its statistic is the whole-input S3 gain
+      s3_gain_whole (the frozen check's statistic, reader_input whole). Under the
+      dev_calibrated limit source its limit is the frozen two-sided band m +/- w from
+      configs/t13_test_frozen.yaml (m = 0.8104684988368249, w = 0.2600507310152309; reject
+      when |stat - m| > w, missing rejects at size 0 only). Under the test_own limit source
+      (test only) its generous limit (b) is fitted on the test's own size-0 correct flights
+      exactly as for the other scores: median of the finite s3_gain_whole values of those
+      flights, width = smallest symmetric width about that median that rejects at most
+      floor(0.05 * n) of those flights; missing values count as rejected and use up the
+      budget (the same band rule as experiments/t13_score.py::_band). The descriptive rows
+      do not change or replace the frozen test result.
+    single_camera_mode: >
+      configs/t13_test_frozen.yaml has camera_runs = 1, so seed_0 and frozen_runs are
+      identical. Show one row per score in the tables (run_mode seed_0); do not duplicate the
+      tables for frozen_runs. The single camera-path row is still marked seed_0.
+    drop_required_rotation: >
+      Drop rot_error_required from the tables: these are correct flights and it equals
+      rot_error_command. State in one line in the report that it was dropped because the
+      two are identical here.
+    populations: >
+      In addition to all correct versions, produce the same tables for two populations:
+      (1) medium+steep together, tilt_group in {medium, steep}; and (2) each model alone
+      (solarwm, then sana) over all tilt groups. Populations do not mix: all, medium_steep,
+      solarwm, sana. Every population uses the same scores, limit sources and statistics;
+      the frozen check uses the same fitted band as defined above.
+    dev_full: >
+      The earlier results/t13/baselines/dev run had no MUSIQ readings. The complete development
+      run (with MUSIQ) is written to results/t13/baselines/dev_full and is the development
+      result used in the report; baselines/dev remains as written and is not used.
+    musiq_versions: >
+      MUSIQ on re-tilted correct versions comes from the launched remote/t13_vquality.py
+      job, volume /r/t13/quality_v/<job>/, where <job> is dev or testA, pulled locally to
+      results/t13/quality_v/<job>/. Readings missing after the pull keep the missing-reading
+      convention (rejected at size 0, missed at error sizes).
+  limit_sources:
+    dev_calibrated: "same development fit as before (development zero-size correct flights, at most floor(5%) rejected); for frozen_check this is the frozen m +/- w band"
+    test_own: "test's own zero-size correct flights, test run only; for frozen_check the median +/- smallest width band defined above"
