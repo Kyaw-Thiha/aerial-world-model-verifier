@@ -61,6 +61,29 @@ def _split(items: list, shards: int) -> list[list]:
     return [items[k::shards] for k in range(shards) if items[k::shards]]
 
 
+def _parse_seeds(seeds) -> list[int]:
+    """Parse a comma list (or sequence) of non-negative seeds; default is [0]."""
+    if seeds is None:
+        raw = []
+    elif isinstance(seeds, str):
+        raw = [s.strip() for s in seeds.split(",") if s.strip()]
+    else:
+        raw = list(seeds)
+    out: list[int] = []
+    for s in raw:
+        v = int(s)
+        if v < 0:
+            raise ValueError(f"seeds must be non-negative, got {v}")
+        if v not in out:
+            out.append(v)
+    return out or [0]
+
+
+def _npz_name(model: str, tag: str, clip_id: str, level: str, seed: int) -> str:
+    suffix = "" if int(seed) == 0 else f"__r{int(seed)}"
+    return f"{model}__{tag}__{clip_id}__{level}{suffix}.npz"
+
+
 def _vol_root(name: str) -> Path:
     name = str(name or "r").strip("/").lower()
     return Path(N_DATA) if name in ("n", "n-data") else Path(T_DATA)
@@ -73,7 +96,7 @@ def _mp4_path(job: dict) -> Path:
 
 
 def _run_dpvo(frames, intr: tuple[float, float, float, float], fps: float, unit: str,
-              kind: str) -> dict:
+              kind: str, seed: int = 0) -> dict:
     """Run DPVO over a list of grey numpy frames; return camera-to-world poses."""
     import random
     import sys
@@ -81,10 +104,11 @@ def _run_dpvo(frames, intr: tuple[float, float, float, float], fps: float, unit:
     import numpy as np
     import torch
 
-    random.seed(0)
-    np.random.seed(0)
-    torch.manual_seed(0)
-    torch.cuda.manual_seed_all(0)
+    seed = int(seed)
+    random.seed(seed)
+    np.random.seed(seed)
+    torch.manual_seed(seed)
+    torch.cuda.manual_seed_all(seed)
 
     sys.path.insert(0, DPVO_ROOT)
     from dpvo.config import cfg
@@ -132,7 +156,7 @@ def _run_dpvo(frames, intr: tuple[float, float, float, float], fps: float, unit:
 
 @app.function(image=image, volumes={T_DATA: t_vol, N_DATA: n_vol, A_DATA: a_vol},
               gpu="A10", timeout=4 * 3600, max_containers=8)
-def motion_jobs(jobs: list[dict]) -> dict:
+def motion_jobs(jobs: list[dict], seeds: list[int] | None = None) -> dict:
     import time
 
     import cv2
@@ -140,6 +164,7 @@ def motion_jobs(jobs: list[dict]) -> dict:
 
     from src.depicted.retilt import retilt_frames, retilt_maps, safe_crop
 
+    seeds = _parse_seeds(seeds)
     t_start = time.time()
     n_done = n_skipped = n_missing = 0
     skipped_retilt: list = []
@@ -148,9 +173,13 @@ def motion_jobs(jobs: list[dict]) -> dict:
         model, tag, clip_id = job["model"], job["tag"], job["clip_id"]
         out_dir = Path(T_DATA) / "t13" / "motion" / job["job"]
         levels = list(job.get("levels") or ["orig"])
+        files_by_level = {
+            lv: [(s, out_dir / _npz_name(model, tag, clip_id, lv, s)) for s in seeds]
+            for lv in levels
+        }
         todo = [lv for lv in levels
-                if not (out_dir / f"{model}__{tag}__{clip_id}__{lv}.npz").exists()]
-        n_skipped += len(levels) - len(todo)
+                if any(not f.exists() for _, f in files_by_level[lv])]
+        n_skipped += sum(1 for lv in levels for _, f in files_by_level[lv] if f.exists())
         if not todo:
             continue
         mp4 = _mp4_path(job)
@@ -200,26 +229,33 @@ def motion_jobs(jobs: list[dict]) -> dict:
             # principal point sits at the centre of the full level frame / crop
             intr = (f_px, f_px, w_l / 2.0, h_l / 2.0)
             grey = [cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY) for fr in lvl]
-            rec = _run_dpvo(grey, intr, fps, f"{model}/{tag}/{clip_id}/{level}",
-                            f"{model}/{tag}")
-            out_file = out_dir / f"{model}__{tag}__{clip_id}__{level}.npz"
-            tmp = out_file.with_suffix(".tmp.npz")
-            np.savez_compressed(tmp, c2w=rec["c2w"], t=rec["t"],
-                                n_input=rec["n_input"], n_pose=rec["n_pose"],
-                                fps=rec["fps"])
-            tmp.replace(out_file)
-            n_done += 1
-            print(clip_id, level, rec["wall_s"], n_done, flush=True)
+            for seed, out_file in files_by_level[level]:
+                if out_file.exists():
+                    continue
+                rec = _run_dpvo(grey, intr, fps, f"{model}/{tag}/{clip_id}/{level}",
+                                f"{model}/{tag}", seed=seed)
+                tmp = out_file.with_suffix(".tmp.npz")
+                np.savez_compressed(tmp, c2w=rec["c2w"], t=rec["t"],
+                                    n_input=rec["n_input"], n_pose=rec["n_pose"],
+                                    fps=rec["fps"])
+                tmp.replace(out_file)
+                n_done += 1
+                print(clip_id, level, f"seed={seed}", rec["wall_s"], n_done, flush=True)
         t_vol.commit()
-    return {"n_jobs": len(jobs), "n_levels_done": n_done, "n_levels_skipped": n_skipped,
+    return {"n_jobs": len(jobs), "seeds": seeds,
+            "n_levels_done": n_done, "n_levels_skipped": n_skipped,
+            "n_runs_done": n_done, "n_runs_skipped": n_skipped,
             "n_levels_missing_source": n_missing, "skipped_retilt": skipped_retilt,
             "seconds": time.time() - t_start}
 
 
-def _estimate(jobs: list[dict]) -> dict:
+def _estimate(jobs: list[dict], seeds: list[int] | None = None) -> dict:
+    seed_list = _parse_seeds(seeds)
     level_clips = sum(len(list(job.get("levels") or ["orig"])) for job in jobs)
-    seconds = EST_START_S + level_clips * EST_DPVO_S
-    return {"n_jobs": len(jobs), "level_clips": level_clips,
+    n_runs = level_clips * len(seed_list)
+    seconds = EST_START_S + n_runs * EST_DPVO_S
+    return {"n_jobs": len(jobs), "seeds": seed_list, "level_clips": level_clips,
+            "n_seed_runs": n_runs,
             "frames_per_clip_assumed": 81, "est_seconds": seconds,
             "est_cost_usd": seconds * A10_USD_PER_HOUR / 3600.0,
             "rate_usd_per_hour": A10_USD_PER_HOUR,
@@ -227,18 +263,21 @@ def _estimate(jobs: list[dict]) -> dict:
 
 
 @app.local_entrypoint()
-def main(jobs: str = "", shards: int = 4, dry: bool = False, wait: bool = False):
+def main(jobs: str = "", shards: int = 4, seeds: str = "0", dry: bool = False,
+         wait: bool = False):
     if not jobs:
         raise SystemExit("--jobs is required")
     job_list = json.loads(Path(jobs).read_text())
+    seed_list = _parse_seeds(seeds)
     if dry:
-        info = _estimate(job_list)
+        info = _estimate(job_list, seed_list)
         info["parts"] = [len(p) for p in _split(job_list, shards)]
         print(json.dumps(info, indent=1))
         return
     shards = min(int(shards), 8)
-    calls = [motion_jobs.spawn(part) for part in _split(job_list, shards)]
-    print(json.dumps({"n_jobs": len(job_list), "shards": shards,
+    calls = [motion_jobs.spawn(part, seeds=seed_list)
+             for part in _split(job_list, shards)]
+    print(json.dumps({"n_jobs": len(job_list), "seeds": seed_list, "shards": shards,
                       "call_ids": [c.object_id for c in calls]}, indent=1))
     if wait:
         print(json.dumps([c.get() for c in calls], indent=1))

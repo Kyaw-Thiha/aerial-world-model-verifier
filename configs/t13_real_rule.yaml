@@ -1,0 +1,72 @@
+# T13 Step 6 part C: real UZH-FPV forward flights with measured tilt.
+# Written before any reader or camera-motion reading of these windows existed.
+# The frozen check and limits come from configs/t13_test_frozen.yaml; nothing is refitted.
+version: 1
+date: 2026-12-27
+owner: cw-retilt
+
+words:
+  required_tilt: "peak over the window of the required tilt angle, in degrees"
+  required_lean: >
+    Lean of the thrust axis implied by the measured path, from src/verdict/lean.py::required_lean
+    on the 500 Hz truth table of the sequence, window 0.37 s, polyorder 3, then
+    u = unit(a + g e3 + k_d v) with g = 9.80665 and k_d = 0.295 (the project's frozen drag for
+    real UZH flights, as in experiments/q2_start_sensitivity.py::uzh_sequence and Track E),
+    rotated to the yaw frame and sampled at the frame times t_unix - gt_t0.
+  tilt_error: "the largest angle over the 81 frames between the shown and the required tilt, in degrees"
+  spread: "principal spread of required lean in degrees: sqrt of the largest eigenvalue of its covariance, as in tests and experiments/t13_test.py"
+  start_attitude: >
+    the measured truth attitude of the first frame of the window (world up in camera from truth
+    R_bw and the clip's own R_cb), used as the start of camera motion.
+
+inputs:
+  flights: >
+    all nine forward-rig UZH-FPV sequences in src/depicted/uzh.py: indoor_forward_3, 5, 6, 7, 9,
+    10 and outdoor_forward_1, 3, 5.
+  frames: "data/n01/uzh_frames/<sequence>/NNNNN.png, 640x480 greyscale pinhole, frame k is truth row k"
+  truth: "data/uzh/<sequence>/truth.npz (t_unix, frame quat, 500 Hz gt) and meta.json"
+  mount: "the sequence's published R_cb from meta.json (kalibr_imu_cam0.T_cam_imu, transposed), used everywhere: re-tilt maps, reader lean, camera lean"
+  focal_px: "meta.json intrinsics_pinhole.fx"
+  fps: "meta.json fps_measured (about 15.07)"
+
+windows:
+  length_frames: 81
+  overlap: none
+  starts: "0, 81, 162, ... while start + 81 <= number of frames"
+  eligible: >
+    a window is eligible when its peak required tilt is between 5 and 30 degrees (inclusive) and
+    its required-lean spread is at least 2 degrees; all 81 frames must have finite required lean.
+  choice: >
+    per flight, sort the eligible windows by spread descending, ties by start frame ascending;
+    keep at most the first 2. The sorted window list is all kept windows ordered by (sequence
+    name, start frame).
+
+errors:
+  sizes_deg: [0, 2, 5, 10]
+  kind: >
+    alternate over the sorted window list: even positions (0, 2, ...) get too little tilt
+    (little_E) and odd positions get too much tilt (much_E). Size 0 is zero_0 for every window.
+  tool: "src/depicted/retilt.py::retilt_maps with the clip's R_cb; every size, zero included, goes through the same blur, warp and centred crop"
+
+check:
+  rule: >
+    the frozen check, its limits and its reader input are read from configs/t13_test_frozen.yaml
+    (keys check, limits, reader_input, camera_runs). Nothing is refitted. S0 (reader gain with
+    the centre crop, limits 0.5 to 1.5) is shown beside every table.
+  series: >
+    reader lean from GeoCalib gravity with the clip's own R_cb; camera lean from DPVO poses
+    propagated from the measured start attitude with the clip's own R_cb; when the frozen check
+    uses camera_runs (S3m), take the per-frame median over those runs as in experiments/t13_score.py.
+  tables: >
+    as in part A, rows gentle (5 to 10 degrees), medium (10 to 20), steep (20 to 30) and all,
+    columns error sizes 0, 2, 5, 10, caught / total, wrongly rejected at 0, and the smallest
+    error caught in 80% of windows, with 95% intervals from resampling windows. S0 is shown
+    beside the frozen check. Also reported: the measured-attitude gain against the required lean
+    for every window (how correct the real flight is in the first place), and a per-flight table.
+  missing_reading: "as in the frozen test: a version with no usable reading counts as rejected at size 0 and as missed at any other size"
+
+compute:
+  jobs:
+    - "real_read.json for remote/t13_read.py, with an optional R_cb per job"
+    - "real_motion.json for remote/t13_motion.py, with an optional R_cb per job"
+  volume_path: "/t13/real/clips/<window_id>/clip.mp4 on awmv-t-results"

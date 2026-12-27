@@ -1,0 +1,362 @@
+{
+ "rule": "configs/t13_pilot.yaml",
+ "thresholds": {
+  "heading_max_deg": 15.0,
+  "musiq_ratio_min": 0.7,
+  "musiq_step_rise": 5.0,
+  "model_pass_dev_pictures": 2
+ },
+ "clips": [
+  {
+   "model": "solarwm",
+   "tag": "pilot",
+   "clip_id": "s_8__p01__correct",
+   "path": "s_8",
+   "picture": "p01",
+   "split": "dev",
+   "greyscale": false,
+   "steps": 4,
+   "still": false,
+   "heading_err_deg": 0.9015979262169047,
+   "musiq_last_s": 71.7874755859375,
+   "musiq_start": 65.69287109375,
+   "musiq_ratio": 1.0927742141683825,
+   "pass_not_still": true,
+   "pass_heading": true,
+   "pass_quality": true,
+   "missing": [],
+   "pass_all": true
+  },
+  {
+   "model": "solarwm",
+   "tag": "pilot",
+   "clip_id": "s_8__p06__correct",
+   "path": "s_8",
+   "picture": "p06",
+   "split": "dev",
+   "greyscale": false,
+   "steps": 4,
+   "still": false,
+   "heading_err_deg": 0.6811261065705345,
+   "musiq_last_s": 67.76187133789062,
+   "musiq_start": 67.38333129882812,
+   "musiq_ratio": 1.0056177103708894,
+   "pass_not_still": true,
+   "pass_heading": true,
+   "pass_quality": true,
+   "missing": [],
+   "pass_all": true
+  },
+  {
+   "model": "solarwm",
+   "tag": "pilot",
+   "clip_id": "s_8__p13__correct",
+   "path": "s_8",
+   "picture": "p13",
+   "split": "dev",
+   "greyscale": false,
+   "steps": 4,
+   "still": false,
+   "heading_err_deg": 13.178486581594978,
+   "musiq_last_s": 56.37543487548828,
+   "musiq_start": 69.43284606933594,
+   "musiq_ratio": 0.8119418699788215,
+   "pass_not_still": true,
+   "pass_heading": true,
+   "pass_quality": true,
+   "missing": [],
+   "pass_all": true
+  },
+  {
+   "model": "sana",
+   "tag": "pilot",
+   "clip_id": "s_8__p01__correct",
+   "path": "s_8",
+   "picture": "p01",
+   "split": "dev",
+   "greyscale": false,
+   "steps": 20,
+   "still": false,
+   "heading_err_deg": 11.627045995581677,
+   "musiq_last_s": 74.43858337402344,
+   "musiq_start": 67.73993682861328,
+   "musiq_ratio": 1.098887699915608,
+   "pass_not_still": true,
+   "pass_heading": true,
+   "pass_quality": true,
+   "missing": [],
+   "pass_all": true
+  },
+  {
+   "model": "sana",
+   "tag": "pilot",
+   "clip_id": "s_8__p06__correct",
+   "path": "s_8",
+   "picture": "p06",
+   "split": "dev",
+   "greyscale": false,
+   "steps": 20,
+   "still": false,
+   "heading_err_deg": 2.8919015570499997,
+   "musiq_last_s": 65.98812866210938,
+   "musiq_start": 70.18960571289062,
+   "musiq_ratio": 0.9401410364382539,
+   "pass_not_still": true,
+   "pass_heading": true,
+   "pass_quality": true,
+   "missing": [],
+   "pass_all": true
+  },
+  {
+   "model": "sana",
+   "tag": "pilot",
+   "clip_id": "s_8__p13__correct",
+   "path": "s_8",
+   "picture": "p13",
+   "split": "dev",
+   "greyscale": false,
+   "steps": 20,
+   "still": false,
+   "heading_err_deg": 4.14104726368544,
+   "musiq_last_s": NaN,
+   "musiq_start": NaN,
+   "musiq_ratio": NaN,
+   "pass_not_still": true,
+   "pass_heading": true,
+   "pass_quality": false,
+   "missing": [
+    "quality"
+   ],
+   "pass_all": false
+  },
+  {
+   "model": "solarwm",
+   "tag": "pilot",
+   "clip_id": "s_8__uzh02__correct",
+   "path": "s_8",
+   "picture": "uzh02",
+   "split": "uzh",
+   "greyscale": true,
+   "steps": 4,
+   "still": false,
+   "heading_err_deg": 2.2494331688499525,
+   "musiq_last_s": 23.58983612060547,
+   "musiq_start": 36.0722770690918,
+   "musiq_ratio": 0.6539602719124766,
+   "pass_not_still": true,
+   "pass_heading": true,
+   "pass_quality": false,
+   "missing": [],
+   "pass_all": false
+  },
+  {
+   "model": "sana",
+   "tag": "pilot",
+   "clip_id": "s_8__uzh02__correct",
+   "path": "s_8",
+   "picture": "uzh02",
+   "split": "uzh",
+   "greyscale": true,
+   "steps": 20,
+   "still": false,
+   "heading_err_deg": 6.4303882177542135,
+   "musiq_last_s": 32.4626522064209,
+   "musiq_start": 30.08519744873047,
+   "musiq_ratio": 1.0790240702837983,
+   "pass_not_still": true,
+   "pass_heading": true,
+   "pass_quality": true,
+   "missing": [],
+   "pass_all": true
+  },
+  {
+   "model": "sana",
+   "tag": "pilot_steps40",
+   "clip_id": "s_8__p01__correct",
+   "path": "s_8",
+   "picture": "p01",
+   "split": "dev",
+   "greyscale": false,
+   "steps": 40,
+   "still": false,
+   "heading_err_deg": 19.477309330725774,
+   "musiq_last_s": 74.11465835571289,
+   "musiq_start": 67.73993682861328,
+   "musiq_ratio": 1.094105808560585,
+   "pass_not_still": true,
+   "pass_heading": false,
+   "pass_quality": true,
+   "missing": [],
+   "pass_all": false
+  }
+ ],
+ "verdict": {
+  "solarwm": {
+   "dev_pictures": [
+    "p01",
+    "p06",
+    "p13"
+   ],
+   "n_dev": 3,
+   "passed_pictures": [
+    "p01",
+    "p06",
+    "p13"
+   ],
+   "n_passed": 3,
+   "model_passes": true,
+   "picture_pass": {
+    "p01": true,
+    "p06": true,
+    "p13": true
+   },
+   "missing": {}
+  },
+  "sana": {
+   "dev_pictures": [
+    "p01",
+    "p06",
+    "p13"
+   ],
+   "n_dev": 3,
+   "passed_pictures": [
+    "p01",
+    "p06"
+   ],
+   "n_passed": 2,
+   "model_passes": true,
+   "picture_pass": {
+    "p01": true,
+    "p06": true,
+    "p13": false
+   },
+   "missing": {
+    "p13": [
+     "quality"
+    ]
+   }
+  }
+ },
+ "step_comparison": {
+  "pairs": [
+   {
+    "model": "sana",
+    "picture": "p01",
+    "default_tag": "pilot",
+    "default_steps": 20,
+    "more_tag": "pilot_steps40",
+    "more_steps": 40,
+    "default_musiq_last_s": 74.43858337402344,
+    "more_musiq_last_s": 74.11465835571289,
+    "diff_musiq_last_s": -0.3239250183105469,
+    "more_heading_err_deg": 19.477309330725774,
+    "heading_within_15": false,
+    "complete": true,
+    "missing": []
+   }
+  ],
+  "per_model": {
+   "solarwm": {
+    "supported": false,
+    "n_pairs": 0,
+    "note": "SolarWM release supports 4 steps only (no pilot_steps8)"
+   },
+   "sana": {
+    "supported": true,
+    "n_pairs": 1,
+    "n_complete": 1,
+    "median_diff_musiq_last_s": -0.3239250183105469,
+    "max_heading_err_deg": 19.477309330725774,
+    "heading_within_15": false
+   }
+  },
+  "unsupported_models": {
+   "solarwm": "no pilot_steps8: SolarWM release supports 4 steps only"
+  },
+  "n_pairs": 1,
+  "n_complete": 1,
+  "complete": true,
+  "median_diff_musiq_last_s": -0.3239250183105469,
+  "musiq_rise_at_least_5": false,
+  "heading_within_15": false,
+  "rule_pass_excluding_money": false,
+  "money_condition": "step 6 must fit the money; not evaluated here"
+ },
+ "greyscale_comparison": {
+  "solarwm": {
+   "greyscale_pictures": [
+    "uzh02"
+   ],
+   "criteria": {
+    "not_still": {
+     "greyscale_pass": true,
+     "colour_pass_count": 3,
+     "colour_total": 3,
+     "colour_any_pass": true,
+     "colour_all_pass": true,
+     "clearly_worse": false
+    },
+    "heading": {
+     "greyscale_pass": true,
+     "colour_pass_count": 3,
+     "colour_total": 3,
+     "colour_any_pass": true,
+     "colour_all_pass": true,
+     "clearly_worse": false
+    },
+    "quality": {
+     "greyscale_pass": false,
+     "colour_pass_count": 3,
+     "colour_total": 3,
+     "colour_any_pass": true,
+     "colour_all_pass": true,
+     "clearly_worse": true
+    }
+   },
+   "greyscale_available": true,
+   "clearly_worse": true,
+   "uzh_can_join_test": false
+  },
+  "sana": {
+   "greyscale_pictures": [
+    "uzh02"
+   ],
+   "criteria": {
+    "not_still": {
+     "greyscale_pass": true,
+     "colour_pass_count": 3,
+     "colour_total": 3,
+     "colour_any_pass": true,
+     "colour_all_pass": true,
+     "clearly_worse": false
+    },
+    "heading": {
+     "greyscale_pass": true,
+     "colour_pass_count": 3,
+     "colour_total": 3,
+     "colour_any_pass": true,
+     "colour_all_pass": true,
+     "clearly_worse": false
+    },
+    "quality": {
+     "greyscale_pass": true,
+     "colour_pass_count": 2,
+     "colour_total": 2,
+     "colour_any_pass": true,
+     "colour_all_pass": true,
+     "clearly_worse": false
+    }
+   },
+   "greyscale_available": true,
+   "clearly_worse": false,
+   "uzh_can_join_test": true
+  }
+ },
+ "missing": {
+  "expected_clips": [],
+  "motion": [],
+  "quality": [
+   "sana/pilot/s_8__p13__correct"
+  ]
+ }
+}

@@ -130,7 +130,11 @@ def main(argv: list[str] | None = None) -> int:
                     continue
                 if args.model and parts[0] != args.model:
                     continue
-                rel = entry.path[len(f"/t13/{kind}/"):]
+                rel_path = entry.path.lstrip("/")
+                prefix = f"t13/{kind}/"
+                if not rel_path.startswith(prefix):
+                    raise SystemExit(f"unexpected {kind} path {entry.path!r}")
+                rel = rel_path[len(prefix):]
                 tasks.append((entry.path, local_root / rel))
 
     if "quality" in what:
