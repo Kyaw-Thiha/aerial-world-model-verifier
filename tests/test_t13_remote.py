@@ -50,6 +50,25 @@ def test_source_path_resolution_by_volume():
         assert str(mod._mp4_path(single)).endswith("/n-data/gen/videos/h04_clip.mp4")
 
 
+def test_seed_list_and_output_names():
+    motion_mod = _load("t13_motion")
+    assert motion_mod._parse_seeds(None) == [0]
+    assert motion_mod._parse_seeds("0") == [0]
+    assert motion_mod._parse_seeds("1,2") == [1, 2]
+    assert motion_mod._parse_seeds("2, 1,2") == [2, 1]
+    assert motion_mod._parse_seeds([2, 2, 3]) == [2, 3]
+    try:
+        motion_mod._parse_seeds("-1")
+    except ValueError:
+        pass
+    else:
+        raise AssertionError("negative seed must raise")
+    base = motion_mod._npz_name("solarwm", "t12f_own_s42", "s_16__S1", "zero_0", 0)
+    assert base == "solarwm__t12f_own_s42__s_16__S1__zero_0.npz"
+    r2 = motion_mod._npz_name("solarwm", "t12f_own_s42", "s_16__S1", "zero_0", 2)
+    assert r2 == "solarwm__t12f_own_s42__s_16__S1__zero_0__r2.npz"
+
+
 def test_mirror_gravity_negates_second_x_and_normalises():
     read_mod = _load("t13_read")
     g = np.array([0.2, -0.9, 0.3])

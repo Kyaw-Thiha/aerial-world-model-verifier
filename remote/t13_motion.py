@@ -210,6 +210,9 @@ def motion_jobs(jobs: list[dict], seeds: list[int] | None = None) -> dict:
             lean_req = np.asarray(lean_req, dtype=float)
             # hover and last-frame rows have no heading; treat them as level
             lean_req = np.where(np.isfinite(lean_req), lean_req, 0.0)
+        R_cb = job.get("R_cb")
+        if R_cb is not None:
+            R_cb = np.asarray(R_cb, dtype=float)
         out_dir.mkdir(parents=True, exist_ok=True)
         for level in todo:
             try:
@@ -218,7 +221,7 @@ def motion_jobs(jobs: list[dict], seeds: list[int] | None = None) -> dict:
                 else:
                     if lean_req is None:
                         raise ValueError(f"{clip_id}: level {level} needs lean_req")
-                    M = retilt_maps(lean_req, level)
+                    M = retilt_maps(lean_req, level, R_cb=R_cb)
                     lvl = retilt_frames(frames, M, f_px, crop)
             except ValueError as e:
                 print("skip retilt", clip_id, level, e, flush=True)

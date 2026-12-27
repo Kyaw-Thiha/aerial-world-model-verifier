@@ -7,14 +7,19 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import sys
 from pathlib import Path
 
 import numpy as np
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from experiments.t13_inputs import MODELS, test_plan  # noqa: E402
 RULE = ROOT / "configs/t13_sensitivity_prereg.yaml"
 PATHS = ROOT / "results/t12/paths.npz"
+TEST_PATHS = ROOT / "results/t13/paths.npz"
 FULL_CLIPS = ROOT / "results/t12/full_clips.csv"
 H04_CLIPS = ROOT / "results/n04/clips.csv"
 OUT = ROOT / "data/t13/jobs"
@@ -25,6 +30,12 @@ H04_ARMS = ("B_level", "C_mirrored_roll")
 EXTRA_PATHS = ("s_16", "slalom_12", "arc_12")
 EXTRA_LEVELS = ("late_4", "constp_5", "constr_5")
 INPUTS = ["center", "whole", "mirror"]
+TEST_INPUTS = ["center", "whole"]
+TEST_SIZES = (1.0, 2.0, 3.0, 5.0, 7.5, 10.0)
+TEST_B12 = ("m1", "m2", "m4", "m5", "m7", "m8", "s1", "s2", "s3", "s6", "s7", "s8")
+TEST_B8 = ("m1", "m4", "m5", "m8", "s2", "s3", "s6", "s7")
+TEST_ARMS = {"solarwm": ("none", "mirrored", "half", "onehalf", "little5"),
+             "sana": ("none", "mirrored", "half")}
 
 
 def sana_paths() -> list[str]:
@@ -95,10 +106,76 @@ def h04_jobs() -> list[dict]:
     return out
 
 
+
+def test_jobs(paths_npz) -> dict[str, list[dict]]:
+    plan = test_plan()
+    picture = {r["path"]: r["picture"] for r in plan}
+    names = sorted(picture)
+    kinds = path_kinds(names)
+    out = {name: [] for name in (
+        "testA_read", "testA_motion", "testA_orig_motion",
+        "testB_read", "testB_motion", "testB_orig_motion")}
+
+    def lean_of(path: str) -> list[list[float]]:
+        lean = np.asarray(paths_npz[f"{path}__lean_req"], float)
+        # hover and last-frame rows have no heading; the re-tilt treats them as level
+        return np.where(np.isfinite(lean), lean, 0.0).tolist()
+
+    def base(model: str, tag: str, clip_id: str, path: str) -> dict:
+        return {"model": model, "tag": tag, "clip_id": clip_id,
+                "f_px": float(MODELS[model]["f_px"]),
+                "src": f"t13/{model}/{tag}/{clip_id}", "src_volume": "r",
+                "lean_req": lean_of(path)}
+
+    for model in ("solarwm", "sana"):
+        for row in plan:
+            path, pic = row["path"], row["picture"]
+            clip_id = f"{path}__{pic}__correct"
+            peak = float(np.nanmax(np.asarray(paths_npz[f"{path}__tilt_req"], float)))
+            kind = kinds[path]
+            errors = [f"{kind}_{s:g}" for s in TEST_SIZES
+                      if not (kind == "little" and s > peak + 1e-9)]
+            levels = ["orig", "zero_0"] + errors
+            job = {"job": "testA", **base(model, "testA", clip_id, path)}
+            out["testA_read"].append({**job, "levels": levels, "inputs": TEST_INPUTS})
+            out["testA_motion"].append(
+                {**job, "levels": [lv for lv in levels if lv != "orig"]})
+            out["testA_orig_motion"].append({**job, "levels": ["orig"]})
+
+    for model, paths, arms in (("solarwm", TEST_B12, TEST_ARMS["solarwm"]),
+                               ("sana", TEST_B8, TEST_ARMS["sana"])):
+        for path in paths:
+            roll_peak = float(np.degrees(np.max(np.abs(
+                np.asarray(paths_npz[f"{path}__roll"], float)))))
+            for arm in arms:
+                if arm == "mirrored" and roll_peak < 5.0:
+                    continue
+                clip_id = f"{path}__{picture[path]}__{arm}"
+                job = {"job": "testB", **base(model, "testB", clip_id, path)}
+                out["testB_read"].append({**job, "levels": ["zero_0"],
+                                          "inputs": TEST_INPUTS})
+                out["testB_motion"].append({**job, "levels": ["zero_0"]})
+                out["testB_orig_motion"].append({**job, "levels": ["orig"]})
+    return out
+
+
+def write_test_jobs(paths_npz, out_dir: Path) -> dict[str, list[dict]]:
+    jobs = test_jobs(paths_npz)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for name, rows in jobs.items():
+        (out_dir / f"{name}.json").write_text(json.dumps(rows, indent=1))
+        print(name, len(rows), "jobs",
+              sum(len(j["levels"]) for j in rows), "level clips")
+    return jobs
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
+    ap.add_argument("command", nargs="?", choices=("test",), default=None)
     ap.add_argument("--out", type=Path, default=OUT)
     args = ap.parse_args(argv)
+    if args.command == "test":
+        write_test_jobs(np.load(TEST_PATHS), args.out)
+        return 0
     paths_npz = np.load(PATHS)
     read, motion = dev_jobs(paths_npz)
     h04 = h04_jobs()

@@ -138,3 +138,8 @@ outputs:
   rebuild: >
     pixi run -e gpu python experiments/t13_baselines.py --dev
     pixi run -e gpu python experiments/t13_baselines.py --test
+
+amendment_1:
+  date: 2026-12-27
+  change: "wording of the limit direction only (smallest upper or largest lower threshold); the rule floor(0.05 n) is the same"
+  seen_before: "development camera-path scores only; no test clip"

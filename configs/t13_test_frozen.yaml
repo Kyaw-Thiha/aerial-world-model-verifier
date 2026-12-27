@@ -1,0 +1,230 @@
+# T13 step 5: the frozen check and the rule for the test. Nothing below changes after a test clip is scored.
+# Written after development only. No test clip had been read or scored; some were still being generated.
+version: 1
+date: 2026-12-27
+
+what_was_frozen: >
+  S3, chosen on 39 correct development flights (configs/t13_sensitivity_prereg.yaml with amendments 1 and 2, reports/T13_sensitivity_dev.md and T13_sensitivity_dev_round2.md).
+  One tilt series is made from camera motion (fast changes) and the reader (slow drift). Its gain against the required tilt must lie within m +/- w, that is 0.550 to 1.071.
+  On development clips it catches 79% of 10 degree errors and 28% of 5 degree errors, and rejects 5% of correct flights. So the claim expected from the test is "large errors only".
+  The second round (camera motion read 9 times) did not help: 74% at 10 degrees. One run (seed 0) is used.
+known_weak_points_before_the_test: >
+  The development flights need 15 to 28 degrees of tilt, so the limits on gentle flights are an extrapolation. The gain scales the error by the required tilt, so gentle flights will probably be rejected too often.
+  In H04 the check rejects 34 of 34 flights with no tilt and 28 of 32 mirrored ones: 94% together, just under the 95% we asked for.
+
+check: S3
+limits:
+  reader_input: whole
+  S0:
+    lo: 0.5
+    hi: 1.5
+  S1:
+    m: 0.970323522356786
+    w: 0.40834798251537097
+  S2:
+    a: 0.5269169775289356
+    m: 0.8463384807042431
+    w: 0.30924582488160945
+  S3:
+    m: 0.8104684988368249
+    w: 0.2600507310152309
+  S4:
+    L: 7.503524632062173
+  S5:
+    m: 0.8104684988368249
+    q3: 0.2174421494479046
+    q4: 6.412798012354269
+    limit: 1.6511012690388223
+reader_input: whole
+camera_runs: 1
+sizes:
+- 0
+- 1
+- 2
+- 3
+- 5
+- 7.5
+- 10
+groups:
+- 5
+- 10
+- 20
+bootstrap_draws: 5000
+group_draws: 2000
+seed: 1
+models:
+- solarwm
+- sana
+eligibility:
+  min_frames: 24
+  min_spread_deg: 2.0
+  max_heading_err_deg: 15.0
+paths_npz: results/t13/paths.npz
+read_root:
+  A: results/t13/read/testA
+  B: results/t13/read/testB
+  C: null
+motion_root:
+  A: data/t13/motion/testA
+  B: data/t13/motion/testB
+  C: null
+
+# Focal lengths: 432 px (SolarWM, 864x480) and 640 px (SANA-WM, 1280x704), both 90 degrees wide. Every judged clip is first cut to the middle 704x240 or 1088x336.
+
+tables:
+  population: >
+    Main numbers use correct flights: at least 24 frames, at least 2 degrees of spread in required tilt, not a still picture, heading error at most 15 degrees on the untouched clip.
+    The same tables over all eligible clips are always shown beside them, and every clip left out is listed with its reason. The old "10 degrees or more" subset is shown too.
+  A: "rows gentle 5 to 10, medium 10 to 20, steep 20 to 30 degrees of required tilt, and all; columns the exact errors put in by re-tilting; caught / total with a 95% interval from resampling paths; correct flights wrongly rejected; smallest error caught in 80% of clips (straight lines between sizes, first point that reaches 80%); each model alone; too little and too much apart; today's rule S0 on the same clips"
+  B: "commanded errors, level size 0, judged against the required tilt: caught / total per arm and model. The change the video shows against its own correct clip, by camera motion and by the reader. A missed clip counts as a real miss when camera motion shows at least half of the commanded change; otherwise the model ignored the command, and it is counted apart"
+  groups: "5, 10 and 20 paths drawn with replacement; mean signed deviation; limit at the 95th percentile of the size 0 draws; share of draws beyond it at each size. Kept apart from table A"
+  C: "real flights: configs/t13_real_rule.yaml and experiments/t13_real.py, with this check and these limits"
+  missing_reading: "rejected at size 0, missed at any other size"
+
+reading_A:
+  strong: "80% reached at 5 degrees or less on medium and steep together, and correct flights rejected at most 10%: 'detects tilt errors down to X degrees'"
+  useful: "80% reached between 5 and 10 degrees: the same sentence with the real X"
+  weak: "not reached at 10 degrees: 'detects missing, mirrored and large errors', with the table"
+  limits_do_not_carry_over: "correct flights rejected over 10%: reported as it is, no refit, diagnosed by picture and by model"
+  gentle_not_reached: "expected; state the smallest required tilt at which the check works"
+  models_differ: "by more than 3 degrees: X for each model, no single number"
+reading_B:
+  holds: "none and mirrored caught in 90% or more"
+  ignored: "missed and the change is not shown: not a miss by the check, counted apart"
+  real_miss: "missed and the change is shown: listed, with the cause looked for"
+  does_not_hold: "under 90% with the change shown: the H04 result does not carry over fully, said in the abstract"
+after_the_test: "nothing in the check changes. A better idea goes into the report as future work"
+
+clips:
+  A:
+  - {model: solarwm, tag: testA, path: g1, picture: p03, arm: correct, clip_id: g1__p03__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5]}
+  - {model: solarwm, tag: testA, path: g2, picture: p04, arm: correct, clip_id: g2__p04__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: solarwm, tag: testA, path: g3, picture: p05, arm: correct, clip_id: g3__p05__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5]}
+  - {model: solarwm, tag: testA, path: g4, picture: p08, arm: correct, clip_id: g4__p08__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: solarwm, tag: testA, path: g5, picture: p10, arm: correct, clip_id: g5__p10__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5]}
+  - {model: solarwm, tag: testA, path: g6, picture: p12, arm: correct, clip_id: g6__p12__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: solarwm, tag: testA, path: g7, picture: p16, arm: correct, clip_id: g7__p16__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5]}
+  - {model: solarwm, tag: testA, path: g8, picture: p17, arm: correct, clip_id: g8__p17__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: solarwm, tag: testA, path: m1, picture: p08, arm: correct, clip_id: m1__p08__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: solarwm, tag: testA, path: m2, picture: p10, arm: correct, clip_id: m2__p10__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: solarwm, tag: testA, path: m3, picture: p12, arm: correct, clip_id: m3__p12__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: solarwm, tag: testA, path: m4, picture: p16, arm: correct, clip_id: m4__p16__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: solarwm, tag: testA, path: m5, picture: p17, arm: correct, clip_id: m5__p17__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: solarwm, tag: testA, path: m6, picture: p03, arm: correct, clip_id: m6__p03__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: solarwm, tag: testA, path: m7, picture: p04, arm: correct, clip_id: m7__p04__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: solarwm, tag: testA, path: m8, picture: p05, arm: correct, clip_id: m8__p05__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: solarwm, tag: testA, path: s1, picture: p12, arm: correct, clip_id: s1__p12__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: solarwm, tag: testA, path: s2, picture: p16, arm: correct, clip_id: s2__p16__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: solarwm, tag: testA, path: s3, picture: p17, arm: correct, clip_id: s3__p17__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: solarwm, tag: testA, path: s4, picture: p03, arm: correct, clip_id: s4__p03__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: solarwm, tag: testA, path: s5, picture: p04, arm: correct, clip_id: s5__p04__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: solarwm, tag: testA, path: s6, picture: p05, arm: correct, clip_id: s6__p05__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: solarwm, tag: testA, path: s7, picture: p08, arm: correct, clip_id: s7__p08__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: solarwm, tag: testA, path: s8, picture: p10, arm: correct, clip_id: s8__p10__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: sana, tag: testA, path: g1, picture: p03, arm: correct, clip_id: g1__p03__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5]}
+  - {model: sana, tag: testA, path: g2, picture: p04, arm: correct, clip_id: g2__p04__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: sana, tag: testA, path: g3, picture: p05, arm: correct, clip_id: g3__p05__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5]}
+  - {model: sana, tag: testA, path: g4, picture: p08, arm: correct, clip_id: g4__p08__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: sana, tag: testA, path: g5, picture: p10, arm: correct, clip_id: g5__p10__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5]}
+  - {model: sana, tag: testA, path: g6, picture: p12, arm: correct, clip_id: g6__p12__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: sana, tag: testA, path: g7, picture: p16, arm: correct, clip_id: g7__p16__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5]}
+  - {model: sana, tag: testA, path: g8, picture: p17, arm: correct, clip_id: g8__p17__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: sana, tag: testA, path: m1, picture: p08, arm: correct, clip_id: m1__p08__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: sana, tag: testA, path: m2, picture: p10, arm: correct, clip_id: m2__p10__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: sana, tag: testA, path: m3, picture: p12, arm: correct, clip_id: m3__p12__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: sana, tag: testA, path: m4, picture: p16, arm: correct, clip_id: m4__p16__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: sana, tag: testA, path: m5, picture: p17, arm: correct, clip_id: m5__p17__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: sana, tag: testA, path: m6, picture: p03, arm: correct, clip_id: m6__p03__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: sana, tag: testA, path: m7, picture: p04, arm: correct, clip_id: m7__p04__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: sana, tag: testA, path: m8, picture: p05, arm: correct, clip_id: m8__p05__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: sana, tag: testA, path: s1, picture: p12, arm: correct, clip_id: s1__p12__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: sana, tag: testA, path: s2, picture: p16, arm: correct, clip_id: s2__p16__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: sana, tag: testA, path: s3, picture: p17, arm: correct, clip_id: s3__p17__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: sana, tag: testA, path: s4, picture: p03, arm: correct, clip_id: s4__p03__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: sana, tag: testA, path: s5, picture: p04, arm: correct, clip_id: s5__p04__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: sana, tag: testA, path: s6, picture: p05, arm: correct, clip_id: s6__p05__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  - {model: sana, tag: testA, path: s7, picture: p08, arm: correct, clip_id: s7__p08__correct, levels: [orig, zero_0, little_1, little_2, little_3, little_5, little_7.5, little_10]}
+  - {model: sana, tag: testA, path: s8, picture: p10, arm: correct, clip_id: s8__p10__correct, levels: [orig, zero_0, much_1, much_2, much_3, much_5, much_7.5, much_10]}
+  B:
+  - {model: solarwm, tag: testB, path: m1, picture: p08, arm: none, clip_id: m1__p08__none, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m1, picture: p08, arm: mirrored, clip_id: m1__p08__mirrored, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m1, picture: p08, arm: half, clip_id: m1__p08__half, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m1, picture: p08, arm: onehalf, clip_id: m1__p08__onehalf, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m1, picture: p08, arm: little5, clip_id: m1__p08__little5, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m2, picture: p10, arm: none, clip_id: m2__p10__none, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m2, picture: p10, arm: mirrored, clip_id: m2__p10__mirrored, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m2, picture: p10, arm: half, clip_id: m2__p10__half, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m2, picture: p10, arm: onehalf, clip_id: m2__p10__onehalf, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m2, picture: p10, arm: little5, clip_id: m2__p10__little5, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m4, picture: p16, arm: none, clip_id: m4__p16__none, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m4, picture: p16, arm: mirrored, clip_id: m4__p16__mirrored, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m4, picture: p16, arm: half, clip_id: m4__p16__half, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m4, picture: p16, arm: onehalf, clip_id: m4__p16__onehalf, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m4, picture: p16, arm: little5, clip_id: m4__p16__little5, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m5, picture: p17, arm: none, clip_id: m5__p17__none, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m5, picture: p17, arm: mirrored, clip_id: m5__p17__mirrored, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m5, picture: p17, arm: half, clip_id: m5__p17__half, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m5, picture: p17, arm: onehalf, clip_id: m5__p17__onehalf, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m5, picture: p17, arm: little5, clip_id: m5__p17__little5, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m7, picture: p04, arm: none, clip_id: m7__p04__none, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m7, picture: p04, arm: half, clip_id: m7__p04__half, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m7, picture: p04, arm: onehalf, clip_id: m7__p04__onehalf, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m7, picture: p04, arm: little5, clip_id: m7__p04__little5, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m8, picture: p05, arm: none, clip_id: m8__p05__none, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m8, picture: p05, arm: mirrored, clip_id: m8__p05__mirrored, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m8, picture: p05, arm: half, clip_id: m8__p05__half, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m8, picture: p05, arm: onehalf, clip_id: m8__p05__onehalf, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: m8, picture: p05, arm: little5, clip_id: m8__p05__little5, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s1, picture: p12, arm: none, clip_id: s1__p12__none, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s1, picture: p12, arm: mirrored, clip_id: s1__p12__mirrored, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s1, picture: p12, arm: half, clip_id: s1__p12__half, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s1, picture: p12, arm: onehalf, clip_id: s1__p12__onehalf, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s1, picture: p12, arm: little5, clip_id: s1__p12__little5, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s2, picture: p16, arm: none, clip_id: s2__p16__none, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s2, picture: p16, arm: mirrored, clip_id: s2__p16__mirrored, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s2, picture: p16, arm: half, clip_id: s2__p16__half, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s2, picture: p16, arm: onehalf, clip_id: s2__p16__onehalf, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s2, picture: p16, arm: little5, clip_id: s2__p16__little5, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s3, picture: p17, arm: none, clip_id: s3__p17__none, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s3, picture: p17, arm: mirrored, clip_id: s3__p17__mirrored, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s3, picture: p17, arm: half, clip_id: s3__p17__half, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s3, picture: p17, arm: onehalf, clip_id: s3__p17__onehalf, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s3, picture: p17, arm: little5, clip_id: s3__p17__little5, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s6, picture: p05, arm: none, clip_id: s6__p05__none, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s6, picture: p05, arm: mirrored, clip_id: s6__p05__mirrored, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s6, picture: p05, arm: half, clip_id: s6__p05__half, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s6, picture: p05, arm: onehalf, clip_id: s6__p05__onehalf, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s6, picture: p05, arm: little5, clip_id: s6__p05__little5, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s7, picture: p08, arm: none, clip_id: s7__p08__none, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s7, picture: p08, arm: half, clip_id: s7__p08__half, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s7, picture: p08, arm: onehalf, clip_id: s7__p08__onehalf, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s7, picture: p08, arm: little5, clip_id: s7__p08__little5, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s8, picture: p10, arm: none, clip_id: s8__p10__none, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s8, picture: p10, arm: mirrored, clip_id: s8__p10__mirrored, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s8, picture: p10, arm: half, clip_id: s8__p10__half, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s8, picture: p10, arm: onehalf, clip_id: s8__p10__onehalf, levels: [zero_0]}
+  - {model: solarwm, tag: testB, path: s8, picture: p10, arm: little5, clip_id: s8__p10__little5, levels: [zero_0]}
+  - {model: sana, tag: testB, path: m1, picture: p08, arm: none, clip_id: m1__p08__none, levels: [zero_0]}
+  - {model: sana, tag: testB, path: m1, picture: p08, arm: mirrored, clip_id: m1__p08__mirrored, levels: [zero_0]}
+  - {model: sana, tag: testB, path: m1, picture: p08, arm: half, clip_id: m1__p08__half, levels: [zero_0]}
+  - {model: sana, tag: testB, path: m4, picture: p16, arm: none, clip_id: m4__p16__none, levels: [zero_0]}
+  - {model: sana, tag: testB, path: m4, picture: p16, arm: mirrored, clip_id: m4__p16__mirrored, levels: [zero_0]}
+  - {model: sana, tag: testB, path: m4, picture: p16, arm: half, clip_id: m4__p16__half, levels: [zero_0]}
+  - {model: sana, tag: testB, path: m5, picture: p17, arm: none, clip_id: m5__p17__none, levels: [zero_0]}
+  - {model: sana, tag: testB, path: m5, picture: p17, arm: mirrored, clip_id: m5__p17__mirrored, levels: [zero_0]}
+  - {model: sana, tag: testB, path: m5, picture: p17, arm: half, clip_id: m5__p17__half, levels: [zero_0]}
+  - {model: sana, tag: testB, path: m8, picture: p05, arm: none, clip_id: m8__p05__none, levels: [zero_0]}
+  - {model: sana, tag: testB, path: m8, picture: p05, arm: mirrored, clip_id: m8__p05__mirrored, levels: [zero_0]}
+  - {model: sana, tag: testB, path: m8, picture: p05, arm: half, clip_id: m8__p05__half, levels: [zero_0]}
+  - {model: sana, tag: testB, path: s2, picture: p16, arm: none, clip_id: s2__p16__none, levels: [zero_0]}
+  - {model: sana, tag: testB, path: s2, picture: p16, arm: mirrored, clip_id: s2__p16__mirrored, levels: [zero_0]}
+  - {model: sana, tag: testB, path: s2, picture: p16, arm: half, clip_id: s2__p16__half, levels: [zero_0]}
+  - {model: sana, tag: testB, path: s3, picture: p17, arm: none, clip_id: s3__p17__none, levels: [zero_0]}
+  - {model: sana, tag: testB, path: s3, picture: p17, arm: mirrored, clip_id: s3__p17__mirrored, levels: [zero_0]}
+  - {model: sana, tag: testB, path: s3, picture: p17, arm: half, clip_id: s3__p17__half, levels: [zero_0]}
+  - {model: sana, tag: testB, path: s6, picture: p05, arm: none, clip_id: s6__p05__none, levels: [zero_0]}
+  - {model: sana, tag: testB, path: s6, picture: p05, arm: mirrored, clip_id: s6__p05__mirrored, levels: [zero_0]}
+  - {model: sana, tag: testB, path: s6, picture: p05, arm: half, clip_id: s6__p05__half, levels: [zero_0]}
+  - {model: sana, tag: testB, path: s7, picture: p08, arm: none, clip_id: s7__p08__none, levels: [zero_0]}
+  - {model: sana, tag: testB, path: s7, picture: p08, arm: half, clip_id: s7__p08__half, levels: [zero_0]}
+  C: []

@@ -314,3 +314,36 @@ def test_t13_dev_end_to_end_on_synthetic_readings(tmp_path):
     assert set(h04["checks"]) == set(CHECKS)
     with pytest.raises(SystemExit):
         dev_main(argv)
+
+
+def test_camera_lean_median_needs_five_usable_runs(tmp_path):
+    from experiments.t13_score import camera_lean_median
+
+    lean, _ = _lean_signal()
+    noisy = []
+    for k in range(9):
+        y = lean * (1.0 + 0.01 * (k - 4))
+        noisy.append(y)
+
+    def save_run(name, y=None, drop=False):
+        p = tmp_path / f"{name}.npz"
+        if drop:
+            return p
+        c2w = _pose_from_lean(y if y is not None else lean)
+        np.savez(p, c2w=c2w, t=np.arange(len(c2w)) / 16.0,
+                 n_input=len(c2w), n_pose=len(c2w), fps=16.0)
+        return p
+
+    paths4 = [save_run(f"r{k}", noisy[k]) for k in range(4)]
+    assert camera_lean_median(paths4) is None
+    paths5 = [save_run(f"s{k}", noisy[k]) for k in range(5)]
+    med5 = camera_lean_median(paths5)
+    assert med5 is not None
+    assert np.allclose(med5, noisy[2], atol=1e-9)
+
+    # unusable (missing) files do not count toward the five usable runs
+    paths9 = [save_run(f"t{k}", noisy[k]) for k in range(8)]
+    paths9.append(save_run("bad", drop=True))
+    med9 = camera_lean_median(paths9 + [save_run("extra4", noisy[4])])
+    assert med9 is not None
+    assert np.allclose(med9, noisy[4], atol=1e-9)

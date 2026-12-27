@@ -74,6 +74,26 @@ def camera_lean(path: Path | str) -> np.ndarray | None:
     return depicted_lean_from_gravity(ups, R_CB)
 
 
+def camera_lean_median(paths) -> np.ndarray | None:
+    """Per-frame median camera lean over usable DPVO runs; needs at least 5 runs."""
+    if isinstance(paths, (str, Path)):
+        paths = [paths]
+    runs = []
+    for p in paths:
+        y = camera_lean(p)
+        if y is not None:
+            runs.append(np.asarray(y, dtype=float))
+    if len(runs) < 5:
+        return None
+    n = max(len(y) for y in runs)
+    stack = np.full((len(runs), n, 2), np.nan)
+    for i, y in enumerate(runs):
+        stack[i, :len(y)] = y
+    with np.errstate(all="ignore"):
+        out = np.nanmedian(stack, axis=0)
+    return out
+
+
 def combined_stats(reader: np.ndarray | None, camera: np.ndarray | None,
                    lean_req: np.ndarray, tilt_req: np.ndarray) -> dict:
     """S3 gain and S4 RMS (degrees) of camera + smooth(reader - camera)."""
