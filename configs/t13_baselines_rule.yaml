@@ -1,0 +1,140 @@
+# T13 Step 7 item 2: existing Task 5 scores on the re-tilted correct flights.
+# Written before any baseline score was computed on the development or test versions.
+version: 1
+date: 2026-12-27
+question: >
+  On the correct generated flights that were re-tilted by 0 to 10 degrees, which scores
+  that already exist see the error? The scores are Task 5's camera-path scores from DPVO
+  and picture quality measured by MUSIQ.
+
+inputs:
+  dev_versions: "results/t13/dev/versions.csv (T12 development clips)"
+  test_versions: "results/t13/test/versions.csv (test set A; the script refuses --test unless it exists)"
+  dev_motion: "data/t13/motion/dev/<model>__<tag>__<clip>__<level>.npz, plus __r1.npz ... for extra camera runs"
+  test_motion: "data/t13/motion/testA/<model>__<tag>__<clip>__<level>.npz, plus __r1.npz ... for extra camera runs"
+  dev_paths: "results/t12/paths.npz keys solarwm__<path>__pos, __yaw, __pitch, __roll (T12 command)"
+  test_paths: "results/t13/paths.npz keys <path>__pos, __yaw, __pitch, __roll (T13 command)"
+  frozen_config: "configs/t13_test_frozen.yaml; only its camera_runs value is read here"
+  quality_readings: "results/t13/quality_v/<job>/<model>__<tag>__<clip>__<level>.json (MUSIQ per version)"
+
+rows:
+  flights: >
+    Correct flights from the versions file: rows with correct = True and kind in zero,
+    little, much (error sizes 0 to 10 degrees). For the test file, use only part A rows
+    when a part column exists, and arm correct when an arm column exists; the development
+    versions file has no such columns because all its rows are the correct arm.
+  sizes_deg: "the error sizes present among those rows: 0, 1, 2, 3, 5, 7.5, 10 (development has 0, 2, 5, 10)"
+  missing_reading: >
+    A version whose score is missing (for example a crash or partial DPVO pose file, fewer
+    than 5 usable camera runs, or no MUSIQ reading) counts as rejected at size 0 and as
+    missed at any error size, the same convention as the frozen check.
+
+scores:
+  rotation_error_command:
+    definition: >
+      pose_metrics(...).rot_med_deg from experiments/r02_pose_adherence.py: median over
+      frames of the relative rotation error against frame 0, after removing the
+      estimator's global rotation gauge. The commanded attitude is
+      body_rotation(yaw, pitch, roll) @ R_CB with R_CB = camera_to_body_pitched(0), using
+      the path arrays of the clip's path. This is Task 5 score a.
+    direction: "higher is worse; reject when the error is above the limit"
+    inputs: "DPVO poses for the version and the path command (yaw, pitch, roll)"
+  rotation_error_required:
+    definition: >
+      The same statistic against the attitude the path requires. Task 5 score c. On these
+      correct flights the commanded attitude is the required attitude, so this row has the
+      same value as rotation_error_command; it is kept so the Task 5 list is complete.
+    direction: "higher is worse; reject when the error is above the limit"
+    inputs: "DPVO poses for the version and the path command"
+  auc30:
+    definition: >
+      pose_metrics(...).auc30: Task 5 score b, the published AUC@30 on min(RRA, RTA) of
+      camera positions and rotations against the commanded path positions and commanded
+      attitude, as in experiments/r02_pose_adherence.py. This is Task 5's primary
+      camera-path variant.
+    direction: "higher is better; reject when the value is below the limit"
+    inputs: "DPVO poses for the version and the path command positions and attitude"
+  auc30_trans:
+    definition: >
+      pose_metrics(...).auc30_trans: AUC@30 on the translation channel alone (RTA), the
+      translation/position decomposition reported beside score b in Task 5.
+    direction: "higher is better; reject when the value is below the limit"
+    inputs: "DPVO poses for the version and the path command positions"
+  auc30_rot:
+    definition: >
+      pose_metrics(...).auc30_rot: AUC@30 on the rotation channel alone (RRA), the rotation
+      decomposition reported beside score b in Task 5.
+    direction: "higher is better; reject when the value is below the limit"
+    inputs: "DPVO poses for the version and the path command attitude"
+  musiq:
+    definition: >
+      Median MUSIQ over 16 evenly spaced frames of the version (frame indices
+      round(linspace(0, n - 1, 16))), using pyiqa MUSIQ with the KonIQ default weights as
+      in remote/t13_quality.py. The frames are the re-tilted version frames: the same
+      Gaussian blur, warp and centred safe_crop as the frozen check, via
+      src/depicted/retilt.py. Untouched full frames (level orig) are not part of this table.
+    direction: "higher is better; reject when the value is below the limit"
+    inputs: "clip frames + lean_req + focal length + level, through remote/t13_vquality.py"
+  lpips:
+    definition: >
+      Not scored: configs/t5_baselines_prereg.yaml (Task 5) has no LPIPS score. LPIPS is in
+      the separate Track R visual-quality baseline, not in Task 5.
+    direction: "not applicable"
+    inputs: "not applicable"
+
+camera_runs:
+  seed_0: "score from the base DPVO run (seed 0) only"
+  frozen_check_runs: >
+    Read camera_runs from configs/t13_test_frozen.yaml. If it is greater than 1, score
+    each usable run (base seed 0 plus r1 ... r<camera_runs-1>), where a run is usable when
+    its pose file exists and n_pose >= 0.9 * n_input; take the median over the usable runs
+    for each score. Require at least 5 usable runs, the same rule as the frozen check;
+    otherwise the score is missing. If the frozen config is absent or camera_runs is 1,
+    only seed 0 is available. Report both the frozen-check-runs column and the seed 0
+    column side by side.
+  why: >
+    The rotation error against the command is the closest rival of our check because it
+    also reads camera attitude. It includes yaw drift, and the median over runs only
+    reduces DPVO's own run-to-run noise; whether it sees a tilt error is decided by the
+    numbers in the tables.
+
+limits:
+  rule: >
+    For each score, two one-sided limits are used. Missing zero-size values count as
+    rejected when fitting a limit. Let n be the number of zero-size correct flights in the
+    fit and allowed = floor(0.05 * n). For a higher-is-worse score, the limit is the
+    largest score threshold that rejects at most allowed flights (values strictly above
+    the limit are rejected). For a higher-is-better score, the limit is the smallest value
+    that rejects at most allowed flights (values strictly below the limit are rejected).
+  a_fit_on_development: >
+    Fit on the zero-size correct DEVELOPMENT flights: correct rows with kind zero (level
+    zero_0) in results/t13/dev/versions.csv (T12 clips, data/t13/motion/dev level zero_0;
+    also the dev MUSIQ zero_0 versions). Apply the same limit to the development and test
+    versions.
+  b_more_generous_to_existing_scores: >
+    Fit the same way on the TEST's own zero-size correct flights (correct rows with kind
+    zero, level zero_0, part A in results/t13/test/versions.csv), at most floor(0.05 * n)
+    rejected, then apply to the test versions. This is the limit most generous to the
+    existing scores; it is reported only for the test run, not for development.
+  fitted_before_test: "the development limit is fitted once from the development zero-size correct flights; no refit on test"
+
+statistics:
+  rows: "one row per score; columns are the error sizes 0 to 10 present in the correct versions"
+  cells: >
+    share of correct versions rejected at each error size, with count rejected / total and
+    the 95% interval from 5000 path-cluster resamples (seed 1, as in the frozen check).
+  smallest_error_80: >
+    smallest error caught in 80% of clips, by straight-line interpolation between adjacent
+    error-size rejection shares, with its 95% path-bootstrap interval; over 10 when the
+    curve never reaches 80%. Same definition as the frozen check's smallest error.
+  labels: "report each score for both camera-run modes (frozen-check runs and seed 0 alone) and both limits where available"
+
+outputs:
+  dev: "results/t13/baselines/dev/ (scores.csv, tables.csv, summary.json)"
+  test: "results/t13/baselines/test/ (scores.csv, tables.csv, summary.json)"
+  report: "reports/T13_baselines.md, generated from whichever result folders exist"
+  code: "experiments/t13_baselines.py"
+  quality_remote: "remote/t13_vquality.py (re-tilts frames inside the job and writes MUSIQ per version)"
+  rebuild: >
+    pixi run -e gpu python experiments/t13_baselines.py --dev
+    pixi run -e gpu python experiments/t13_baselines.py --test
