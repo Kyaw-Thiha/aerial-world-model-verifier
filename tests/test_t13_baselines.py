@@ -27,28 +27,28 @@ def test_fit_limit_upper_lower_and_missing():
     info = base.fit_limit(rows, "rot_error_command", "seed_0")
     assert info["allowed"] == 1 and info["missing"] == 0
     assert info["limit"] == 18.0
-    rej = [base.is_rejected(r, "rot_error_command", "seed_0", info["limit"]) for r in rows]
+    rej = [base.is_rejected(r, "rot_error_command", "seed_0", info) for r in rows]
     assert sum(rej) == 1 and rej[19]
     # lower-is-better limit rejects the one value below 1 (value 0)
     rows_b = [{"size": 0.0, "auc30_seed_0": float(i)} for i in range(20)]
     info_b = base.fit_limit(rows_b, "auc30", "seed_0")
     assert info_b["limit"] == 1.0
-    rej_b = [base.is_rejected(r, "auc30", "seed_0", info_b["limit"]) for r in rows_b]
+    rej_b = [base.is_rejected(r, "auc30", "seed_0", info_b) for r in rows_b]
     assert sum(rej_b) == 1 and rej_b[0]
     # a missing zero-flight consumes the one allowed rejection; no finite value rejected
     rows_m = rows[:-1] + [{"size": 0.0, "rot_error_command_seed_0": float("nan")}]
     info_m = base.fit_limit(rows_m, "rot_error_command", "seed_0")
     assert info_m["missing"] == 1 and info_m["limit"] == 18.0
-    assert not base.is_rejected(rows_m[0], "rot_error_command", "seed_0", info_m["limit"])
-    assert base.is_rejected(rows_m[-1], "rot_error_command", "seed_0", info_m["limit"])
+    assert not base.is_rejected(rows_m[0], "rot_error_command", "seed_0", info_m)
+    assert base.is_rejected(rows_m[-1], "rot_error_command", "seed_0", info_m)
     # missing at an error size is missed; missing at size 0 is rejected
     err = {"size": 2.0, "rot_error_command_seed_0": float("nan")}
-    assert not base.is_rejected(err, "rot_error_command", "seed_0", info_m["limit"])
+    assert not base.is_rejected(err, "rot_error_command", "seed_0", info_m)
     # strict boundary: equal to the limit is not rejected
     assert not base.is_rejected({"size": 2.0, "rot_error_command_seed_0": 18.0},
-                                "rot_error_command", "seed_0", 18.0)
+                                "rot_error_command", "seed_0", {"limit": 18.0})
     assert base.is_rejected({"size": 2.0, "rot_error_command_seed_0": 18.01},
-                            "rot_error_command", "seed_0", 18.0)
+                            "rot_error_command", "seed_0", {"limit": 18.0})
 
 
 def test_load_versions_filters_test_part_and_arm(tmp_path):
@@ -128,7 +128,7 @@ def _write_path_npz(path: Path) -> None:
 def test_score_rows_camera_runs_quality_and_outputs(tmp_path):
     versions = tmp_path / "versions.csv"
     fields = ["model", "tag", "path", "clip", "level", "size", "kind", "correct",
-              "required_tilt_deg", "tilt_group"]
+              "required_tilt_deg", "tilt_group", "s3_gain_whole"]
     with versions.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fields)
         w.writeheader()
@@ -137,7 +137,8 @@ def test_score_rows_camera_runs_quality_and_outputs(tmp_path):
             w.writerow({"model": "solarwm", "tag": "testA", "path": "g1",
                         "clip": "g1__p03__correct", "level": level, "size": size,
                         "kind": kind, "correct": "True",
-                        "required_tilt_deg": "5", "tilt_group": "gentle"})
+                        "required_tilt_deg": "5", "tilt_group": "gentle",
+                        "s3_gain_whole": "1.0"})
     paths_npz = tmp_path / "paths.npz"
     _write_path_npz(paths_npz)
     cmd = base.load_command(paths_npz, "g1")
@@ -151,7 +152,7 @@ def test_score_rows_camera_runs_quality_and_outputs(tmp_path):
         (qdir / f"solarwm__testA__g1__p03__correct__{level}.json").write_text(
             json.dumps({"musiq_med": val}))
     frozen = tmp_path / "frozen.yaml"
-    frozen.write_text(yaml.safe_dump({"camera_runs": 9}))
+    frozen.write_text(yaml.safe_dump({"camera_runs": 9, "limits": {"S3": {"m": 0.8, "w": 0.3}}}))
     rows = base.score_rows(versions, "test", motion, paths_npz, qroot, "testA", 9)
     assert len(rows) == 2
     for r in rows:
@@ -176,7 +177,7 @@ def test_score_rows_camera_runs_quality_and_outputs(tmp_path):
         w.writerow({"model": "solarwm", "tag": "t12f_own_s42", "path": "g1",
                     "clip": "g1__p03__correct", "level": "zero_0", "size": "0.0",
                     "kind": "zero", "correct": "True", "required_tilt_deg": "5",
-                    "tilt_group": "gentle"})
+                    "tilt_group": "gentle", "s3_gain_whole": "1.0"})
     dev_motion = tmp_path / "dev_motion"
     _write_motion(dev_motion, "solarwm", "t12f_own_s42", "g1__p03__correct", "zero_0",
                   9, cmd)
@@ -188,11 +189,18 @@ def test_score_rows_camera_runs_quality_and_outputs(tmp_path):
                        dev_paths=paths_npz, test_paths=paths_npz,
                        quality_root=qroot, frozen_config=frozen)
     assert summary["dataset"] == "test"
-    assert len(summary["tables"]) == len(base.SCORES) * 2 * 2 - 2
+    # 2 limit sources x 6 table scores x 4 populations, with 4 camera scores 2 modes
+    assert len(summary["tables"]) == 2 * 4 * (1 + 4 * 2 + 1)
     assert (out_root / "test" / "scores.csv").exists()
     assert (out_root / "test" / "tables.csv").exists()
     assert (out_root / "test" / "summary.json").exists()
-    assert "test results" in report.read_text()
+    assert "Test tables" in report.read_text()
+    with (out_root / "test" / "tables.csv").open() as fh:
+        csv_rows = list(csv.DictReader(fh))
+    all_zero = [r for r in csv_rows if r["population"] == "all"
+                and r["score"] == "frozen_check" and r["limit_source"] == "dev_calibrated"]
+    assert all_zero and all_zero[0]["size_0"] not in ("", None)
+    assert all_zero[0]["size_2"] not in ("", None)
     with pytest.raises(SystemExit):
         base.run("test", out_root=out_root, report=report,
                  dev_versions=dev_versions, test_versions=versions,
@@ -211,7 +219,7 @@ def test_score_rows_camera_runs_quality_and_outputs(tmp_path):
 def test_quality_jobs_and_remote_estimate(tmp_path):
     versions = tmp_path / "versions.csv"
     fields = ["model", "tag", "path", "clip", "level", "size", "kind", "correct",
-              "required_tilt_deg", "tilt_group"]
+              "required_tilt_deg", "tilt_group", "s3_gain_whole"]
     with versions.open("w", newline="") as fh:
         w = csv.DictWriter(fh, fieldnames=fields)
         w.writeheader()
@@ -220,7 +228,7 @@ def test_quality_jobs_and_remote_estimate(tmp_path):
             w.writerow({"model": "solarwm", "tag": "testA", "path": "g1",
                         "clip": "g1__p03__correct", "level": level, "size": size,
                         "kind": kind, "correct": "True", "required_tilt_deg": "5",
-                        "tilt_group": "gentle"})
+                        "tilt_group": "gentle", "s3_gain_whole": "1.0"})
     jobs = tmp_path / "motion_jobs.json"
     jobs.write_text(json.dumps([{"model": "solarwm", "tag": "testA",
                                  "clip_id": "g1__p03__correct", "f_px": 432.0,
@@ -241,3 +249,66 @@ def test_quality_jobs_and_remote_estimate(tmp_path):
     est = vq._estimate([{"levels": ["zero_0", "much_10"]}])
     assert est["versions"] == 2 and est["images"] == 32
     assert est["est_cost_usd"] > 0
+
+
+def test_frozen_check_band_and_population_rules():
+    # frozen band under dev_calibrated uses m +/- w from the frozen config
+    zero = [{"size": 0.0, "s3_gain_whole": v} for v in (0.8, 0.9, 1.0, 0.7, 0.95)]
+    info = base.fit_limit(zero, "frozen_check", "seed_0", "dev_calibrated",
+                          frozen_band=(0.8, 0.25))
+    assert info["center"] == 0.8 and info["width"] == 0.25
+    assert not base.is_rejected({"size": 2.0, "s3_gain_whole": 1.05},
+                                "frozen_check", "seed_0", info)
+    assert base.is_rejected({"size": 2.0, "s3_gain_whole": 1.06},
+                            "frozen_check", "seed_0", info)
+    assert base.is_rejected({"size": 0.0, "s3_gain_whole": float("nan")},
+                            "frozen_check", "seed_0", info)
+    # test_own fits median +/- smallest symmetric width, same as t13_score._band
+    vals = [0.8 + 0.001 * i for i in range(20)]
+    info_b = base.fit_limit([{"size": 0.0, "s3_gain_whole": v} for v in vals],
+                            "frozen_check", "seed_0", "test_own")
+    m, w = base.fit_band(vals, 20)
+    assert info_b["center"] == m and info_b["width"] == w
+    # allowed=1 of 20: the one value farthest from the median is just inside/outside
+    rej = [base.is_rejected({"size": 2.0, "s3_gain_whole": v},
+                            "frozen_check", "seed_0", info_b) for v in vals]
+    # symmetric width rejects only values strictly farther than w; one width boundary
+    assert sum(rej) <= 1
+    # a missing zero reading uses the budget, so no finite value is rejected
+    vals_m = vals[:-1] + [float("nan")]
+    info_m = base.fit_limit([{"size": 0.0, "s3_gain_whole": v} for v in vals_m],
+                            "frozen_check", "seed_0", "test_own")
+    assert info_m["missing"] == 1
+    rej_m = [base.is_rejected({"size": 2.0, "s3_gain_whole": v},
+                              "frozen_check", "seed_0", info_m)
+             for v in vals_m[:-1]]
+    assert not any(rej_m)
+
+    # camera_runs = 1 gives one row per score; camera_runs > 1 gives both modes
+    assert base._run_modes(1) == ["seed_0"]
+    assert base._run_modes(9) == ["seed_0", "frozen_runs"]
+    # populations
+    rows = [
+        {"model": "solarwm", "tilt_group": "gentle", "size": 0.0, "s3_gain_whole": 1.0,
+         "rot_error_command_seed_0": 1.0, "auc30_seed_0": 1.0,
+         "auc30_trans_seed_0": 1.0, "auc30_rot_seed_0": 1.0, "musiq_med": 50.0},
+        {"model": "sana", "tilt_group": "medium", "size": 0.0, "s3_gain_whole": 1.0,
+         "rot_error_command_seed_0": 1.0, "auc30_seed_0": 1.0,
+         "auc30_trans_seed_0": 1.0, "auc30_rot_seed_0": 1.0, "musiq_med": 50.0},
+        {"model": "solarwm", "tilt_group": "steep", "size": 5.0, "s3_gain_whole": 1.0,
+         "rot_error_command_seed_0": 2.0, "auc30_seed_0": 0.5,
+         "auc30_trans_seed_0": 0.5, "auc30_rot_seed_0": 0.5, "musiq_med": 49.0},
+    ]
+    assert len(base.population_rows(rows, "all")) == 3
+    assert [r["tilt_group"] for r in base.population_rows(rows, "medium_steep")] == [
+        "medium", "steep"]
+    assert len(base.population_rows(rows, "solarwm")) == 2
+    assert len(base.population_rows(rows, "sana")) == 1
+    limits, tables = base.tables_for(rows, {"test_own": rows}, camera_runs=1,
+                                     frozen_band=(0.8, 0.3))
+    # 6 scores x 4 populations, one row per score (camera_runs=1)
+    assert len(tables) == 6 * 4
+    assert {t["run_mode"] for t in tables if t["score"] != "musiq"} == {"seed_0"}
+    assert any(t["score"] == "frozen_check" and t["direction"] == "two_sided_band"
+               for t in tables)
+    assert not any(t["score"] == "rot_error_required" for t in tables)

@@ -1,7 +1,8 @@
 """T13 Step 7 item 2: existing Task 5 camera-path scores and MUSIQ on re-tilted flights.
 
-Rule: configs/t13_baselines_rule.yaml. Writes results/t13/baselines/{dev,test}/ and
-reports/T13_baselines.md. Refuses to overwrite a results folder or run test without versions.
+Rule: configs/t13_baselines_rule.yaml (including amendment_2). Writes
+results/t13/baselines/{dev_full,test}/ and reports/T13_baselines.md. Refuses to overwrite
+a results folder or run test without versions.
 """
 from __future__ import annotations
 
@@ -44,17 +45,22 @@ QUALITY_JOBS = {"dev": JOB_ROOT / "vquality_dev.json",
 
 R_CB = camera_to_body_pitched(0.0)
 SIZES = (0.0, 1.0, 2.0, 3.0, 5.0, 7.5, 10.0)
-SCORES = ("rot_error_command", "rot_error_required", "auc30", "auc30_trans",
-          "auc30_rot", "musiq")
+# Raw camera scores kept in scores.csv; rot_error_required is kept as raw data but dropped
+# from the tables because it equals rot_error_command on correct flights (amendment_2).
 CAMERA_SCORES = ("rot_error_command", "rot_error_required", "auc30", "auc30_trans",
                  "auc30_rot")
+# Tables have one frozen-check row (descriptive) plus the Task 5 scores and MUSIQ.
+TABLE_SCORES = ("frozen_check", "rot_error_command", "auc30", "auc30_trans",
+                "auc30_rot", "musiq")
+POPULATIONS = ("all", "medium_steep", "solarwm", "sana")
 HIGHER_WORSE = {"rot_error_command", "rot_error_required"}
 RUN_MODES = ("seed_0", "frozen_runs")
 LIMIT_SOURCES = ("dev_calibrated", "test_own")
-TABLE_COLS = ["dataset", "score", "run_mode", "limit_source", "limit", "direction",
-              "n_zero", "false_reject_n", "false_reject_total", "false_reject_share",
-              "size_0", "size_1", "size_2", "size_3", "size_5", "size_7_5", "size_10",
-              "smallest_error_80", "smallest_error_lo", "smallest_error_hi"]
+TABLE_COLS = ["dataset", "population", "score", "run_mode", "limit_source", "limit",
+              "limit_center", "limit_width", "direction", "n_zero", "false_reject_n",
+              "false_reject_total", "false_reject_share", "size_0", "size_1", "size_2",
+              "size_3", "size_5", "size_7_5", "size_10", "smallest_error_80",
+              "smallest_error_lo", "smallest_error_hi"]
 
 
 def _num(v) -> float:
@@ -107,7 +113,7 @@ def load_versions(path: Path, dataset: str) -> list[dict]:
         out.append({
             **r, "clip": clip, "size": float(r["size"]),
             "required_tilt_deg": _num(r.get("required_tilt_deg")),
-            "tilt_group": r.get("tilt_group", ""),
+            "tilt_group": str(r.get("tilt_group") or "").lower(),
         })
     out.sort(key=lambda r: (r["model"], r["tag"], r["path"], r["clip"], r["level"]))
     return out
@@ -129,6 +135,27 @@ def load_command(paths_npz, path: str) -> dict:
         roll = np.asarray(npz[f"{pre}roll"], float)
     R_cmd = body_rotation(yaw, pitch, roll) @ R_CB[None]
     return {"pos": pos, "R_cmd": R_cmd}
+
+
+# ------------------------------------------------------------------ frozen config
+def _frozen_cfg(path: Path) -> dict:
+    out = {"camera_runs": None, "note": "frozen config absent; only seed 0 shown",
+           "m": float("nan"), "w": float("nan"), "has_band": False, "path": str(path)}
+    if not Path(path).exists():
+        return out
+    try:
+        cfg = yaml.safe_load(Path(path).read_text())
+        out["camera_runs"] = int(cfg["camera_runs"])
+        out["note"] = f"camera_runs = {out['camera_runs']} from {Path(path).name}"
+        s3 = cfg.get("limits", {}).get("S3")
+        if isinstance(s3, dict) and np.isfinite(_num(s3.get("m"))) \
+                and np.isfinite(_num(s3.get("w"))):
+            out["m"] = _num(s3["m"])
+            out["w"] = _num(s3["w"])
+            out["has_band"] = True
+    except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError):
+        out["note"] = "frozen config unreadable; only seed 0 shown"
+    return out
 
 
 # ------------------------------------------------------------------ DPVO scores
@@ -226,78 +253,135 @@ def score_rows(versions_path: Path, dataset: str, motion_root: Path, paths_npz,
             "size": r["size"], "kind": r["kind"],
             "required_tilt_deg": r["required_tilt_deg"],
             "tilt_group": r["tilt_group"],
-            "musiq_med": musiq, **sc,
+            "musiq_med": musiq,
+            "s3_gain_whole": _num(r.get("s3_gain_whole")),
+            **sc,
         })
     return out
 
 
 def score_value(row: dict, score: str, run_mode: str) -> float:
+    if score == "frozen_check":
+        return _num(row.get("s3_gain_whole"))
     if score == "musiq":
         return _num(row.get("musiq_med"))
     return _num(row.get(f"{score}_{run_mode}"))
 
 
+def population_rows(rows: list[dict], population: str) -> list[dict]:
+    if population == "all":
+        return list(rows)
+    if population == "medium_steep":
+        return [r for r in rows if r.get("tilt_group") in ("medium", "steep")]
+    if population in ("solarwm", "sana"):
+        return [r for r in rows if r.get("model") == population]
+    raise ValueError(f"unknown population {population!r}")
+
+
 # ------------------------------------------------------------------ limits and decisions
-def fit_limit(zero_rows: list[dict], score: str, run_mode: str) -> dict:
+def fit_band(vals, n_total: int) -> tuple[float, float]:
+    """Median and smallest symmetric width rejecting at most floor(0.05 n_total).
+
+    Same procedure as experiments/t13_score.py::_band; missing values consume budget.
+    """
+    v = np.asarray(list(vals), dtype=float)
+    ok = np.isfinite(v)
+    if not ok.any():
+        return float("nan"), float("nan")
+    m = float(np.median(v[ok]))
+    allowed = max(0, int(np.floor(0.05 * n_total)) - int((~ok).sum()))
+    d = np.sort(np.abs(v[ok] - m))
+    allowed = min(allowed, len(d) - 1)
+    return m, float(d[len(d) - 1 - allowed])
+
+
+def fit_limit(zero_rows: list[dict], score: str, run_mode: str,
+              limit_source: str = "dev_calibrated",
+              frozen_band: tuple[float, float] | None = None) -> dict:
     vals = [score_value(r, score, run_mode) for r in zero_rows]
     n = len(vals)
     allowed = int(np.floor(0.05 * n)) if n else 0
     finite = np.sort(np.array([v for v in vals if np.isfinite(v)], float))
     missing = n - len(finite)
     budget = max(0, allowed - missing)
+    if score == "frozen_check":
+        center, width, kind = float("nan"), float("nan"), "band"
+        if limit_source == "dev_calibrated":
+            if frozen_band is not None and np.isfinite(frozen_band[0]) \
+                    and np.isfinite(frozen_band[1]):
+                center, width = float(frozen_band[0]), float(frozen_band[1])
+        else:
+            center, width = fit_band(vals, n)
+        return {"limit": float("nan"), "center": center, "width": width,
+                "n": n, "allowed": allowed, "missing": missing,
+                "limit_kind": kind}
     if len(finite) == 0:
-        return {"limit": float("nan"), "n": n, "allowed": allowed,
-                "missing": missing, "limit_kind": ""}
+        return {"limit": float("nan"), "center": float("nan"), "width": float("nan"),
+                "n": n, "allowed": allowed, "missing": missing, "limit_kind": ""}
     b = min(budget, len(finite) - 1)
     if score in HIGHER_WORSE:
         limit = float(finite[len(finite) - 1 - b])
+        kind = "upper"
     else:
         limit = float(finite[b])
-    return {"limit": limit, "n": n, "allowed": allowed,
-            "missing": missing, "limit_kind": "upper" if score in HIGHER_WORSE else "lower"}
+        kind = "lower"
+    return {"limit": limit, "center": float("nan"), "width": float("nan"),
+            "n": n, "allowed": allowed, "missing": missing, "limit_kind": kind}
 
 
-def is_rejected(row: dict, score: str, run_mode: str, limit: float) -> bool:
+def is_rejected(row: dict, score: str, run_mode: str, limit_info: dict) -> bool:
     v = score_value(row, score, run_mode)
     if not np.isfinite(v):
         return bool(_num(row.get("size")) == 0.0)
+    if score == "frozen_check":
+        center, width = _num(limit_info.get("center")), _num(limit_info.get("width"))
+        if not (np.isfinite(center) and np.isfinite(width)):
+            return False
+        return bool(abs(v - center) > width)
+    limit = _num(limit_info.get("limit"))
     if not np.isfinite(limit):
         return False
     return bool(v > limit) if score in HIGHER_WORSE else bool(v < limit)
 
 
-def table_for(rows: list[dict], zero_rows: list[dict], score: str, run_mode: str,
-              limit_source: str, limit_info: dict) -> dict:
-    limit = limit_info["limit"]
-    sizes = tuple(sorted({float(r["size"]) for r in rows
-                          if float(r["size"]) in SIZES}))
-    dec = np.array([is_rejected(r, score, run_mode, limit) for r in rows], dtype=bool)
-    cells = []
+def table_for(rows: list[dict], score: str, run_mode: str,
+              limit_source: str, limit_info: dict, sizes: tuple[float, ...],
+              population: str = "all") -> dict:
+    sizes = tuple(sorted({float(s) for s in sizes}))
+    dec = np.array([is_rejected(r, score, run_mode, limit_info) for r in rows], dtype=bool)
     point = {}
     for size in sizes:
         idx = [i for i, r in enumerate(rows) if float(r["size"]) == float(size)]
-        k = int(sum(bool(dec[i]) for i in idx))
-        share = k / len(idx) if idx else float("nan")
-        point[float(size)] = share
-    if sizes:
+        if idx:
+            point[float(size)] = float(sum(bool(dec[i]) for i in idx)) / len(idx)
+        else:
+            point[float(size)] = float("nan")
+    if rows and any(idx for idx in [[i for i, r in enumerate(rows)
+                                     if float(r["size"]) == float(s)] for s in sizes]):
         boot = bootstrap_summary(rows, dec, sizes=sizes, n_boot=N_BOOT, seed=SEED)
     else:
         boot = {"n_paths": 0, "n_boot": N_BOOT, "sizes": {}, "smallest_error": {}}
+    cells = []
     for size in sizes:
         idx = [i for i, r in enumerate(rows) if float(r["size"]) == float(size)]
-        k = int(sum(bool(dec[i]) for i in idx))
+        k = int(sum(bool(dec[i]) for i in idx)) if idx else 0
         ci = boot["sizes"].get(float(size), {})
         cells.append({"size": float(size), "n": len(idx), "rejected": k,
-                      "share": k / len(idx) if idx else float("nan"),
+                      "share": (k / len(idx)) if idx else float("nan"),
                       "ci_lo": ci.get("lo", float("nan")),
                       "ci_hi": ci.get("hi", float("nan"))})
-    sm = smallest_error(point) if point else None
+    sm = smallest_error(point) if any(np.isfinite(v) for v in point.values()) else None
     se = boot.get("smallest_error", {})
     zero = next((c for c in cells if c["size"] == 0.0), None)
     return {
-        "dataset": rows[0]["dataset"] if rows else "", "score": score,
-        "run_mode": run_mode, "limit_source": limit_source, "limit": limit,
-        "direction": "higher_worse" if score in HIGHER_WORSE else "higher_better",
+        "dataset": rows[0].get("dataset", "") if rows else "",
+        "population": population, "score": score, "run_mode": run_mode,
+        "limit_source": limit_source, "limit": _num(limit_info.get("limit")),
+        "limit_center": _num(limit_info.get("center")),
+        "limit_width": _num(limit_info.get("width")),
+        "direction": ("two_sided_band" if score == "frozen_check"
+                      else "higher_worse" if score in HIGHER_WORSE
+                      else "higher_better"),
         "fit_n_zero": limit_info["n"], "fit_allowed": limit_info["allowed"],
         "fit_missing": limit_info["missing"], "limit_kind": limit_info["limit_kind"],
         "n_zero": zero["n"] if zero else 0,
@@ -314,20 +398,36 @@ def table_for(rows: list[dict], zero_rows: list[dict], score: str, run_mode: str
     }
 
 
+def _run_modes(camera_runs: int | None) -> list[str]:
+    # Amendment 2: camera_runs = 1 means seed_0 and frozen_runs are identical; one row.
+    if camera_runs is not None and camera_runs > 1:
+        return ["seed_0", "frozen_runs"]
+    return ["seed_0"]
+
+
 def tables_for(rows: list[dict], fits: dict[str, list[dict]],
-               camera_runs: int | None) -> tuple[list[dict], list[dict]]:
+               camera_runs: int | None,
+               frozen_band: tuple[float, float] | None = None) -> tuple[list[dict], list[dict]]:
     limits = []
     tables = []
-    modes = ["seed_0"] + (["frozen_runs"] if camera_runs is not None else [])
+    modes = _run_modes(camera_runs)
+    sizes = tuple(SIZES)
     for limit_source, zero_rows in fits.items():
-        for score in SCORES:
-            score_modes = ["n/a"] if score == "musiq" else modes
+        for score in TABLE_SCORES:
+            if score == "musiq":
+                score_modes = ["n/a"]
+            elif score == "frozen_check":
+                score_modes = ["seed_0"]
+            else:
+                score_modes = modes
             for run_mode in score_modes:
-                info = fit_limit(zero_rows, score, run_mode)
+                info = fit_limit(zero_rows, score, run_mode, limit_source, frozen_band)
                 limits.append({"limit_source": limit_source, "score": score,
                                "run_mode": run_mode, **info})
-                tables.append(table_for(rows, zero_rows, score, run_mode,
-                                        limit_source, info))
+                for population in POPULATIONS:
+                    sub = population_rows(rows, population)
+                    tables.append(table_for(sub, score, run_mode, limit_source, info,
+                                            sizes, population))
     return limits, tables
 
 
@@ -344,17 +444,18 @@ def _write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
 
 def _scores_fields(rows: list[dict]) -> list[str]:
     base = ["dataset", "model", "tag", "path", "clip", "level", "size", "kind",
-            "required_tilt_deg", "tilt_group"]
+            "required_tilt_deg", "tilt_group", "s3_gain_whole"]
     return base + ["musiq_med"] + [f"{s}_{m}" for s in CAMERA_SCORES for m in RUN_MODES]
 
 
 def _table_csv_row(t: dict) -> dict:
     cells = {float(c["size"]): c for c in t["cells"]}
     row = {
-        "dataset": t["dataset"], "score": t["score"], "run_mode": t["run_mode"],
-        "limit_source": t["limit_source"], "limit": t["limit"],
-        "direction": t["direction"], "n_zero": t["n_zero"],
-        "false_reject_n": t["false_reject_n"],
+        "dataset": t["dataset"], "population": t["population"], "score": t["score"],
+        "run_mode": t["run_mode"], "limit_source": t["limit_source"],
+        "limit": t["limit"], "limit_center": t["limit_center"],
+        "limit_width": t["limit_width"], "direction": t["direction"],
+        "n_zero": t["n_zero"], "false_reject_n": t["false_reject_n"],
         "false_reject_total": t["false_reject_total"],
         "false_reject_share": t["false_reject_share"],
         "smallest_error_80": t["smallest_error_80"],
@@ -362,9 +463,10 @@ def _table_csv_row(t: dict) -> dict:
         "smallest_error_hi": t["smallest_error_hi"],
     }
     for s in SIZES:
-        key = f"size_{str(s).replace('.', '_')}"
+        key = (f"size_{int(s)}" if float(s).is_integer()
+               else f"size_{str(s).replace('.', '_')}")
         c = cells.get(float(s))
-        row[key] = c["share"] if c else ""
+        row[key] = c["share"] if c and c["n"] else ""
     return row
 
 
@@ -375,14 +477,19 @@ def _summary_for(dataset: str, rows: list[dict], limits: list[dict],
     return {
         "dataset": dataset,
         "rule": "configs/t13_baselines_rule.yaml",
+        "amendments": ["amendment_2"],
         "camera_runs": camera_runs,
         "camera_runs_note": camera_runs_note,
-        "run_modes": ["seed_0"] + (["frozen_runs"] if camera_runs is not None else []),
+        "run_modes": _run_modes(camera_runs),
         "sizes_present": sizes_present,
+        "populations": list(POPULATIONS),
+        "table_scores": list(TABLE_SCORES),
+        "dropped_scores": {"rot_error_required": "identical to rot_error_command on correct flights"},
         "n_rate_rows": len(rows),
         "n_clips": len({(r["model"], r["tag"], r["clip"]) for r in rows}),
         "n_paths": len({r["path"] for r in rows}),
         "n_zero_rows": sum(1 for r in rows if float(r["size"]) == 0.0),
+        "population_counts": {p: len(population_rows(rows, p)) for p in POPULATIONS},
         "missing": {
             "musiq": sum(1 for r in rows if not np.isfinite(r["musiq_med"])),
             "camera_seed_0": sum(1 for r in rows
@@ -390,96 +497,104 @@ def _summary_for(dataset: str, rows: list[dict], limits: list[dict],
             "camera_frozen_runs": (sum(1 for r in rows
                                        if not np.isfinite(r["rot_error_command_frozen_runs"]))
                                    if camera_runs is not None else None),
+            "frozen_check": sum(1 for r in rows if not np.isfinite(r["s3_gain_whole"])),
         },
         "limits": limits, "tables": tables,
     }
 
 
-def _render_tables(summary: dict, title: str) -> list[str]:
-    lines = [f"### {title}", ""]
+def _limit_text(t: dict) -> str:
+    if t["score"] == "frozen_check" and np.isfinite(t["limit_center"]):
+        return f"{t['limit_center']:.4f} +/- {t['limit_width']:.4f}"
+    lim = t["limit"]
+    if lim is None or not np.isfinite(lim):
+        return "—"
+    return f"{lim:.3f}"
+
+
+def _render_tables(summary: dict, title: str, run_line: str = "") -> list[str]:
+    lines = [f"## {title}", ""]
+    if run_line:
+        lines += [run_line, ""]
+    sizes = summary["sizes_present"]
     for limit_source in sorted({t["limit_source"] for t in summary["tables"]}):
-        lines += [f"Limit source: `{limit_source}`", ""]
-        miss = summary.get("missing", {})
-        lines += [f"Missing readings: MUSIQ {miss.get('musiq')} of {summary['n_rate_rows']}; "
-                  f"camera seed 0 {miss.get('camera_seed_0')}; camera frozen runs "
-                  f"{miss.get('camera_frozen_runs')}. Missing values count as rejected at "
-                  "size 0 and missed at error sizes.", ""]
-        sizes = summary["sizes_present"]
-        head = ["score", "run mode", "limit"] + [f"{s:g}" for s in sizes] + [
-            "smallest error caught in 80% (deg)"]
-        lines.append("| " + " | ".join(head) + " |")
-        lines.append("| " + " | ".join(["---"] * len(head)) + " |")
-        for t in summary["tables"]:
-            if t["limit_source"] != limit_source:
+        for population in POPULATIONS:
+            sub_tables = [t for t in summary["tables"]
+                          if t["limit_source"] == limit_source
+                          and t["population"] == population]
+            if not sub_tables:
                 continue
-            cells = {float(c["size"]): c for c in t["cells"]}
-            vals = []
-            for s in sizes:
-                c = cells.get(float(s))
-                if c is None:
-                    vals.append("—")
-                else:
-                    ci = ""
-                    if c["ci_lo"] is not None and c["ci_hi"] is not None:
-                        ci = f" [{c['ci_lo'] * 100:.0f}, {c['ci_hi'] * 100:.0f}]"
-                    vals.append(f"{c['share'] * 100:.0f}% ({c['rejected']}/{c['n']}){ci}")
-            lim = "—" if t["limit"] is None or not np.isfinite(t["limit"]) \
-                else f"{t['limit']:.3f}"
-            sm = ("over 10" if t["smallest_error_80"] is None
-                  else f"{t['smallest_error_80']:.2f}")
-            if t["smallest_error_80"] is not None and t["smallest_error_lo"] is not None:
-                sm += f" [{t['smallest_error_lo']:.2f}, {t['smallest_error_hi']:.2f}]"
-            name = t["score"]
-            if t["score"] == "rot_error_command":
-                name += " (closest rival)"
-            lines.append("| " + " | ".join([name, t["run_mode"], lim] + vals + [sm]) + " |")
-        lines.append("")
-    lines += ["False rejections at size 0: " + "; ".join(
-        f"{t['score']} {t['run_mode']} {t['limit_source']}: "
-        f"{t['false_reject_n']}/{t['false_reject_total']}"
-        for t in summary["tables"] if t["run_mode"] in ("seed_0", "n/a")) + ".", ""]
+            lines += [f"**Limit source: `{limit_source}`; population: `{population}`**", ""]
+            if population == "all":
+                miss = summary.get("missing", {})
+                lines += [f"Missing readings: frozen check {miss.get('frozen_check')}; "
+                          f"MUSIQ {miss.get('musiq')} of {summary['n_rate_rows']}; "
+                          f"camera seed 0 {miss.get('camera_seed_0')}. Missing values "
+                          "count as rejected at size 0 and missed at error sizes.", ""]
+            head = ["score", "run mode", "limit"] + [f"{s:g}" for s in sizes] + [
+                "smallest error caught in 80% (deg)"]
+            lines.append("| " + " | ".join(head) + " |")
+            lines.append("| " + " | ".join(["---"] * len(head)) + " |")
+            for t in sub_tables:
+                cells = {float(c["size"]): c for c in t["cells"]}
+                vals = []
+                for s in sizes:
+                    c = cells.get(float(s))
+                    if c is None or not c["n"]:
+                        vals.append("—")
+                    else:
+                        vals.append(f"{c['share'] * 100:.0f}% ({c['rejected']}/{c['n']})")
+                sm = ("over 10" if t["smallest_error_80"] is None
+                      else f"{t['smallest_error_80']:.2f}")
+                name = t["score"]
+                if t["score"] == "frozen_check":
+                    name = "frozen_check (descriptive, not the frozen result)"
+                elif t["score"] == "rot_error_command":
+                    name += " (closest rival)"
+                lines.append("| " + " | ".join(
+                    [name, t["run_mode"], _limit_text(t)] + vals + [sm]) + " |")
+            lines.append("")
+    lines += ["The size 0 cell is the false-rejection rate for that population; the limits "
+              "themselves are fitted on all zero-size correct flights of the fit set, as "
+              "defined in the rule.", ""]
     return lines
 
 
 def _rival_paragraph(summaries: dict) -> list[str]:
-    lines = ["### Closest rival: rotation error against the command", ""]
+    lines = ["## Closest rival: rotation error against the command", ""]
     for dataset, s in summaries.items():
         for lim in ("dev_calibrated", "test_own"):
             ts = [t for t in s["tables"] if t["limit_source"] == lim
-                  and t["score"] == "rot_error_command"]
+                  and t["population"] == "all" and t["score"] == "rot_error_command"]
             if not ts:
                 continue
             parts = []
             sees = False
-            vals = []
             for t in ts:
                 sm = t["smallest_error_80"]
-                vals.append(f"{t['run_mode']}: "
-                            + ("over 10" if sm is None else f"{sm:.2f} deg"))
+                parts.append(f"{t['run_mode']}: "
+                             + ("over 10" if sm is None else f"{sm:.2f} deg"))
                 if sm is not None and sm <= 10.0:
                     sees = True
-            if sees:
-                why = ("It reads camera rotation directly, so a re-tilted clip's camera "
-                       "attitude error shows up in this score; yaw drift and DPVO run noise "
-                       "are the background it must rise above.")
-            else:
-                why = ("It does not reach 80% caught at any error up to 10 deg within the "
-                       "false-rejection budget: its spread over zero-size clips (including "
-                       "yaw drift and DPVO run-to-run noise) is larger than the 1-10 deg "
-                       "tilt error it would need to detect.")
-            parts.append("; ".join(vals))
+            why = ("It reads camera rotation directly, so a re-tilted clip's camera "
+                   "attitude error shows up in this score; yaw drift and DPVO run noise "
+                   "are the background it must rise above." if sees else
+                   "It does not reach 80% caught at any error up to 10 deg within the "
+                   "false-rejection budget: its spread over zero-size clips (including "
+                   "yaw drift and DPVO run-to-run noise) is larger than the 1-10 deg "
+                   "tilt error it would need to detect.")
             lines.append(f"- {dataset}, {lim}: " + "; ".join(parts) + ". " + why)
     lines.append("")
     return lines
 
 
 def _quality_lines() -> list[str]:
-    """Give the MUSIQ version job command and cost estimate from the job lists."""
     lines = ["## MUSIQ on the re-tilted frames", "",
              "`remote/t13_quality.py` scores whole clips only, so `remote/t13_vquality.py`",
              "re-tilts inside the job with the same `src/depicted/retilt.py` frames and",
-             "scores MUSIQ on 16 evenly spaced frames per version. It is not launched by",
-             "this unit.", ""]
+             "scores MUSIQ on 16 evenly spaced frames per version. The readings used here",
+             "were pulled from `/r/t13/quality_v/<job>/` to `results/t13/quality_v/<job>/`.",
+             ""]
     for ds in ("dev", "test"):
         p = QUALITY_JOBS[ds]
         if not p.exists():
@@ -503,35 +618,40 @@ def _quality_lines() -> list[str]:
 
 def write_report(report_path: Path, out_root: Path) -> None:
     summaries = {}
-    for ds in ("dev", "test"):
-        p = Path(out_root) / ds / "summary.json"
+    for key, folder in (("dev_full", "dev_full"), ("test", "test"), ("dev", "dev")):
+        if key == "dev" and "dev_full" in summaries:
+            continue  # the complete dev run in dev_full is used instead of the old dev folder
+        p = Path(out_root) / folder / "summary.json"
         if p.exists():
-            summaries[ds] = json.loads(p.read_text())
+            summaries[key] = json.loads(p.read_text())
     lines = [
         "# T13 baselines: existing scores on the re-tilted correct flights", "",
-        "Rule: `configs/t13_baselines_rule.yaml` (written before any score was computed).",
-        "Code: `experiments/t13_baselines.py`. The table lists what Task 5 camera-path",
-        "scores and MUSIQ catch on the correct flights with 0 to 10 degrees of tilt error.",
-        "Two limits are used: `dev_calibrated` fitted on the zero-size correct development",
-        "flights (at most floor(5%) rejected), and `test_own` fitted on the test's own",
-        "zero-size correct flights (most generous to the existing scores, test only).",
-        "Rates have 95% path-bootstrap intervals (5000 resamples, seed 1); the smallest error",
-        "caught in 80% is read by straight lines between sizes. LPIPS is not in Task 5 and",
-        "is not scored.", "",
+        "Rule: `configs/t13_baselines_rule.yaml` (including `amendment_2`, written after",
+        "the frozen test's own result was seen and before any baseline score was computed",
+        "on the test). Code: `experiments/t13_baselines.py`.", "",
+        "The `frozen_check` rows are descriptive and are not the frozen result; they show",
+        "our S3 check on the same clips, with the frozen two-sided band m +/- w under",
+        "`dev_calibrated` and the test-own median +/- smallest-width band under `test_own`.",
+        "`rotation_error_required` is dropped from the tables because it equals",
+        "`rot_error_command` on these correct flights.", "",
+        "`camera_runs` is 1, so seed 0 and the frozen-check camera runs are identical; each",
+        "score has one row (run mode `seed_0`; MUSIQ `n/a`). Tables are shown for all correct",
+        "versions, medium+steep together, and each model alone. Missing readings count as",
+        "rejected at size 0 and missed at error sizes. Rates have 95% path-bootstrap",
+        "intervals in `summary.json` (5000 resamples, seed 1).", "",
     ]
-    for ds in ("dev", "test"):
-        if ds in summaries:
-            s = summaries[ds]
-            lines += [f"## {ds} results", "",
-                      f"Rows: {s['n_rate_rows']} correct versions, {s['n_clips']} clips, "
-                      f"{s['n_paths']} paths; zero-size rows {s['n_zero_rows']}. "
-                      f"Camera runs: {s['camera_runs_note']}.", ""]
-            lines += _render_tables(s, f"{ds.capitalize()} tables")
+    for key, title in (("dev_full", "Development (complete run, dev_full) tables"),
+                       ("dev", "Development tables"), ("test", "Test tables")):
+        if key in summaries:
+            s = summaries[key]
+            run_line = (f"Run: {s['n_rate_rows']} correct versions, {s['n_clips']} clips, "
+                        f"{s['n_paths']} paths; zero-size rows {s['n_zero_rows']}; sizes "
+                        f"{s['sizes_present']}. Camera runs: {s['camera_runs_note']}.")
+            lines += _render_tables(s, title, run_line)
     if summaries:
         lines += _rival_paragraph(summaries)
     if "test" not in summaries:
-        lines += ["The test table is not present until `results/t13/test/versions.csv` and "
-                  "the test DPVO runs exist; rerun `--test` after they do.", ""]
+        lines += ["The test table is not present yet.", ""]
     lines += _quality_lines()
     Path(report_path).parent.mkdir(parents=True, exist_ok=True)
     Path(report_path).write_text("\n".join(lines) + "\n")
@@ -564,25 +684,15 @@ def write_quality_jobs(versions_path: Path, dataset: str, job_file: Path, out: P
     return out
 
 
-def _camera_runs(frozen_config: Path) -> tuple[int | None, str]:
-    if not Path(frozen_config).exists():
-        return None, "frozen config absent; only seed 0 shown"
-    try:
-        cfg = yaml.safe_load(Path(frozen_config).read_text())
-        n = int(cfg["camera_runs"])
-    except (OSError, KeyError, TypeError, ValueError, yaml.YAMLError):
-        return None, "frozen config unreadable; only seed 0 shown"
-    return n, f"camera_runs = {n} from {Path(frozen_config).name}"
-
-
 # ------------------------------------------------------------------ run
-def run(dataset: str, *, out_root: Path = OUT_ROOT, report: Path = REPORT,
-        rule_path: Path = RULE, dev_versions: Path = DEV_VERSIONS,
-        test_versions: Path = TEST_VERSIONS, dev_motion: Path = DEV_MOTION,
-        test_motion: Path = TEST_MOTION, dev_paths: Path = DEV_PATHS,
-        test_paths: Path = TEST_PATHS, quality_root: Path = QUALITY_ROOT,
-        frozen_config: Path = FROZEN_CONFIG) -> dict:
-    out_dir = Path(out_root) / dataset
+def run(dataset: str, *, folder: str | None = None, out_root: Path = OUT_ROOT,
+        report: Path = REPORT, rule_path: Path = RULE,
+        dev_versions: Path = DEV_VERSIONS, test_versions: Path = TEST_VERSIONS,
+        dev_motion: Path = DEV_MOTION, test_motion: Path = TEST_MOTION,
+        dev_paths: Path = DEV_PATHS, test_paths: Path = TEST_PATHS,
+        quality_root: Path = QUALITY_ROOT, frozen_config: Path = FROZEN_CONFIG) -> dict:
+    folder = folder or dataset
+    out_dir = Path(out_root) / folder
     if out_dir.exists():
         raise SystemExit(f"refusing to overwrite {out_dir}")
     versions_path = Path(dev_versions if dataset == "dev" else test_versions)
@@ -590,12 +700,14 @@ def run(dataset: str, *, out_root: Path = OUT_ROOT, report: Path = REPORT,
         raise SystemExit(f"refusing --test: missing {versions_path}")
     if dataset == "dev" and not versions_path.exists():
         raise SystemExit(f"missing {versions_path}")
-    camera_runs, camera_runs_note = _camera_runs(Path(frozen_config))
-    rows = score_rows(versions_path, dataset, Path(dev_motion if dataset == "dev" else test_motion),
+    fcfg = _frozen_cfg(Path(frozen_config))
+    camera_runs, camera_runs_note = fcfg["camera_runs"], fcfg["note"]
+    frozen_band = (fcfg["m"], fcfg["w"]) if fcfg["has_band"] else None
+    rows = score_rows(versions_path, dataset,
+                      Path(dev_motion if dataset == "dev" else test_motion),
                       Path(dev_paths if dataset == "dev" else test_paths),
                       Path(quality_root), "dev" if dataset == "dev" else "testA",
                       camera_runs)
-    # the development limit always needs development zero-size correct flights
     dev_rows_cache = rows if dataset == "dev" else score_rows(
         Path(dev_versions), "dev", Path(dev_motion), Path(dev_paths),
         Path(quality_root), "dev", camera_runs)
@@ -604,7 +716,7 @@ def run(dataset: str, *, out_root: Path = OUT_ROOT, report: Path = REPORT,
     fits = {"dev_calibrated": dev_zero}
     if dataset == "test":
         fits["test_own"] = zero
-    limits, tables = tables_for(rows, fits, camera_runs)
+    limits, tables = tables_for(rows, fits, camera_runs, frozen_band)
     summary = _summary_for(dataset, rows, limits, tables, camera_runs, camera_runs_note)
     out_dir.mkdir(parents=True, exist_ok=False)
     _write_csv(out_dir / "scores.csv", rows, _scores_fields(rows))
@@ -618,6 +730,7 @@ def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     grp = ap.add_mutually_exclusive_group(required=True)
     grp.add_argument("--dev", action="store_true")
+    grp.add_argument("--dev-full", action="store_true")
     grp.add_argument("--test", action="store_true")
     grp.add_argument("--write-quality-jobs", choices=("dev", "test"))
     ap.add_argument("--out-root", type=Path, default=OUT_ROOT)
@@ -640,21 +753,26 @@ def main(argv: list[str] | None = None) -> int:
         p = write_quality_jobs(vp, ds, JOB_FILES[ds], QUALITY_JOBS[ds])
         print(f"wrote {p}")
         return 0
-    dataset = "dev" if args.dev else "test"
-    summary = run(dataset, out_root=args.out_root, report=args.report,
+    dataset = "test" if args.test else "dev"
+    folder = "dev_full" if args.dev_full else dataset
+    summary = run(dataset, folder=folder, out_root=args.out_root, report=args.report,
                   rule_path=args.rule, dev_versions=args.dev_versions,
                   test_versions=args.test_versions, dev_motion=args.dev_motion,
                   test_motion=args.test_motion, dev_paths=args.dev_paths,
                   test_paths=args.test_paths, quality_root=args.quality_root,
                   frozen_config=args.frozen_config)
-    out_dir = args.out_root / dataset
+    out_dir = args.out_root / folder
     print(f"wrote {out_dir} and {args.report}; rows {summary['n_rate_rows']}, "
           f"clips {summary['n_clips']}, sizes {summary['sizes_present']}, "
           f"camera runs: {summary['camera_runs_note']}")
     for t in summary["tables"]:
+        if t["population"] != "all":
+            continue
         sm = t["smallest_error_80"]
         sm_s = "over 10" if sm is None else f"{sm:.2f}"
-        print(f"{t['score']:22s} {t['run_mode']:12s} {t['limit_source']:14s} "
+        lim = _limit_text(t)
+        print(f"{t['score']:22s} {t['population']:13s} {t['run_mode']:8s} "
+              f"{t['limit_source']:14s} limit {lim} "
               f"false {t['false_reject_n']}/{t['false_reject_total']} "
               f"smallest80 {sm_s}")
     return 0

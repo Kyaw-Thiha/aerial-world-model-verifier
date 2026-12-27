@@ -28,8 +28,8 @@ FILM_RULE = (
     "take the smallest error size the frozen check caught on that path, or 'over 10' if it caught "
     "none. The median of those sizes over the model's remaining medium paths is the middle. The "
     "chosen path is the one whose size is closest to the middle, ties by path name. Chapter 3 uses "
-    "SolarWM's chosen path at 0, 2, 5 and 10 degrees; if the SANA-WM chosen path differs it is shown "
-    "at 0 and 10 degrees too. Chapter 4 uses the same path when its testB none and mirrored clips "
+    "SolarWM's chosen path at 0, 2, 5 and 10 degrees; the SANA-WM chosen path is shown at 0 and 10 "
+    "degrees too so both models appear (amendment 1). Chapter 4 uses the same path when its testB none and mirrored clips "
     "exist, otherwise the first medium path by name of that model that has both. Chapter 6 takes "
     "one miss as the first 10 degree clip missed on a correct flight, and one false rejection as the "
     "first correct flight wrongly rejected at size 0, both ordered by model (SolarWM first) then path name."
@@ -118,12 +118,7 @@ def choose(rows: list[dict]) -> dict:
     chapter3 = {}
     for model in MODELS:
         info = chosen[model]
-        if model == "solarwm":
-            sizes = FILM_SIZES
-        elif info["path"] != chosen["solarwm"]["path"]:
-            sizes = (0.0, 10.0)
-        else:
-            sizes = ()
+        sizes = FILM_SIZES if model == "solarwm" else (0.0, 10.0)
         levels = [_level_for(rows, model, info["path"], "testA", size) for size in sizes]
         if any(level is None for level in levels):
             missing = [size for size, level in zip(sizes, levels) if level is None]

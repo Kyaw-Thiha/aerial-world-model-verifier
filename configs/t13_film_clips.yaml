@@ -3,16 +3,16 @@
 version: 1
 date: '2026-12-27'
 source: results/t13/test/versions.csv
-rule_film: From results/t13/test/versions.csv, part A, correct flights only. For each model and each medium
-  test path, skip the path if the frozen check wrongly rejects its size 0 clip; otherwise take the smallest
-  error size the frozen check caught on that path, or 'over 10' if it caught none. The median of those
-  sizes over the model's remaining medium paths is the middle. The chosen path is the one whose size is
-  closest to the middle, ties by path name. Chapter 3 uses SolarWM's chosen path at 0, 2, 5 and 10 degrees;
-  if the SANA-WM chosen path differs it is shown at 0 and 10 degrees too. Chapter 4 uses the same path
-  when its testB none and mirrored clips exist, otherwise the first medium path by name of that model
-  that has both. Chapter 6 takes one miss as the first 10 degree clip missed on a correct flight, and
-  one false rejection as the first correct flight wrongly rejected at size 0, both ordered by model (SolarWM
-  first) then path name.
+rule_film: 'From results/t13/test/versions.csv, part A, correct flights only. For each model and each
+  medium test path, skip the path if the frozen check wrongly rejects its size 0 clip; otherwise take
+  the smallest error size the frozen check caught on that path, or ''over 10'' if it caught none. The
+  median of those sizes over the model''s remaining medium paths is the middle. The chosen path is the
+  one whose size is closest to the middle, ties by path name. Chapter 3 uses SolarWM''s chosen path at
+  0, 2, 5 and 10 degrees; the SANA-WM chosen path is shown at 0 and 10 degrees too (amendment 1: both
+  models appear in chapter 3). Chapter 4 uses the same path when its testB none and mirrored clips exist,
+  otherwise the first medium path by name of that model that has both. Chapter 6 takes one miss as the
+  first 10 degree clip missed on a correct flight, and one false rejection as the first correct flight
+  wrongly rejected at size 0, both ordered by model (SolarWM first) then path name.'
 rule_extra: 'For the video page, up to 12 more clips: medium and steep correct part A paths not already
   used in the film, round robin over four groups (SolarWM medium, SolarWM steep, SANA-WM medium, SANA-WM
   steep), each group in path name order. For each path take the clip at the smallest error size the frozen
@@ -33,6 +33,16 @@ tests:
       - zero_0
       - little_2
       - little_5
+      - little_10
+    sana:
+      path: m3
+      picture: p12
+      clip_id: m3__p12__correct
+      sizes:
+      - 0.0
+      - 10.0
+      levels:
+      - zero_0
       - little_10
   chapter4:
     solarwm:
@@ -199,3 +209,6 @@ chosen_by_model:
       m5: 5.0
       m7: 10.0
     paths_skipped_wrongly_rejected_at_0: []
+amendment_1: '2026-12-27, before any video was rendered: the SANA-WM chosen path equals SolarWM''s (m3).
+  The coordinator asked to show SANA-WM m3 at 0 and 10 degrees as well, so both models appear in chapter
+  3.'
