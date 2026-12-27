@@ -546,3 +546,19 @@ from `modal billing report --start 2026-12-25 --end 2026-12-28 --resolution h`.
 
 **Spend: 12.87 USD.** Total since 25 December: **19.16 USD**. Outputs are under `t12/` on the
 volume `awmv-t-results`.
+
+## Night 3: how small a tilt error, T13 (2026-12-27)
+
+Ceiling for the night: **30 USD** new, no launch at 26 USD. Start: 19.16 USD already spent since 25 December. Costs are
+from `modal billing report --start 2026-12-25 --end 2026-12-29 --resolution d`.
+
+| date | step | job | GPU | what | USD |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-27 | 3, 6, 7 | `awmv-t13-solarwm` | A100-80GB | 110 clips: pilot 4, test 24 + 58, second seed 24 | **5.60** |
+| 2026-12-27 | 3, 6 | `awmv-t13-sana` | A100-80GB | 52 clips: pilot 5, test 24 + 23 | **6.59** |
+| 2026-12-27 | 4, 6, 7 | `awmv-t13-read` | A10 | tilt reader on about 940 clip versions | **9.22** |
+| 2026-12-27 | 4, 6, 7 | `awmv-t13-motion` | A10 | about 3,000 camera-motion runs | **2.41** |
+| 2026-12-27 | 3, 7 | `awmv-t13-quality`, `awmv-t13-vquality` | A10, CPU | picture quality | **0.32** |
+| 2026-12-27 | 2, 3 | `awmv-t13-level`, batch checks | A10 | level test of photos, reader check | **0.06** |
+
+**Spend: 24.20 USD.** Total since 25 December: **43.36 USD**. New outputs are under `t13/` on the volume `awmv-t-results`.

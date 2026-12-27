@@ -106,3 +106,18 @@ Counts out of eligible per condition, population and scene seed.
 - `results/t6/heldout_by_scene.csv`
 - `results/t6/heldout_rule_choice.json`
 - `reports/T6_heldout_final.md`
+
+## All 28 eligible clips by type (added 27 December 2026)
+
+Counted from `results/t6/heldout_clip_scores.csv`; nothing was scored again. The summary of 26 December named only 20 of the 28 clips (12 + 5 + 3).
+
+| Type | Eligible | Accepted | Rejected |
+|---|---|---|---|
+| Correct | 12 | 12 | 0 |
+| Tilt removed | 5 | 0 | 5 |
+| Mirrored roll, path needs roll | 3 | 0 | 3 |
+| Mirrored roll, path needs no roll (left out by rule) | 1 | 1 | 0 |
+| Tilt scaled | 5 | 2 | 3 |
+| Partial | 2 | 1 | 1 |
+| Thrust limit | 0 | 0 | 0 |
+| **All** | **28** | **16** | **12** |
