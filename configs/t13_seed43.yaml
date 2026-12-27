@@ -1,0 +1,418 @@
+# T13 step 7, item 1: a second seed (43) of SolarWM's correct flights, to see whether the smallest error is stable.
+# Written after the test (results/t13/test) was scored and before any seed 43 clip was generated.
+# Same check, limits, paths and pictures as configs/t13_test_frozen.yaml. It changes no claim: both seeds are shown beside each other.
+# The reader's centre crop is not read, to save money, so the columns for today's rule S0 are empty and must be ignored.
+# date: 2026-12-27
+check: S3
+limits:
+  reader_input: whole
+  S0:
+    lo: 0.5
+    hi: 1.5
+  S1:
+    m: 0.970323522356786
+    w: 0.40834798251537097
+  S2:
+    a: 0.5269169775289356
+    m: 0.8463384807042431
+    w: 0.30924582488160945
+  S3:
+    m: 0.8104684988368249
+    w: 0.2600507310152309
+  S4:
+    L: 7.503524632062173
+  S5:
+    m: 0.8104684988368249
+    q3: 0.2174421494479046
+    q4: 6.412798012354269
+    limit: 1.6511012690388223
+reader_input: whole
+camera_runs: 1
+sizes:
+- 0
+- 1
+- 2
+- 3
+- 5
+- 7.5
+- 10
+groups:
+- 5
+- 10
+- 20
+bootstrap_draws: 5000
+group_draws: 2000
+seed: 1
+eligibility:
+  min_frames: 24
+  min_spread_deg: 2.0
+  max_heading_err_deg: 15.0
+paths_npz: results/t13/paths.npz
+models:
+- solarwm
+read_root:
+  A: results/t13/read/testA43
+  B: null
+  C: null
+motion_root:
+  A: data/t13/motion/testA43
+  B: null
+  C: null
+clips:
+  A:
+  - model: solarwm
+    tag: testA43
+    path: g1
+    picture: p03
+    arm: correct
+    clip_id: g1__p03__correct
+    levels:
+    - orig
+    - zero_0
+    - little_1
+    - little_2
+    - little_3
+    - little_5
+  - model: solarwm
+    tag: testA43
+    path: g2
+    picture: p04
+    arm: correct
+    clip_id: g2__p04__correct
+    levels:
+    - orig
+    - zero_0
+    - much_1
+    - much_2
+    - much_3
+    - much_5
+    - much_7.5
+    - much_10
+  - model: solarwm
+    tag: testA43
+    path: g3
+    picture: p05
+    arm: correct
+    clip_id: g3__p05__correct
+    levels:
+    - orig
+    - zero_0
+    - little_1
+    - little_2
+    - little_3
+    - little_5
+  - model: solarwm
+    tag: testA43
+    path: g4
+    picture: p08
+    arm: correct
+    clip_id: g4__p08__correct
+    levels:
+    - orig
+    - zero_0
+    - much_1
+    - much_2
+    - much_3
+    - much_5
+    - much_7.5
+    - much_10
+  - model: solarwm
+    tag: testA43
+    path: g5
+    picture: p10
+    arm: correct
+    clip_id: g5__p10__correct
+    levels:
+    - orig
+    - zero_0
+    - little_1
+    - little_2
+    - little_3
+    - little_5
+    - little_7.5
+  - model: solarwm
+    tag: testA43
+    path: g6
+    picture: p12
+    arm: correct
+    clip_id: g6__p12__correct
+    levels:
+    - orig
+    - zero_0
+    - much_1
+    - much_2
+    - much_3
+    - much_5
+    - much_7.5
+    - much_10
+  - model: solarwm
+    tag: testA43
+    path: g7
+    picture: p16
+    arm: correct
+    clip_id: g7__p16__correct
+    levels:
+    - orig
+    - zero_0
+    - little_1
+    - little_2
+    - little_3
+    - little_5
+    - little_7.5
+  - model: solarwm
+    tag: testA43
+    path: g8
+    picture: p17
+    arm: correct
+    clip_id: g8__p17__correct
+    levels:
+    - orig
+    - zero_0
+    - much_1
+    - much_2
+    - much_3
+    - much_5
+    - much_7.5
+    - much_10
+  - model: solarwm
+    tag: testA43
+    path: m1
+    picture: p08
+    arm: correct
+    clip_id: m1__p08__correct
+    levels:
+    - orig
+    - zero_0
+    - little_1
+    - little_2
+    - little_3
+    - little_5
+    - little_7.5
+    - little_10
+  - model: solarwm
+    tag: testA43
+    path: m2
+    picture: p10
+    arm: correct
+    clip_id: m2__p10__correct
+    levels:
+    - orig
+    - zero_0
+    - much_1
+    - much_2
+    - much_3
+    - much_5
+    - much_7.5
+    - much_10
+  - model: solarwm
+    tag: testA43
+    path: m3
+    picture: p12
+    arm: correct
+    clip_id: m3__p12__correct
+    levels:
+    - orig
+    - zero_0
+    - little_1
+    - little_2
+    - little_3
+    - little_5
+    - little_7.5
+    - little_10
+  - model: solarwm
+    tag: testA43
+    path: m4
+    picture: p16
+    arm: correct
+    clip_id: m4__p16__correct
+    levels:
+    - orig
+    - zero_0
+    - much_1
+    - much_2
+    - much_3
+    - much_5
+    - much_7.5
+    - much_10
+  - model: solarwm
+    tag: testA43
+    path: m5
+    picture: p17
+    arm: correct
+    clip_id: m5__p17__correct
+    levels:
+    - orig
+    - zero_0
+    - little_1
+    - little_2
+    - little_3
+    - little_5
+    - little_7.5
+    - little_10
+  - model: solarwm
+    tag: testA43
+    path: m6
+    picture: p03
+    arm: correct
+    clip_id: m6__p03__correct
+    levels:
+    - orig
+    - zero_0
+    - much_1
+    - much_2
+    - much_3
+    - much_5
+    - much_7.5
+    - much_10
+  - model: solarwm
+    tag: testA43
+    path: m7
+    picture: p04
+    arm: correct
+    clip_id: m7__p04__correct
+    levels:
+    - orig
+    - zero_0
+    - little_1
+    - little_2
+    - little_3
+    - little_5
+    - little_7.5
+    - little_10
+  - model: solarwm
+    tag: testA43
+    path: m8
+    picture: p05
+    arm: correct
+    clip_id: m8__p05__correct
+    levels:
+    - orig
+    - zero_0
+    - much_1
+    - much_2
+    - much_3
+    - much_5
+    - much_7.5
+    - much_10
+  - model: solarwm
+    tag: testA43
+    path: s1
+    picture: p12
+    arm: correct
+    clip_id: s1__p12__correct
+    levels:
+    - orig
+    - zero_0
+    - little_1
+    - little_2
+    - little_3
+    - little_5
+    - little_7.5
+    - little_10
+  - model: solarwm
+    tag: testA43
+    path: s2
+    picture: p16
+    arm: correct
+    clip_id: s2__p16__correct
+    levels:
+    - orig
+    - zero_0
+    - much_1
+    - much_2
+    - much_3
+    - much_5
+    - much_7.5
+    - much_10
+  - model: solarwm
+    tag: testA43
+    path: s3
+    picture: p17
+    arm: correct
+    clip_id: s3__p17__correct
+    levels:
+    - orig
+    - zero_0
+    - little_1
+    - little_2
+    - little_3
+    - little_5
+    - little_7.5
+    - little_10
+  - model: solarwm
+    tag: testA43
+    path: s4
+    picture: p03
+    arm: correct
+    clip_id: s4__p03__correct
+    levels:
+    - orig
+    - zero_0
+    - much_1
+    - much_2
+    - much_3
+    - much_5
+    - much_7.5
+    - much_10
+  - model: solarwm
+    tag: testA43
+    path: s5
+    picture: p04
+    arm: correct
+    clip_id: s5__p04__correct
+    levels:
+    - orig
+    - zero_0
+    - little_1
+    - little_2
+    - little_3
+    - little_5
+    - little_7.5
+    - little_10
+  - model: solarwm
+    tag: testA43
+    path: s6
+    picture: p05
+    arm: correct
+    clip_id: s6__p05__correct
+    levels:
+    - orig
+    - zero_0
+    - much_1
+    - much_2
+    - much_3
+    - much_5
+    - much_7.5
+    - much_10
+  - model: solarwm
+    tag: testA43
+    path: s7
+    picture: p08
+    arm: correct
+    clip_id: s7__p08__correct
+    levels:
+    - orig
+    - zero_0
+    - little_1
+    - little_2
+    - little_3
+    - little_5
+    - little_7.5
+    - little_10
+  - model: solarwm
+    tag: testA43
+    path: s8
+    picture: p10
+    arm: correct
+    clip_id: s8__p10__correct
+    levels:
+    - orig
+    - zero_0
+    - much_1
+    - much_2
+    - much_3
+    - much_5
+    - much_7.5
+    - much_10
+  B: []
+  C: []
