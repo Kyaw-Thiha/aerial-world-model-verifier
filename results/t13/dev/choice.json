@@ -1,0 +1,127 @@
+{
+ "winner": "S0",
+ "winner_index": 0,
+ "winner_smallest_error_deg": null,
+ "winner_smallest_error_ci": {
+  "lo": NaN,
+  "hi": NaN,
+  "n_none": 5000
+ },
+ "h04_rule_outcome": "no check passed H04; best check kept and reported",
+ "h04_fallback_used": false,
+ "tie_within_deg": 0.5,
+ "h04_min_share": 0.95,
+ "reader_input": "whole",
+ "second_round_needed": true,
+ "candidates": [
+  {
+   "check": "S0",
+   "smallest_error_deg": null,
+   "smallest_error_ci": {
+    "lo": NaN,
+    "hi": NaN,
+    "n_none": 5000
+   },
+   "h04_both_share": 0.7878787878787878,
+   "h04_both_rejected": 52,
+   "h04_both_n": 66,
+   "h04_pass": false
+  },
+  {
+   "check": "S1",
+   "smallest_error_deg": null,
+   "smallest_error_ci": {
+    "lo": 9.515151515151516,
+    "hi": NaN,
+    "n_none": 3884
+   },
+   "h04_both_share": 0.9393939393939394,
+   "h04_both_rejected": 62,
+   "h04_both_n": 66,
+   "h04_pass": false
+  },
+  {
+   "check": "S2",
+   "smallest_error_deg": null,
+   "smallest_error_ci": {
+    "lo": 9.5,
+    "hi": NaN,
+    "n_none": 4022
+   },
+   "h04_both_share": 0.8939393939393939,
+   "h04_both_rejected": 59,
+   "h04_both_n": 66,
+   "h04_pass": false
+  },
+  {
+   "check": "S3",
+   "smallest_error_deg": null,
+   "smallest_error_ci": {
+    "lo": 9.103448275862068,
+    "hi": NaN,
+    "n_none": 2568
+   },
+   "h04_both_share": 0.9393939393939394,
+   "h04_both_rejected": 62,
+   "h04_both_n": 66,
+   "h04_pass": false
+  },
+  {
+   "check": "S4",
+   "smallest_error_deg": null,
+   "smallest_error_ci": {
+    "lo": NaN,
+    "hi": NaN,
+    "n_none": 5000
+   },
+   "h04_both_share": 0.803030303030303,
+   "h04_both_rejected": 53,
+   "h04_both_n": 66,
+   "h04_pass": false
+  },
+  {
+   "check": "S5",
+   "smallest_error_deg": null,
+   "smallest_error_ci": {
+    "lo": NaN,
+    "hi": NaN,
+    "n_none": 4969
+   },
+   "h04_both_share": 0.8636363636363636,
+   "h04_both_rejected": 57,
+   "h04_both_n": 66,
+   "h04_pass": false
+  }
+ ],
+ "final_limits": {
+  "reader_input": "whole",
+  "S0": {
+   "lo": 0.5,
+   "hi": 1.5
+  },
+  "S1": {
+   "m": 0.970323522356786,
+   "w": 0.40834798251537097
+  },
+  "S2": {
+   "a": 0.5269169775289356,
+   "m": 0.8463384807042431,
+   "w": 0.30924582488160945
+  },
+  "S3": {
+   "m": 0.8104684988368249,
+   "w": 0.2600507310152309
+  },
+  "S4": {
+   "L": 7.503524632062173
+  },
+  "S5": {
+   "m": 0.8104684988368249,
+   "q3": 0.2174421494479046,
+   "q4": 6.412798012354269,
+   "limit": 1.6511012690388223
+  }
+ },
+ "final_fit_clips": 39,
+ "final_fit_paths": 25
+}
