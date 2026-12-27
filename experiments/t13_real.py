@@ -21,9 +21,9 @@ sys.path.insert(0, str(ROOT))
 
 from experiments.q_common import G0, KD_FIXED  # noqa: E402
 from experiments.t13_score import (  # noqa: E402
-    CHECKS, INPUTS, N_BOOT, RATE_KINDS, SEED, bootstrap_rejection_shares,
-    bootstrap_smallest_error, decision, level_spec, rejection_shares, smallest_error,
-    statistic, tilt_group, version_statistics)
+    CHECKS, INPUTS, bootstrap_rejection_shares, bootstrap_smallest_error, decision,
+    level_spec, rejection_shares, smallest_error, statistic, tilt_group,
+    version_statistics)
 from experiments.t3_common import score  # noqa: E402
 from src.depicted.retilt import retilt_maps  # noqa: E402
 from src.depicted.uzh import all_sequences, is_forward, published_mount  # noqa: E402
@@ -42,6 +42,7 @@ WINDOWS_JSON = ROOT / "data/t13/real/windows.json"
 READ_JOBS = ROOT / "data/t13/jobs/real_read.json"
 MOTION_JOBS = ROOT / "data/t13/jobs/real_motion.json"
 DEFAULT_CONFIG = ROOT / "configs/t13_test_frozen.yaml"
+DEFAULT_RULE = ROOT / "configs/t13_real_rule.yaml"
 DEFAULT_READ = ROOT / "results/t13/read/real"
 DEFAULT_MOTION = ROOT / "data/t13/motion/real"
 DEFAULT_OUT = ROOT / "results/t13/real"
@@ -57,13 +58,16 @@ def tilt_from_lean(lean: np.ndarray) -> np.ndarray:
 
 
 def window_stats(lean: np.ndarray) -> tuple[float, float]:
-    """Peak required tilt and principal spread in degrees; NaN when a lean is missing."""
+    """Peak required tilt and principal spread in degrees; NaN when a lean is missing.
+
+    Spread is the largest eigenvalue of ``np.cov(lean.T)``, exactly as in
+    ``experiments/t13_test.py::_lean_spread_deg``.
+    """
     if not np.isfinite(lean).all():
         return float("nan"), float("nan")
     tilt = tilt_from_lean(lean)
-    c = lean - lean.mean(0)
-    ev = np.linalg.eigvalsh(c.T @ c / len(lean))
-    return float(tilt.max()), float(np.degrees(np.sqrt(max(ev[-1], 0.0))))
+    ev = np.linalg.eigvalsh(np.cov(lean.T))[-1]
+    return float(tilt.max()), float(np.degrees(np.sqrt(max(ev, 0.0))))
 
 
 def flight_leans(seq: str) -> dict:
@@ -208,7 +212,17 @@ def load_windows(json_path: Path, npz_path: Path) -> tuple[dict, list[dict]]:
     return meta, windows
 
 
-def load_frozen_config(path: Path) -> dict:
+def load_rule_sizes(path: Path) -> list[float]:
+    """Error sizes of the real-flight rule (configs/t13_real_rule.yaml)."""
+    rule = yaml.safe_load(Path(path).read_text())
+    sizes = rule["errors"]["sizes_deg"]
+    out = sorted({float(s) for s in sizes})
+    if not out:
+        raise ValueError("errors.sizes_deg is empty")
+    return out
+
+
+def load_frozen_config(path: Path, rule_path: Path = DEFAULT_RULE) -> dict:
     raw = yaml.safe_load(Path(path).read_text())
     check = str(raw["check"])
     if check.upper() in CHECKS:
@@ -222,8 +236,10 @@ def load_frozen_config(path: Path) -> dict:
     limits["reader_input"] = reader_input
     return {
         "raw": raw, "check": check, "limits": limits, "reader_input": reader_input,
-        "sizes": sorted(float(s) for s in raw.get("sizes", SIZES)),
-        "camera_runs": int(raw.get("camera_runs", 9)),
+        "sizes": load_rule_sizes(rule_path),
+        "camera_runs": int(raw["camera_runs"]),
+        "bootstrap_draws": int(raw["bootstrap_draws"]),
+        "seed": int(raw["seed"]),
     }
 
 
@@ -335,14 +351,15 @@ def build_rows(windows: list[dict], cfg: dict, read_root: Path, motion_root: Pat
 
 
 # ------------------------------------------------------------------ tables and report
-def _table(rows: list[dict], sizes: list[float], decision_key: str) -> dict:
+def _table(rows: list[dict], sizes: list[float], decision_key: str,
+           n_draws: int, seed: int) -> dict:
     out = {}
     for name in ("gentle", "medium", "steep", "all"):
         sub = [r for r in rows if name == "all" or r["tilt_group"] == name]
         dec = np.array([bool(r[decision_key]) for r in sub], dtype=bool)
         rates = rejection_shares(sub, dec, sizes)
         sm = smallest_error({float(s): rates[float(s)]["share"] for s in sizes})
-        boot = bootstrap_smallest_error(sub, dec, sizes, n_boot=N_BOOT, seed=SEED)
+        boot = bootstrap_smallest_error(sub, dec, sizes, n_boot=n_draws, seed=seed)
         cells = {}
         for s in sizes:
             rate = rates[float(s)]
@@ -350,7 +367,7 @@ def _table(rows: list[dict], sizes: list[float], decision_key: str) -> dict:
                                "total": int(rate["n"]), "share": rate["share"],
                                "ci_lo": None, "ci_hi": None}
         if sub:
-            shares, _ = bootstrap_rejection_shares(sub, dec, sizes, n_boot=N_BOOT, seed=SEED)
+            shares, _ = bootstrap_rejection_shares(sub, dec, sizes, n_boot=n_draws, seed=seed)
             for j, s in enumerate(sizes):
                 col = shares[:, j]
                 ok = np.isfinite(col)
@@ -397,11 +414,14 @@ def summarise(windows: list[dict], rows: list[dict], cfg: dict) -> dict:
     return {
         "check": cfg["check"], "effective_check": check, "reader_input": cfg["reader_input"],
         "camera_runs": cfg["camera_runs"],
+        "bootstrap_draws": cfg["bootstrap_draws"], "seed": cfg["seed"],
         "limits": cfg["raw"]["limits"], "sizes": sizes,
         "n_windows": len(windows),
         "n_flights": len({w["seq"] for w in windows}),
-        "frozen": _table(rows, sizes, "frozen_rejected"),
-        "s0": _table(rows, sizes, "s0_rejected"),
+        "frozen": _table(rows, sizes, "frozen_rejected",
+                         cfg["bootstrap_draws"], cfg["seed"]),
+        "s0": _table(rows, sizes, "s0_rejected",
+                     cfg["bootstrap_draws"], cfg["seed"]),
         "by_level_frozen": _level_table(rows, "frozen_rejected"),
         "by_level_s0": _level_table(rows, "s0_rejected"),
         "measured": measured,
@@ -453,7 +473,8 @@ def render_report(summary: dict) -> str:
         "the window's first frame (moved by the exact re-tilt of each version).", "",
         "Limits: " + json.dumps(summary["limits"], default=float) + ".", "",
         "Rows are required-tilt bands: gentle 5 to 10 degrees, medium 10 to 20, steep 20 to 30. "
-        "Cells are caught / total with 95% intervals from resampling windows.", "",
+        "Cells are caught / total with 95% intervals from resampling windows "
+        f"({summary['bootstrap_draws']} draws, seed {summary['seed']}).", "",
         f"## Table A. Frozen check by required tilt ({TABLE_TITLE_NOTE})", "",
     ]
     lines += _band_table_lines(summary["frozen"], sizes)
@@ -509,12 +530,27 @@ def _write_csv(path: Path, rows: list[dict]) -> None:
             w.writerow(out)
 
 
+def check_frozen_git_clean(root: Path = ROOT) -> None:
+    """Refuse to score when the rule files or scoring scripts differ from git HEAD."""
+    paths = ["configs/t13_test_frozen.yaml", "configs/t13_real_rule.yaml",
+             "experiments/t13_real.py", "experiments/t13_score.py"]
+    cp = subprocess.run(["git", "status", "--porcelain", "--", *paths],
+                        cwd=root, text=True, capture_output=True)
+    if cp.returncode != 0:
+        raise SystemExit(f"git status failed: {cp.stderr.strip()}")
+    if cp.stdout.strip():
+        raise SystemExit("frozen files differ from HEAD:\n" + cp.stdout.strip())
+
+
 def run_score(config: Path, windows_json: Path, windows_npz: Path, read_root: Path,
-              motion_root: Path, out: Path, report: Path) -> dict:
+              motion_root: Path, out: Path, report: Path,
+              rule: Path = DEFAULT_RULE, check_git: bool = True) -> dict:
     for p in (out, report):
         if p.exists():
             raise SystemExit(f"refusing to overwrite existing {p}")
-    cfg = load_frozen_config(config)
+    if check_git:
+        check_frozen_git_clean(ROOT)
+    cfg = load_frozen_config(config, rule)
     _, windows = load_windows(windows_json, windows_npz)
     rows = build_rows(windows, cfg, read_root, motion_root)
     summary = summarise(windows, rows, cfg)
@@ -532,6 +568,7 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--prepare", action="store_true")
     ap.add_argument("--score", action="store_true")
     ap.add_argument("--config", type=Path, default=DEFAULT_CONFIG)
+    ap.add_argument("--rule", type=Path, default=DEFAULT_RULE)
     ap.add_argument("--windows-json", type=Path, default=WINDOWS_JSON)
     ap.add_argument("--windows-npz", type=Path, default=WINDOWS_NPZ)
     ap.add_argument("--read-root", type=Path, default=DEFAULT_READ)
@@ -547,7 +584,7 @@ def main(argv: list[str] | None = None) -> int:
         prepare()
     if args.score:
         run_score(args.config, args.windows_json, args.windows_npz, args.read_root,
-                  args.motion_root, args.out, args.report)
+                  args.motion_root, args.out, args.report, rule=args.rule)
     if not args.prepare and not args.score:
         raise SystemExit("pass --prepare and/or --score")
     return 0

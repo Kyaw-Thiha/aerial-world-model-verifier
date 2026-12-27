@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import subprocess
 import sys
 from pathlib import Path
 
@@ -12,8 +13,9 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from experiments.t13_real import (  # noqa: E402
-    build_rows, camera_lean_file, choose_windows, level_start_up, levels_for,
-    load_frozen_config, load_windows, run_score, window_stats)
+    build_rows, camera_lean_file, check_frozen_git_clean, choose_windows,
+    level_start_up, levels_for, load_frozen_config, load_windows, run_score,
+    window_stats)
 from experiments.t3_common import score  # noqa: E402
 from src.depicted.retilt import error_deg, retilt_maps, target_lean  # noqa: E402
 from src.depicted.uzh import published_mount  # noqa: E402
@@ -137,6 +139,16 @@ def test_window_choice_and_kind_alternation():
     peak, spread = window_stats(np.zeros((81, 2)))
     assert peak == 0.0 and spread == 0.0
     assert np.isnan(window_stats(np.full((81, 2), np.nan))[0])
+    # spread is the covariance eigenvalue (ddof=1), as in experiments/t13_test.py
+    g = np.random.default_rng(3)
+    lean = g.normal(0.0, 0.3, (30, 2))
+    lean[:, 1] = 0.5 * lean[:, 0] + 0.1 * lean[:, 1] + 0.05
+    _, spread = window_stats(lean)
+    want = np.degrees(np.sqrt(max(np.linalg.eigvalsh(np.cov(lean.T))[-1], 0.0)))
+    assert abs(spread - want) < 1e-12
+    pop = lean - lean.mean(0)
+    ddof0 = np.degrees(np.sqrt(max(np.linalg.eigvalsh(pop.T @ pop / len(pop))[-1], 0.0)))
+    assert abs(spread - ddof0) > 1e-4
 
 
 def _synthetic_rehearsal(tmp_path: Path, check: str = "S3m") -> tuple[dict, Path, Path]:
@@ -193,28 +205,36 @@ def _synthetic_rehearsal(tmp_path: Path, check: str = "S3m") -> tuple[dict, Path
     limits = {"reader_input": "whole", "S0": {"lo": 0.5, "hi": 1.5},
               "S3m": {"m": 1.0, "w": 0.15}}
     cfg_path = tmp_path / "frozen.yaml"
-    cfg_path.write_text(yaml.safe_dump({"check": check, "limits": limits,
-                                        "reader_input": "whole", "sizes": [0, 2, 5, 10],
-                                        "camera_runs": 5}))
-    return {"config": cfg_path, "windows_json": wjson, "windows_npz": wnpz,
-            "read_root": read_root, "motion_root": motion_root}, tmp_path / "out", \
-        tmp_path / "T13_real.md"
+    cfg_path.write_text(yaml.safe_dump({
+        "check": check, "limits": limits, "reader_input": "whole",
+        "sizes": [0, 1, 2, 3, 5, 7.5, 10], "camera_runs": 5,
+        "bootstrap_draws": 300, "seed": 7}))
+    rule_path = tmp_path / "rule.yaml"
+    rule_path.write_text(yaml.safe_dump({"errors": {"sizes_deg": [0, 2, 5, 10]}}))
+    return {"config": cfg_path, "rule": rule_path, "windows_json": wjson,
+            "windows_npz": wnpz, "read_root": read_root,
+            "motion_root": motion_root}, tmp_path / "out", tmp_path / "T13_real.md"
 
 
 def test_scoring_rehearsal_refuses_overwrite(tmp_path):
     paths, out, report = _synthetic_rehearsal(tmp_path)
-    summary = run_score(**paths, out=out, report=report)
+    summary = run_score(**paths, out=out, report=report, check_git=False)
     assert summary["n_windows"] == 2
+    assert summary["sizes"] == [0.0, 2.0, 5.0, 10.0]
+    assert summary["bootstrap_draws"] == 300 and summary["seed"] == 7
     assert summary["frozen"]["all"]["cells"][0.0]["total"] == 2
     assert summary["frozen"]["all"]["cells"][10.0]["share"] == 1.0
     assert summary["frozen"]["all"]["false_rejections"]["caught"] == 0
+    assert set(summary["frozen"]["all"]["cells"]) == {0.0, 2.0, 5.0, 10.0}
     text = report.read_text()
+    assert "300 draws, seed 7" in text
+    assert "| 1 deg |" not in text and "7.5 deg" not in text
     assert "start attitude given" in text
     assert "Measured attitude against required lean" in text
     assert "Today's rule S0" in text
     assert (out / "versions.csv").exists() and (out / "summary.json").exists()
     try:
-        run_score(**paths, out=out, report=report)
+        run_score(**paths, out=out, report=report, check_git=False)
         raise AssertionError("second run should refuse")
     except SystemExit:
         pass
@@ -222,8 +242,10 @@ def test_scoring_rehearsal_refuses_overwrite(tmp_path):
 
 def test_s0_config_loads_and_rows_match(tmp_path):
     paths, out, report = _synthetic_rehearsal(tmp_path, check="S0")
-    cfg = load_frozen_config(paths["config"])
+    cfg = load_frozen_config(paths["config"], paths["rule"])
     assert cfg["check"] == "S0" and cfg["camera_runs"] == 5
+    assert cfg["sizes"] == [0.0, 2.0, 5.0, 10.0]
+    assert cfg["bootstrap_draws"] == 300 and cfg["seed"] == 7
     assert cfg["limits"]["reader_input"] == "whole"
     _, windows = load_windows(paths["windows_json"], paths["windows_npz"])
     rows = build_rows(windows, cfg, paths["read_root"], paths["motion_root"])
@@ -231,3 +253,23 @@ def test_s0_config_loads_and_rows_match(tmp_path):
     zero = [r for r in rows if r["size"] == 0.0]
     assert all(not r["frozen_rejected"] for r in zero)
     assert all(r["frozen_rejected"] for r in rows if r["size"] == 10.0)
+
+
+def test_git_clean_check_refuses_dirty_tree(tmp_path):
+    paths = ["configs/t13_test_frozen.yaml", "configs/t13_real_rule.yaml",
+             "experiments/t13_real.py", "experiments/t13_score.py"]
+    for rel in paths:
+        p = tmp_path / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text("x = 1\n")
+    subprocess.run(["git", "init", "-q"], cwd=tmp_path, check=True)
+    subprocess.run(["git", "add", "."], cwd=tmp_path, check=True)
+    subprocess.run(["git", "-c", "user.email=t@t", "-c", "user.name=t",
+                    "commit", "-q", "-m", "init"], cwd=tmp_path, check=True)
+    check_frozen_git_clean(tmp_path)
+    (tmp_path / paths[2]).write_text("x = 2\n")
+    try:
+        check_frozen_git_clean(tmp_path)
+        raise AssertionError("dirty tree should refuse to score")
+    except SystemExit as exc:
+        assert "frozen files differ from HEAD" in str(exc)

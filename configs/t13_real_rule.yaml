@@ -70,3 +70,13 @@ compute:
     - "real_read.json for remote/t13_read.py, with an optional R_cb per job"
     - "real_motion.json for remote/t13_motion.py, with an optional R_cb per job"
   volume_path: "/t13/real/clips/<window_id>/clip.mp4 on awmv-t-results"
+
+amendment_1:
+  date: 2026-12-27
+  written: "before any reader or camera-motion reading of these windows existed (none has been read yet)"
+  changes: >
+    Spread is the largest eigenvalue of np.cov over the 81 frames, as in
+    experiments/t13_test.py::_lean_spread_deg (no window changes eligibility or is kept differently).
+    95% intervals resample windows with bootstrap_draws draws and seed read from
+    configs/t13_test_frozen.yaml. Scoring refuses when configs/t13_test_frozen.yaml,
+    configs/t13_real_rule.yaml, experiments/t13_real.py or experiments/t13_score.py differ from git HEAD.
