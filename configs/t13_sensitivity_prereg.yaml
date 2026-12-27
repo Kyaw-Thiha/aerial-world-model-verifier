@@ -79,3 +79,20 @@ choice:
     If the best number is 5 degrees or less, freeze. Otherwise look at the missed clips, make one change that targets the cause, compare it once with the winner by the
     same rule, and freeze the better one.
 report: "every check tried, with its rate at each size, false rejections, interval from 5000 resamples of paths (seed 1), and each model alone"
+
+amendment_1:
+  date: 2026-12-27
+  seen_before_writing: >
+    Only the size-0 and untouched versions of the 40 development clips. No version with an error had been scored.
+  tool_check_result: >
+    Camera motion passes: median gain 0.951 untouched, 0.966 at size 0. The reader's centre crop fails: 0.916 untouched, 0.824 at size 0
+    (SolarWM 0.950 to 0.645, SANA-WM 0.904 to 1.073). The square centre crop of the re-tilted picture shows 31 degrees of view instead of 58.
+  cause_test: >
+    A version that is only cropped, with no blur and no warp, is read on 10 clips. If it reads like size 0 (median difference in gain at most 0.05), the lost view
+    is the cause and not the warp.
+  fix: >
+    An exact 10 degree re-tilt always loses this much picture. So the crop becomes part of the check: every clip that the check judges, in development, H04 and the test, is first cut
+    to the same middle part (704x240 of 864x480 at 432 px, 1040x368 at 352 px and 1088x336 at 640 px of 1280x704). Nothing is ever compared across two views. The fitted checks S1 to S5
+    learn their own middle value in this view. S0 keeps its fixed limits, which were made for the full view, so its false rejections on the untouched clips are always shown beside.
+  h04: "the H04 clips are read, and tracked, at size 0 too, in place of the untouched frames and the stored 90 degree poses"
+  reader_input_chosen: "whole (standard deviation 0.174, against 0.318 for the centre crop and 0.174 for the mirror average, 39 correct flights)"
