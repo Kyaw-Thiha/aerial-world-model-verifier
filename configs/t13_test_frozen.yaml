@@ -228,3 +228,12 @@ clips:
   - {model: sana, tag: testB, path: s7, picture: p08, arm: none, clip_id: s7__p08__none, levels: [zero_0]}
   - {model: sana, tag: testB, path: s7, picture: p08, arm: half, clip_id: s7__p08__half, levels: [zero_0]}
   C: []
+
+audit_before_scoring:
+  date: 2026-12-27
+  paths_npz_sha256: 97ca7f01639760a62ab24bc138b891b911a5017cce718fe1f9fba96e1b7ae19c
+  by: "a second agent that had not seen the project compared the rule with the scripts; no test clip had been scored"
+  result: "the check, limits, reader input, populations, sizes, signs, resampling and group table agree with the rule"
+  fixed_after_it: >
+    Table B cuts both camera series to the same length (it would have stopped with an error). In the 'too little' and 'too much' tables size 0 now comes from the same paths as the errors.
+    The script refuses to run when any file it depends on is not committed. The check and its limits did not change; the script still gives 1, 2, 11 and 31 of 39 on the development clips.
