@@ -1,9 +1,5 @@
 """Overlay video for one clip version: horizon lines, gauge, path, verdict and tilt strip.
 
-The page is 1920x1080: the picture on the left with only the two horizon lines, and the gauge,
-path, verdict and starting photo in the right column. The tilt curve runs along the bottom.
-Output is 30 frames a second, made by repeating source frames, never by blending them.
-
     pixi run -e gpu python experiments/viz_t13.py demo --out-dir data/viz/night3/demo
 """
 from __future__ import annotations
@@ -167,19 +163,15 @@ def _convex_hull(points: list[tuple[float, float]]) -> list[tuple[float, float]]
     return lower[:-1] + upper[:-1]
 
 
-def _rotation(roll: float, pitch: float) -> np.ndarray:
-    """Body-to-world rotation Ry(pitch) @ Rx(roll), yaw zero."""
-    cp, sp = math.cos(pitch), math.sin(pitch)
-    cr, sr = math.cos(roll), math.sin(roll)
-    return np.array([[cp, sp * sr, sp * cr], [0.0, cr, -sr], [-sp, cp * sr, cp * cr]])
-
-
 def _drone(draw: ImageDraw.ImageDraw, cx: float, cy: float, roll: float, pitch: float,
            colour, half_w: float) -> None:
     """Quadcopter silhouette from behind, tilted by roll and pitch, with a world-level line."""
     draw.line([(cx - half_w + 8, cy), (cx + half_w - 8, cy)], fill=GRID, width=2)
     draw.line([(cx, cy - 66), (cx, cy - 56)], fill=GRID, width=2)
-    rot = _rotation(roll, pitch)
+    # body-to-world rotation Ry(pitch) @ Rx(roll), yaw zero
+    cp, sp = math.cos(pitch), math.sin(pitch)
+    cr, sr = math.cos(roll), math.sin(roll)
+    rot = np.array([[cp, sp * sr, sp * cr], [0.0, cr, -sr], [-sp, cp * sr, cp * cr]])
     distance = 3.6
     cam_tilt = math.radians(22.0)
     cos_a, sin_a = math.cos(cam_tilt), math.sin(cam_tilt)
@@ -427,7 +419,8 @@ def render_overlay(frames: np.ndarray, focal: float, required_lean: np.ndarray,
             raise ValueError(f"base_frames must be (n, h, w, 3) with n={n}, got {base_frames.shape}")
         if base_frames.dtype != np.uint8:
             base_frames = np.clip(base_frames, 0, 255).astype(np.uint8)
-        base_shown = None if base_shown_lean is None else np.asarray(base_shown_lean, dtype=np.float64).reshape(n, 2)
+        base_shown = (None if base_shown_lean is None else
+                      np.asarray(base_shown_lean, dtype=np.float64).reshape(n, 2))
         if base_shown is not None:
             base_shown = np.where(np.isfinite(base_shown), base_shown, 0.0)
     else:

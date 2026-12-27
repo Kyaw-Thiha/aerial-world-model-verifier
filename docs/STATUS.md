@@ -46,6 +46,9 @@ Night 3:
 - **Real flights:** the check needs a level start, which real flights don't have. The measured start attitude was given. Only 8 windows fit the rule.
 - **Two runs of the real-flight table.** The first started while 2 of 32 readings were missing. Both are kept; use the complete one.
 - **SolarWM's code** was in `/tmp` and lost at a restart. It is now in `third_party/SolarWM`, same version.
+- **The 95% condition on H04.** S3 caught 28 of 32 mirrored clips and 34 of 34 without tilt (94% together). No check met 95%, so I froze S3 and wrote it down.
+- **The existing scores** were first compared with limits from the older clips, then also with limits that reject 5% of the test's own correct flights. Both are shown.
+- **Nothing was deleted.** Old renders of the film are in `data/viz/night3/old/`.
 - **`docs/ai-notes.md`** was added to `.gitignore`.
 
 Earlier choices are in the git history of this file (26 December).

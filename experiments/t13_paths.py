@@ -21,7 +21,6 @@ from experiments.t3_common import score  # noqa: E402
 from src.verdict.lean import principal_spread_deg  # noqa: E402
 
 FRAMES = t12.FRAMES
-FPS = t12.FPS
 DT = t12.DT
 T_REST = t12.T_REST
 T_END = t12.T_END

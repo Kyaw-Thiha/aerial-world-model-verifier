@@ -1,10 +1,6 @@
 """Write re-tilted versions of one finished clip for the requested levels.
 
-Example:
-    pixi run -e gpu python experiments/t13_retilt.py \\
-        --clip data/t12/clips/solarwm/t12f_own_s42/s_20__S1/clip.mp4 \\
-        --paths results/t12/paths.npz --path solarwm__s_20 --f-px 432 \\
-        --levels zero_0,little_2,little_5,much_10 --out results/t13/retilt/s_20__S1
+    pixi run -e gpu python experiments/t13_retilt.py --help
 """
 from __future__ import annotations
 

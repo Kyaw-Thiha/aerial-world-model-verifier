@@ -1,7 +1,5 @@
 """Choose the night 3 film clips by rule from the frozen test table.
 
-Writes configs/t13_film_clips.yaml before any test video is rendered or watched.
-
     pixi run -e gpu python experiments/t13_film_clips.py --out configs/t13_film_clips.yaml
 """
 from __future__ import annotations
@@ -53,10 +51,6 @@ def _rows() -> list[dict]:
     return rows
 
 
-def _a_correct(rows: list[dict]) -> list[dict]:
-    return [r for r in rows if r["part"] == "A" and r["_correct"]]
-
-
 def _kind_of(rows: list[dict], model: str, path: str) -> str | None:
     kinds = {r["kind"] for r in rows if r["model"] == model and r["path"] == path
              and r["kind"] in ("little", "much")}
@@ -88,7 +82,7 @@ def _sort_key(value: float | str) -> float:
 
 def choose(rows: list[dict]) -> dict:
     """Apply the written rules and return the yaml structure (without rule text)."""
-    a_rows = _a_correct(rows)
+    a_rows = [r for r in rows if r["part"] == "A" and r["_correct"]]
 
     # one medium path per model: middle caught size, closest path, ties by name
     chosen: dict[str, dict] = {}
@@ -123,9 +117,8 @@ def choose(rows: list[dict]) -> dict:
         if any(level is None for level in levels):
             missing = [size for size, level in zip(sizes, levels) if level is None]
             raise SystemExit(f"chapter 3: no clips for {model} {info['path']} at {missing}")
-        if sizes:
-            chapter3[model] = {"path": info["path"], "picture": info["picture"],
-                               "clip_id": info["clip_id"], "sizes": list(sizes), "levels": levels}
+        chapter3[model] = {"path": info["path"], "picture": info["picture"],
+                           "clip_id": info["clip_id"], "sizes": list(sizes), "levels": levels}
 
     # chapter 4: testB none and mirrored on the chosen path, else first medium path with both
     chapter4 = {}
@@ -173,7 +166,6 @@ def choose(rows: list[dict]) -> dict:
     }
 
     # extras: round robin over four medium/steep groups, skipping paths already in the film
-    # a path already shown anywhere in the film is left out of the extra list
     used_paths = {("solarwm", chosen["solarwm"]["path"]), ("sana", chosen["sana"]["path"]),
                   ("solarwm", chapter4["solarwm"]["path"]), ("sana", chapter4["sana"]["path"]),
                   (chapter6["miss"]["model"], chapter6["miss"]["path"]),

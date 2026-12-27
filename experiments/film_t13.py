@@ -1,10 +1,6 @@
 """Build the night 3 film, its overlay clips, GIF and video page.
 
-    pixi run -e gpu python experiments/film_t13.py videos
-    pixi run -e gpu python experiments/film_t13.py film
-    pixi run -e gpu python experiments/film_t13.py gif
-    pixi run -e gpu python experiments/film_t13.py index
-    pixi run -e gpu python experiments/film_t13.py --plan <json> --out-dir <dir>
+    pixi run -e gpu python experiments/film_t13.py videos|film|gif|index|all
 """
 from __future__ import annotations
 
@@ -12,7 +8,6 @@ import argparse
 import html
 import csv
 import json
-import math
 import shutil
 import subprocess
 import sys
@@ -40,8 +35,8 @@ PICTURES = ROOT / "configs/t13_pictures.yaml"
 FROZEN = ROOT / "configs/t13_test_frozen.yaml"
 SUMMARY = ROOT / "results/t13/test/summary.json"
 VISION = ROOT / "data/viz/night3"
-FINAL_FILM_NAME = "film_v2.mp4"
-FINAL_GIF_NAME = "film_v2.gif"
+FINAL_FILM_NAME = "film.mp4"
+FINAL_GIF_NAME = "film.gif"
 
 MODEL_NAMES = {"solarwm": "SolarWM", "sana": "SANA-WM"}
 FOCAL = {"solarwm": 432.0, "sana": 640.0}
@@ -54,7 +49,7 @@ def _resolve(path: str | Path) -> Path:
 
 
 # ------------------------------------------------------------------ generic plan film
-def _main_chart_png(spec: dict, png: Path) -> None:
+def _main_chart_png(png: Path) -> None:
     """Line chart of the main test table's share caught, with false rejections named below."""
     import matplotlib
     matplotlib.use("Agg")
@@ -125,7 +120,7 @@ def _chapter_clip(chapter: dict, index: int, work: Path) -> tuple[Path, float]:
     """Materialise one chapter's body clip; returns (clip path, duration)."""
     if "main_chart" in chapter:
         png = work / f"chapter_{index}_chart.png"
-        _main_chart_png(chapter["main_chart"], png)
+        _main_chart_png(png)
         seconds = float(chapter["main_chart"].get("seconds", 14.0))
         clip = work / f"chapter_{index}_body.mp4"
         make_showcase._card_clip(png, clip, seconds)
@@ -360,6 +355,7 @@ def render_videos(yaml_path: Path = CLIPS_YAML, out_dir: Path = VISION / "clips"
         raise SystemExit(f"refusing to overwrite existing clips in {out_dir}")
     out_dir.mkdir(parents=True, exist_ok=True)
     paths_npz = np.load(PATHS)
+    rows = _version_rows()
     written = []
     orig_cache: dict[tuple, np.ndarray] = {}
     zero_cache: dict[tuple, np.ndarray] = {}
@@ -390,7 +386,7 @@ def render_videos(yaml_path: Path = CLIPS_YAML, out_dir: Path = VISION / "clips"
                 labels = ("as generated", entry["bottom_label"])
         else:
             frames, base_frames, labels = orig, None, None
-        row = _version_rows()[(model, tag, clip_id, level, entry["arm"])]
+        row = rows[(model, tag, clip_id, level, entry["arm"])]
         shown = _s3_series(model, tag, clip_id, level, n)
         if shown is None:
             raise SystemExit(f"{entry['name']}: missing readings for the shown tilt")

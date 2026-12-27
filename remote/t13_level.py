@@ -1,7 +1,4 @@
-"""GeoCalib level check for T13 starting pictures.
-
-Takes 864x480 candidate PNGs as bytes and returns roll and pitch in degrees, using the
-same image and calibrate call as ``remote/t12_readers.py`` with focal prior f=432.
+"""GeoCalib level check for T13 starting pictures; returns roll and pitch in degrees.
 
     pixi run modal run remote/t13_level.py --glob 'data/t13/pictures/candidates/*_solarwm.png'
 """

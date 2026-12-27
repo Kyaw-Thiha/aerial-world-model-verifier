@@ -1,8 +1,6 @@
-"""T13 Step 7 item 2: existing Task 5 camera-path scores and MUSIQ on re-tilted flights.
+"""T13 baselines: existing Task 5 camera-path scores and MUSIQ on re-tilted correct flights.
 
-Rule: configs/t13_baselines_rule.yaml (including amendment_2). Writes
-results/t13/baselines/{dev_full,test}/ and reports/T13_baselines.md. Refuses to overwrite
-a results folder or run test without versions.
+Rule: configs/t13_baselines_rule.yaml (amendment_2); writes results/t13/baselines/ and reports/T13_baselines.md.
 """
 from __future__ import annotations
 
@@ -188,10 +186,6 @@ def _run_scores(pose: dict, cmd: dict) -> dict:
     }
 
 
-def _run_path(base: Path, run: int) -> Path:
-    return base if run == 0 else base.with_name(f"{base.stem}__r{run}.npz")
-
-
 def _camera_scores(motion_root: Path, row: dict, cmd: dict,
                    camera_runs: int | None) -> dict:
     stem = f"{row['model']}__{row['tag']}__{row['clip']}__{row['level']}"
@@ -211,7 +205,8 @@ def _camera_scores(motion_root: Path, row: dict, cmd: dict,
         return out
     runs = []
     for k in range(camera_runs):
-        pose = _load_run(_run_path(base, k))
+        run_file = base if k == 0 else base.with_name(f"{base.stem}__r{k}.npz")
+        pose = _load_run(run_file)
         if pose is not None:
             runs.append(_run_scores(pose, cmd))
     if len(runs) < 5:
@@ -349,21 +344,17 @@ def table_for(rows: list[dict], score: str, run_mode: str,
               population: str = "all") -> dict:
     sizes = tuple(sorted({float(s) for s in sizes}))
     dec = np.array([is_rejected(r, score, run_mode, limit_info) for r in rows], dtype=bool)
-    point = {}
-    for size in sizes:
-        idx = [i for i, r in enumerate(rows) if float(r["size"]) == float(size)]
-        if idx:
-            point[float(size)] = float(sum(bool(dec[i]) for i in idx)) / len(idx)
-        else:
-            point[float(size)] = float("nan")
-    if rows and any(idx for idx in [[i for i, r in enumerate(rows)
-                                     if float(r["size"]) == float(s)] for s in sizes]):
+    idxs = {float(size): [i for i, r in enumerate(rows) if float(r["size"]) == float(size)]
+            for size in sizes}
+    point = {float(size): (float(sum(bool(dec[i]) for i in ix)) / len(ix) if ix else float("nan"))
+             for size, ix in idxs.items()}
+    if any(idxs.values()):
         boot = bootstrap_summary(rows, dec, sizes=sizes, n_boot=N_BOOT, seed=SEED)
     else:
         boot = {"n_paths": 0, "n_boot": N_BOOT, "sizes": {}, "smallest_error": {}}
     cells = []
     for size in sizes:
-        idx = [i for i, r in enumerate(rows) if float(r["size"]) == float(size)]
+        idx = idxs[float(size)]
         k = int(sum(bool(dec[i]) for i in idx)) if idx else 0
         ci = boot["sizes"].get(float(size), {})
         cells.append({"size": float(size), "n": len(idx), "rejected": k,
@@ -442,7 +433,7 @@ def _write_csv(path: Path, rows: list[dict], fields: list[str]) -> None:
                         for k, v in r.items() if k in fields})
 
 
-def _scores_fields(rows: list[dict]) -> list[str]:
+def _scores_fields() -> list[str]:
     base = ["dataset", "model", "tag", "path", "clip", "level", "size", "kind",
             "required_tilt_deg", "tilt_group", "s3_gain_whole"]
     return base + ["musiq_med"] + [f"{s}_{m}" for s in CAMERA_SCORES for m in RUN_MODES]
@@ -686,8 +677,7 @@ def write_quality_jobs(versions_path: Path, dataset: str, job_file: Path, out: P
 
 # ------------------------------------------------------------------ run
 def run(dataset: str, *, folder: str | None = None, out_root: Path = OUT_ROOT,
-        report: Path = REPORT, rule_path: Path = RULE,
-        dev_versions: Path = DEV_VERSIONS, test_versions: Path = TEST_VERSIONS,
+        report: Path = REPORT, dev_versions: Path = DEV_VERSIONS, test_versions: Path = TEST_VERSIONS,
         dev_motion: Path = DEV_MOTION, test_motion: Path = TEST_MOTION,
         dev_paths: Path = DEV_PATHS, test_paths: Path = TEST_PATHS,
         quality_root: Path = QUALITY_ROOT, frozen_config: Path = FROZEN_CONFIG) -> dict:
@@ -719,7 +709,7 @@ def run(dataset: str, *, folder: str | None = None, out_root: Path = OUT_ROOT,
     limits, tables = tables_for(rows, fits, camera_runs, frozen_band)
     summary = _summary_for(dataset, rows, limits, tables, camera_runs, camera_runs_note)
     out_dir.mkdir(parents=True, exist_ok=False)
-    _write_csv(out_dir / "scores.csv", rows, _scores_fields(rows))
+    _write_csv(out_dir / "scores.csv", rows, _scores_fields())
     _write_csv(out_dir / "tables.csv", [_table_csv_row(t) for t in tables], TABLE_COLS)
     (out_dir / "summary.json").write_text(json.dumps(_clean(summary), indent=1))
     write_report(Path(report), Path(out_root))
@@ -756,7 +746,7 @@ def main(argv: list[str] | None = None) -> int:
     dataset = "test" if args.test else "dev"
     folder = "dev_full" if args.dev_full else dataset
     summary = run(dataset, folder=folder, out_root=args.out_root, report=args.report,
-                  rule_path=args.rule, dev_versions=args.dev_versions,
+                  dev_versions=args.dev_versions,
                   test_versions=args.test_versions, dev_motion=args.dev_motion,
                   test_motion=args.test_motion, dev_paths=args.dev_paths,
                   test_paths=args.test_paths, quality_root=args.quality_root,

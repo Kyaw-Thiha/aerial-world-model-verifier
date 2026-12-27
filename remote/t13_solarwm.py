@@ -1,7 +1,6 @@
 """T13: SolarWM-Wan2.2-5B on fresh inputs sent with each call.
 
-    set -a; . ./.env; set +a
-    pixi run modal run --detach remote/t13_solarwm.py::main --set dev --tag t13_dev --ids s1__p03__correct --chunks 4 --seed 42
+    pixi run modal run --detach remote/t13_solarwm.py::main --set dev --tag t13_dev --chunks 4 --seed 42
 """
 from __future__ import annotations
 
@@ -61,14 +60,9 @@ def download() -> dict:
                                for p in files), reverse=True)[:6]}
 
 
-def _match(name: str, keep: list[str]) -> bool:
-    return name in keep or name.split("__")[0] in keep
-
-
 def _build_data(sample_ids: list[str], out_root: Path, base: Path) -> Path:
     import gzip
     import json as _json
-    import shutil
     import tarfile
 
     import imageio.v2 as imageio
@@ -115,7 +109,6 @@ def _build_data(sample_ids: list[str], out_root: Path, base: Path) -> Path:
                 "video_member": f"{sid}.mp4", "camera_member": f"{sid}.camera.npz",
                 "manifest": manifest,
             })
-            shutil.rmtree(raw_dir / "tmp", ignore_errors=True)
     with gzip.open(recipe_dir / "test-index.jsonl.gz", "wt") as fh:
         for row in rows:
             fh.write(_json.dumps(row) + "\n")
@@ -236,6 +229,10 @@ def infer(batch: list, tag: str = "t13_solarwm", steps: int = 4,
             "generated": len(results), "seconds": time.time() - t_start,
             "output_root": str(out_root), "steps": steps, "seed": seed,
             "clips": results}
+
+
+def _match(name: str, keep: list[str]) -> bool:
+    return name in keep or name.split("__")[0] in keep
 
 
 def _samples(set_name: str, ids: str = "") -> list[str]:

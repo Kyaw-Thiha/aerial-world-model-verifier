@@ -70,6 +70,21 @@ def _num(value) -> float:
     return x if np.isfinite(x) else float("nan")
 
 
+def _lean_spread_deg(lr: np.ndarray) -> tuple[int, float]:
+    ok = np.isfinite(lr).all(1)
+    frames = int(ok.sum())
+    if frames < 2:
+        return frames, float("nan")
+    ev = np.linalg.eigvalsh(np.cov(lr[ok].T))[-1]
+    return frames, float(np.degrees(np.sqrt(max(ev, 0.0))))
+
+
+def _h04_token(path: str) -> str:
+    # H04 clip paths carry a main_/swap_ prefix and an _F<n> frame suffix not in paths.npz.
+    q = path[5:] if path.startswith(("main_", "swap_")) else path
+    return re.sub(r"_F\d+$", "", q)
+
+
 def _write_csv(path: Path, rows: list[dict], cols: list[str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     with open(path, "w", newline="") as f:
@@ -96,20 +111,6 @@ def _find_pose(root: Path, model: str, tag: str, clip_id: str) -> Path | None:
     cands = [p for p in root.rglob(f"{clip_id}.npz")
              if p.parent.name == tag and model in p.parts]
     return sorted(cands)[0] if cands else None
-
-
-def _h04_token(path: str) -> str:
-    q = path[5:] if path.startswith(("main_", "swap_")) else path
-    return re.sub(r"_F\d+$", "", q)
-
-
-def _lean_spread_deg(lr: np.ndarray) -> tuple[int, float]:
-    ok = np.isfinite(lr).all(1)
-    frames = int(ok.sum())
-    if frames < 2:
-        return frames, float("nan")
-    ev = np.linalg.eigvalsh(np.cov(lr[ok].T))[-1]
-    return frames, float(np.degrees(np.sqrt(max(ev, 0.0))))
 
 
 def load_versions(jobs: list[dict], read_root: Path, motion_root: Path,

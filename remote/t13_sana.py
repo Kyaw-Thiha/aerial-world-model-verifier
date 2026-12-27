@@ -1,6 +1,5 @@
 """T13: SANA-WM (bidirectional, Stage 1, no refiner) on fresh inputs sent with each call.
 
-    set -a; . ./.env; set +a
     pixi run modal run --detach remote/t13_sana.py::main --set dev --tag t13_dev --shards 4 --steps 20 --seed 42
 """
 from __future__ import annotations
@@ -69,15 +68,6 @@ def download() -> dict:
                                for p in files), reverse=True)[:6]}
 
 
-def _match(name: str, keep: list[str]) -> bool:
-    return name in keep or name.split("__")[0] in keep
-
-
-def _finished(dst: Path) -> bool:
-    return (dst / "manifest.json").exists() and (dst / "clip.mp4").exists() \
-        and (dst / "frames").is_dir() and any((dst / "frames").glob("*.png"))
-
-
 @app.function(gpu="A100-80GB", cpu=8, memory=65536, timeout=8 * 3600,
               volumes={"/w": vol_w, "/r": vol_r},
               env={"HF_TOKEN": os.environ.get("HF_TOKEN", ""), "HF_HOME": "/w/hf"})
@@ -105,7 +95,9 @@ def generate(batch: list, tag: str = "t13_sana", shard: int = 0, shards: int = 1
         sid = job["clip_id"]
         d = IN_CONTAINER / sid
         dst = out_root / sid
-        if _finished(dst):
+        finished = ((dst / "manifest.json").exists() and (dst / "clip.mp4").exists()
+                    and (dst / "frames").is_dir() and any((dst / "frames").glob("*.png")))
+        if finished:
             clips[sid] = json.loads((dst / "manifest.json").read_text())
             continue
         dst.mkdir(parents=True, exist_ok=True)
@@ -172,6 +164,10 @@ def generate(batch: list, tag: str = "t13_sana", shard: int = 0, shards: int = 1
             "num_frames": num_frames, "seed": seed, "n_clips": len(clips),
             "n_ok": sum(1 for c in clips.values() if c.get("ok")),
             "seconds_total": time.time() - job_t0, "clips": clips}
+
+
+def _match(name: str, keep: list[str]) -> bool:
+    return name in keep or name.split("__")[0] in keep
 
 
 def _samples(set_name: str, ids: str = "") -> list[str]:

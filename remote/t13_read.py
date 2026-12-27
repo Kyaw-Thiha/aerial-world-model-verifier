@@ -1,8 +1,5 @@
-"""T13: GeoCalib reader on clip levels chosen per job.
+"""T13: GeoCalib reader on clip levels chosen per job; one JSON per clip and level.
 
-One JSON per clip and level under ``/r/t13/read/<job>/`` on ``awmv-t-results``:
-
-    set -a; . ./.env; set +a
     pixi run modal run --detach remote/t13_read.py::main --jobs jobs.json --shards 4
 """
 from __future__ import annotations
@@ -34,10 +31,6 @@ image = (
 A10_USD_PER_HOUR = 1.10
 EST_SEC_PER_IMAGE = 0.18
 EST_START_S = 15.0
-
-
-def _match(name: str, keep: list[str]) -> bool:
-    return name in keep or name.split("__")[0] in keep
 
 
 def _split(items: list, shards: int) -> list[list]:

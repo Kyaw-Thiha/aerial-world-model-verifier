@@ -52,11 +52,6 @@ def path_kinds(all_paths: list[str]) -> dict[str, str]:
     return {p: ("little" if i % 2 == 0 else "much") for i, p in enumerate(sorted(all_paths))}
 
 
-def _levels(kind: str, sizes: list[float], extra: bool) -> list[str]:
-    out = ["zero_0"] + [f"{kind}_{s:g}" for s in sizes if s > 0]
-    return out + (list(EXTRA_LEVELS) if extra else [])
-
-
 def dev_jobs(paths_npz) -> tuple[list[dict], list[dict]]:
     clips = list(csv.DictReader(open(FULL_CLIPS)))
     f_px = {}
@@ -86,8 +81,9 @@ def dev_jobs(paths_npz) -> tuple[list[dict], list[dict]]:
             base = {"model": model, "tag": tag, "clip_id": clip_id,
                     "f_px": f_px[model], "src": f"t12/{model}/{tag}/{clip_id}",
                     "src_volume": "r", "lean_req": lean}
-            extra = path in extras
-            lv = _levels(kinds[path], sizes, extra)
+            lv = ["zero_0"] + [f"{kinds[path]}_{s:g}" for s in sizes if s > 0]
+            if path in extras:
+                lv += list(EXTRA_LEVELS)
             read.append({"job": "dev", **base, "levels": ["orig"] + lv,
                          "inputs": INPUTS})
             motion.append({"job": "dev", **base, "levels": lv})
@@ -106,7 +102,6 @@ def h04_jobs() -> list[dict]:
     return out
 
 
-
 def test_jobs(paths_npz) -> dict[str, list[dict]]:
     plan = test_plan()
     picture = {r["path"]: r["picture"] for r in plan}
@@ -116,16 +111,14 @@ def test_jobs(paths_npz) -> dict[str, list[dict]]:
         "testA_read", "testA_motion", "testA_orig_motion",
         "testB_read", "testB_motion", "testB_orig_motion")}
 
-    def lean_of(path: str) -> list[list[float]]:
+    def base(model: str, tag: str, clip_id: str, path: str) -> dict:
         lean = np.asarray(paths_npz[f"{path}__lean_req"], float)
         # hover and last-frame rows have no heading; the re-tilt treats them as level
-        return np.where(np.isfinite(lean), lean, 0.0).tolist()
-
-    def base(model: str, tag: str, clip_id: str, path: str) -> dict:
+        lean = np.where(np.isfinite(lean), lean, 0.0)
         return {"model": model, "tag": tag, "clip_id": clip_id,
                 "f_px": float(MODELS[model]["f_px"]),
                 "src": f"t13/{model}/{tag}/{clip_id}", "src_volume": "r",
-                "lean_req": lean_of(path)}
+                "lean_req": lean.tolist()}
 
     for model in ("solarwm", "sana"):
         for row in plan:
@@ -167,6 +160,7 @@ def write_test_jobs(paths_npz, out_dir: Path) -> dict[str, list[dict]]:
         print(name, len(rows), "jobs",
               sum(len(j["levels"]) for j in rows), "level clips")
     return jobs
+
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()

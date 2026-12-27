@@ -1,7 +1,6 @@
 """Pull T13 clips, readings, motion and quality from awmv-t-results (skip local files).
 
     pixi run python scripts/t13_pull.py --tag t13_dev --model solarwm
-    pixi run python scripts/t13_pull.py --job dev_read --what read,motion
 """
 from __future__ import annotations
 

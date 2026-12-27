@@ -322,12 +322,6 @@ def greyscale_comparison(rows: list[dict], pictures: dict[str, dict]) -> dict:
     return out
 
 
-def _csv_row(row: dict) -> dict:
-    out = dict(row)
-    out["missing"] = ";".join(row["missing"])
-    return out
-
-
 def write_outputs(out_dir: Path, result: dict, rows: list[dict]) -> None:
     json_path = out_dir / "pilot.json"
     csv_path = out_dir / "pilot.csv"
@@ -339,7 +333,8 @@ def write_outputs(out_dir: Path, result: dict, rows: list[dict]) -> None:
         w = csv.DictWriter(fh, fieldnames=CSV_FIELDS)
         w.writeheader()
         for r in rows:
-            w.writerow(_csv_row(r))
+            row = {**r, "missing": ";".join(r["missing"])}
+            w.writerow(row)
 
 
 def run(out_dir: Path, clips_root: Path = CLIPS, motion_root: Path = MOTION,

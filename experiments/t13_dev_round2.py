@@ -1,6 +1,6 @@
 """T13 development round 2: S3m (S3 with the median of nine camera runs) against S3.
 
-Reads the development jobs and writes results/t13/dev2/ plus the round-two report.
+    pixi run python experiments/t13_dev_round2.py
 """
 from __future__ import annotations
 
@@ -273,8 +273,7 @@ def extras_summary(rows: list[dict], dec_by_label: dict[str, np.ndarray],
 
 
 def render_report(rows_meta: list[dict], groups: dict, labels: tuple, sizes: tuple,
-                  spread: dict, extras: dict, h04: dict, choice: dict,
-                  reader_choice: dict) -> str:
+                  spread: dict, extras: dict, h04: dict, choice: dict) -> str:
     n_clips = len({(r["model"], r["clip"]) for r in rows_meta})
     n_correct = len({(r["model"], r["clip"]) for r in rows_meta
                      if r["correct"] and r["kind"] == "zero"})
@@ -502,7 +501,7 @@ def main(argv: list[str] | None = None) -> int:
     _write_json(args.out / "choice.json", choice)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(render_report(rows0, groups, LABELS, sizes, spread,
-                                         extras, h04, choice, reader_choice))
+                                         extras, h04, choice))
     print("wrote", args.out, "and", args.report)
     print("winner", choice["winner"], "reason", choice["reason"])
     return 0

@@ -4,10 +4,13 @@
 """
 from __future__ import annotations
 
-import csv, json, sys
+import csv
+import json
+import sys
 from pathlib import Path
 
-import numpy as np, yaml
+import numpy as np
+import yaml
 from scipy.stats import rankdata
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -23,11 +26,14 @@ OUT = ROOT / "results/t13/by_picture"
 REPORT = ROOT / "reports/T13_by_picture.md"
 MODELS = ("solarwm", "sana")
 
+
 def _frac(pair) -> str:
     return f"{pair[0]}/{pair[1]}"
 
+
 def _spearman(a, b) -> float:
     return float(np.corrcoef(rankdata(a), rankdata(b))[0, 1])
+
 
 def _counts(rows: list[dict]) -> dict:
     zero = [r for r in rows if r["level"] == "zero_0"]
@@ -38,6 +44,7 @@ def _counts(rows: list[dict]) -> dict:
                  and abs(r["size_value"] - size) < 1e-9]
         out[f"caught_{size:g}"] = [sum(r["rejected"] for r in cells), len(cells)]
     return out
+
 
 def _load(path: Path) -> list[dict]:
     rows = []
@@ -52,6 +59,7 @@ def _load(path: Path) -> list[dict]:
         row["rejected"] = str(raw.get("frozen_rejected")).strip().lower() == "true"
         rows.append(row)
     return rows
+
 
 def main() -> int:
     test_rows, dev_rows = _load(TEST), _load(DEV)
@@ -108,7 +116,8 @@ def main() -> int:
         idx = np.concatenate([groups[i] for i in draw])
         for j, (_, y) in enumerate(targets):
             boot[draw_i, j] = _spearman(xs[idx], y[idx])
-    correlations = {"n_clips": len(zero_rows), "n_paths": len(path_names), "resamples": 5000, "seed": 1,
+    correlations = {"n_clips": len(zero_rows), "n_paths": len(path_names),
+                    "resamples": 5000, "seed": 1,
                     "targets": [{"target": label, "rho": _spearman(xs, y),
                                  "lo": float(np.percentile(boot[:, j], 2.5)),
                                  "hi": float(np.percentile(boot[:, j], 97.5))}
@@ -194,6 +203,7 @@ def main() -> int:
     REPORT.write_text(report)
     print(f"wrote {OUT} and {REPORT}")
     return 0
+
 
 if __name__ == "__main__":
     raise SystemExit(main())

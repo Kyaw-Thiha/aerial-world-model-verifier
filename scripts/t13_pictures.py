@@ -1,9 +1,6 @@
 """Cut level 90 degree pinhole views from equirectangular panoramas and UZH frames.
 
-    pixi run -e gpu python scripts/t13_pictures.py pano --out-dir data/t13/pictures/candidates
-    pixi run -e gpu python scripts/t13_pictures.py uzh --id uzh01 --frame 0
-    pixi run -e gpu python scripts/t13_pictures.py uzh-level --seq outdoor_forward_3 --frame 34 --id uzh02
-    pixi run -e gpu python scripts/t13_pictures.py sheets --out-dir data/t13/pictures/sheets
+    pixi run -e gpu python scripts/t13_pictures.py pano|uzh|uzh-level|sheets|uzh-sheet
 """
 from __future__ import annotations
 
@@ -107,13 +104,11 @@ def cut_uzh_level(img: np.ndarray, K: np.ndarray, R_cw: np.ndarray,
 
 def _read_for_cut(path: Path) -> tuple[np.ndarray, bool]:
     # Very large originals are decoded at half linear scale; still far above output size.
-    import cv2 as _cv2
-
-    probe = _cv2.imread(str(path), _cv2.IMREAD_REDUCED_COLOR_8)
+    probe = cv2.imread(str(path), cv2.IMREAD_REDUCED_COLOR_8)
     if probe is None:
         raise FileNotFoundError(path)
     big = probe.shape[1] * 8 > 20000
-    img = _cv2.imread(str(path), _cv2.IMREAD_REDUCED_COLOR_2 if big else _cv2.IMREAD_COLOR)
+    img = cv2.imread(str(path), cv2.IMREAD_REDUCED_COLOR_2 if big else cv2.IMREAD_COLOR)
     if img is None:
         raise FileNotFoundError(path)
     return img, big

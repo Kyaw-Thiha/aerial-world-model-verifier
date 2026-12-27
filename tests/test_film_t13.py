@@ -78,13 +78,13 @@ def test_real_plan_length_and_credits():
 
 
 def test_index_page_has_filters_and_every_clip(tmp_path):
-    out = film_t13.build_index(out_dir=tmp_path, film_name="film_v2.mp4", gif_name="film_v2.gif")
+    out = film_t13.build_index(out_dir=tmp_path, film_name="film.mp4", gif_name="film.gif")
     text = out.read_text()
     entries = film_t13.clip_entries()
     for entry in entries:
         assert f'src="clips/{entry["name"]}.mp4"' in text
     assert text.count("<article class=") == len(entries)
     assert 'id="tilt_filter"' in text and 'id="size_filter"' in text and 'id="verdict_filter"' in text
-    assert 'href="film_v2.mp4"' in text and 'href="film_v2.gif"' in text
+    assert 'href="film.mp4"' in text and 'href="film.gif"' in text
     assert 'href="../index.html"' in text
     assert "http://" not in text and "https://" not in text

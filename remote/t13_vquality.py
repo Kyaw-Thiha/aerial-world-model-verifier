@@ -1,6 +1,5 @@
 """T13: MUSIQ on re-tilted clip versions (16 evenly spaced frames per version).
 
-    set -a; . ./.env; set +a
     pixi run modal run --detach remote/t13_vquality.py::main --jobs data/t13/jobs/vquality_dev.json --shards 4
 """
 from __future__ import annotations

@@ -1,6 +1,5 @@
 """T13: MUSIQ on the first second, last second and start picture of a tag.
 
-    set -a; . ./.env; set +a
     pixi run modal run --detach remote/t13_quality.py::main --set test --model solarwm --tag t13_test
 """
 from __future__ import annotations

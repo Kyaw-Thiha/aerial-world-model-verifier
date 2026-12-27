@@ -1,8 +1,5 @@
-"""T13: DPVO camera motion on clip levels chosen per job.
+"""T13: DPVO camera motion on clip levels chosen per job; one npz per clip and level.
 
-One npz per clip and level under ``/r/t13/motion/<job>/`` on ``awmv-t-results``:
-
-    set -a; . ./.env; set +a
     pixi run modal run --detach remote/t13_motion.py::main --jobs jobs.json --shards 4
 """
 from __future__ import annotations
@@ -49,10 +46,6 @@ image = (
 A10_USD_PER_HOUR = 1.10
 EST_DPVO_S = 2.0
 EST_START_S = 20.0
-
-
-def _match(name: str, keep: list[str]) -> bool:
-    return name in keep or name.split("__")[0] in keep
 
 
 def _split(items: list, shards: int) -> list[list]:
