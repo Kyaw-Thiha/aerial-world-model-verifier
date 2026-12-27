@@ -1,0 +1,26 @@
+# T13 step 3: do the two models give usable clips from real photos? Decides picture settings only.
+# Written before any clip was generated. Tilt gain is not looked at in this step.
+version: 1
+date: 2026-12-27
+pictures: "the 3 development pictures (split dev in configs/t13_pictures.yaml) and one UZH-FPV greyscale picture, the first by id"
+flight: "T12 path s_8, a medium S-turn (peak required tilt 18.7 degrees), correct tilt, seed 42"
+clips:
+  - {model: solarwm, pictures: dev, steps: 4, tag: pilot}
+  - {model: sana, pictures: dev, steps: 20, tag: pilot}
+  - {model: solarwm, pictures: uzh, steps: 4, tag: pilot}
+  - {model: sana, pictures: uzh, steps: 20, tag: pilot}
+  - {model: solarwm, pictures: "first 2 dev by id", steps: 8, tag: pilot_steps8}
+  - {model: sana, pictures: "first dev by id", steps: 40, tag: pilot_steps40}
+pass_per_clip:
+  not_still: "night 2 rule, experiments/t3_followup.py::image_motion_one"
+  heading: "median heading error at most 15 degrees, experiments/t10_own_mistakes.py::heading_follow, camera motion at the picture's focal length"
+  quality: "median MUSIQ over the last second (16 frames) at least 70% of the starting picture's MUSIQ"
+looked_at: >
+  5 frames of each clip are judged by eye by someone who has seen no gain: one place throughout, no objects that don't belong. It decides
+  picture settings only.
+model_passes: "at least 2 of its 3 development pictures pass all three numbers"
+retry:
+  one_model_fails: "once, with T12 path slalom_6 (heading change 16 degrees)"
+  both_fail: "once, with a short prompt that only names the scene"
+steps: "more steps are used if MUSIQ of the last second rises by 5 or more (median over the paired clips), heading stays within 15 degrees, and step 6 still fits the money"
+greyscale: "clearly worse = a greyscale clip fails a number that the colour clips of the same model pass. Otherwise up to 2 UZH pictures join the test"

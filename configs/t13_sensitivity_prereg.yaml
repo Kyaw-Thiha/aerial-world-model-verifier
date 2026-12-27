@@ -1,0 +1,81 @@
+# T13 step 4: which check sees the smallest tilt error. Development clips only.
+# Written before any re-tilted clip was read or scored.
+version: 1
+date: 2026-12-27
+seen_before_writing: >
+  The night 2 gains of the untouched T12 clips (results/t12/full_clips.csv) and of H04
+  (results/t3, results/t12/focal_check.csv). No re-tilted clip had been read.
+
+words:
+  required_tilt: "peak over the clip of tilt_req, in degrees. Medium 10 to 20, steep 20 to 30."
+  tilt_error: "largest angle over the clip between the tilt shown and the tilt required, in degrees"
+
+development_clips:
+  solarwm: "tag t12f_own_s42, all 25 T12 paths, scene S1, focal length 432 px at 864x480"
+  sana: >
+    tag t12f_sana_s42, 15 of the 25 paths, focal length 352 px at 1280x704. The list: the clips that are not still and
+    have a heading error of at most 15 degrees in results/t12/full_clips.csv, sorted by path name,
+    items round(linspace(0, n - 1, 15)).
+  no_gentle_flights: >
+    T12 has no flight under 15 degrees of required tilt. So every limit is fitted on medium and steep flights,
+    and its use on gentle flights in the test is an extrapolation.
+  correct_flight: >
+    A clip counts as a correct flight, and enters the fits and the main numbers, when it has at least 24 frames, at least
+    2 degrees of spread in required tilt, is not a still picture (experiments/t3_followup.py::image_motion_one), and its
+    heading error on the untouched clip is at most 15 degrees (experiments/t10_own_mistakes.py::heading_follow).
+    A clip that flies another way has no known required tilt. The same numbers over all eligible clips are always shown beside.
+
+errors:
+  tool: "src/depicted/retilt.py. All sizes, zero included, go through the same blur, warp and centred crop."
+  sizes_deg: [0, 2, 5, 10]
+  kind: "paths sorted by name; even positions get too little tilt, odd positions too much"
+  extra: "late by 4 frames, constant 5 degrees of pitch, constant 5 degrees of roll, on 6 clips: SolarWM and SANA-WM on s_16, slalom_12, arc_12 (the next listed path if one is missing)"
+  untouched: "the whole untouched frames are also read, to test the tool"
+
+tool_check:
+  rule: >
+    Median gain of the zero-size versions against the median gain of the same untouched clips, for the reader (centre crop) and for camera
+    motion (night 2 poses). If either moves by more than 0.05, find and fix the cause before choosing a check.
+
+series:
+  x: "required lean, lean_req in results/t12/paths.npz"
+  reader: "GeoCalib gravity per frame with the known focal length, as lean"
+  camera: "DPVO rotations with the known focal length, propagated from a level start, as lean (experiments/t3_second_method.py::propagated)"
+  gain: "experiments/t3_common.py::score, both axes together"
+
+reader_input:
+  options:
+    center: "today's square centre crop at 224 px"
+    whole: "the whole picture, short side 224 px"
+    mirror: "average of the reading of the whole picture and of its mirror image"
+  choice: "smallest standard deviation of the reader gain over the zero-size correct flights, both models together"
+
+checks:
+  S0: "reader gain with the centre crop, accept within 0.5 to 1.5. Limits are never refitted."
+  S1: "camera-motion gain, accept within m +/- w"
+  S2: "a * reader gain + (1 - a) * camera gain, a = var(camera) / (var(reader) + var(camera)) over the zero-size clips of the fit, accept within m +/- w"
+  S3: "one series: camera + smooth(reader - camera), Gaussian smoothing with sigma 1.0 s (16 frames), edges reflected; then its gain, accept within m +/- w"
+  S4: "series of S3 minus x, minus its own mean over the clip; root mean square over frames of the length of that lean difference, in degrees; accept when at most L"
+  S5: "reject if S3 or S4 rejects. Statistic: max(|gain - m| / q3, S4 / q4), q3 and q4 the 90th percentiles over the zero-size clips of the fit; one limit on it"
+  missing_reading: "a version with no usable reading counts as rejected at size 0 and as missed at any other size"
+
+limits:
+  rule: >
+    m is the median over the zero-size correct flights of the fit. The limit is the smallest one that rejects at most 5% of them
+    (floor(0.05 n) clips). One limit for both models.
+  test: "fit on all paths but one, apply to the clips of that path, repeat for every path. All reported rates use these left-out decisions."
+  final: "after the choice, the limit is refitted once on all paths and frozen"
+
+choice:
+  number: >
+    smallest error caught in 80% of clips, medium and steep together, both models together: the share rejected at 0, 2, 5 and 10
+    degrees, joined by straight lines, first point that reaches 80%. "Over 10" if it never does.
+  tie: "within 0.5 degrees the simpler check wins (S0 before S1 and so on)"
+  h04_condition: >
+    The winner must reject at least 95% of the H04 flights with no tilt and with mirrored roll (draw 0, 90 degree view, both arms together; each arm is
+    also shown). Mirrored flights count only when the path needs at least 5 degrees of roll at its peak. If the best check fails this, the next best
+    that passes wins. If none passes, the best check wins and this is reported.
+  second_round: >
+    If the best number is 5 degrees or less, freeze. Otherwise look at the missed clips, make one change that targets the cause, compare it once with the winner by the
+    same rule, and freeze the better one.
+report: "every check tried, with its rate at each size, false rejections, interval from 5000 resamples of paths (seed 1), and each model alone"
