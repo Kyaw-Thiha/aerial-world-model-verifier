@@ -12,7 +12,7 @@ from pathlib import Path
 import modal
 
 ROOT = Path(__file__).resolve().parents[1]
-CODE = Path("/tmp/SolarWM")
+CODE = ROOT / "third_party/SolarWM"  # github.com/Junchao-cs/SolarWM at bef02908
 INPUTS_ROOT = ROOT / "data/t13/inputs"
 
 vol_w = modal.Volume.from_name("awmv-h2-weights", create_if_missing=False)

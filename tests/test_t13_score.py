@@ -192,9 +192,13 @@ def _write_fixture(tmp_path: Path):
     motion_dev = tmp_path / "motion_dev"
     poses_dev = tmp_path / "poses_dev"
     read_h04 = tmp_path / "read_h04"
-    poses_h04 = tmp_path / "poses_h04"
+    motion_h04 = tmp_path / "motion_h04"
+    crop_cause = tmp_path / "crop_cause.json"
+    crop_cause.write_text(json.dumps({"clips": 10, "median_difference_gain": 0.018,
+                                      "threshold": 0.05, "verdict": "lost view"}))
 
     dev_paths = ["arc_12", "s_16", "slalom_20", "accel_brake_15"]
+    center_factors = [0.4, 0.6, 1.0, 1.6]
     dev_jobs = []
     for model, tag in (("solarwm", "t12f_own_s42"), ("sana", "t12f_sana_s42")):
         for k, path in enumerate(dev_paths):
@@ -214,11 +218,16 @@ def _write_fixture(tmp_path: Path):
                      n_input=len(lr_job), n_pose=len(lr_job), fps=16.0)
             for level in levels:
                 shown = target_lean(lr_job, "zero_0" if level == "orig" else level)
-                g = _gravity_from_lean(shown).tolist()
+                g_whole = _gravity_from_lean(shown).tolist()
+                # centre exists for most levels; mirror is omitted throughout
+                rec = {"frames": len(shown), "whole": g_whole}
+                omit_center = (k == 0 and model == "solarwm" and level.endswith("_5"))
+                if not omit_center:
+                    g_center = _gravity_from_lean(shown * center_factors[k]).tolist()
+                    rec["center"] = g_center
                 rf = read_dev / f"{model}__{tag}__{clip}__{level}.json"
                 rf.parent.mkdir(parents=True, exist_ok=True)
-                rf.write_text(json.dumps({"frames": len(shown), "center": g,
-                                          "whole": g, "mirror": g}))
+                rf.write_text(json.dumps(rec))
                 if level != "orig":
                     mp = motion_dev / f"{model}__{tag}__{clip}__{level}.npz"
                     mp.parent.mkdir(parents=True, exist_ok=True)
@@ -242,34 +251,38 @@ def _write_fixture(tmp_path: Path):
                          "f_px": 432.0, "levels": ["orig"]})
         lr = np.asarray(hp["arc_10__lean_req_w037"], dtype=float)
         lr_job = np.where(np.isfinite(lr), lr, 0.0)
+        h04_jobs[-1]["levels"] = ["zero_0"]
+        h04_jobs[-1]["lean_req"] = np.zeros_like(lr_job).tolist()
         if r["arm"] == "B_level":
             shown = np.zeros_like(lr_job)
         else:
             shown = lr_job.copy()
             shown[:, 1] *= -1.0
         g = _gravity_from_lean(shown).tolist()
-        rf = read_h04 / f"h04__gen__{clip}__orig.json"
+        rf = read_h04 / f"h04__gen__{clip}__zero_0.json"
         rf.parent.mkdir(parents=True, exist_ok=True)
         rf.write_text(json.dumps({"frames": len(shown), "center": g,
-                                  "whole": g, "mirror": g}))
-        poses_h04.mkdir(parents=True, exist_ok=True)
-        np.savez(poses_h04 / f"{clip}.npz", c2w=_pose_from_lean(shown),
+                                  "whole": g}))
+        motion_h04.mkdir(parents=True, exist_ok=True)
+        np.savez(motion_h04 / f"h04__gen__{clip}__zero_0.npz",
+                 c2w=_pose_from_lean(shown),
                  t=np.arange(len(shown)) / 16.0, n_input=len(shown),
                  n_pose=len(shown), fps=16.0)
-    (jobs_dir / "h04_read.json").write_text(json.dumps(h04_jobs))
-    return jobs_dir, read_dev, motion_dev, poses_dev, read_h04, poses_h04, len(dev_jobs), \
-        sum(len(j["levels"]) for j in dev_jobs)
+    (jobs_dir / "h04_zero.json").write_text(json.dumps(h04_jobs))
+    return (jobs_dir, read_dev, motion_dev, poses_dev, read_h04, motion_h04,
+            crop_cause, len(dev_jobs), sum(len(j["levels"]) for j in dev_jobs))
 
 
 def test_t13_dev_end_to_end_on_synthetic_readings(tmp_path):
-    (jobs_dir, read_dev, motion_dev, poses_dev, read_h04, poses_h04,
-     n_clips, n_versions) = _write_fixture(tmp_path)
+    (jobs_dir, read_dev, motion_dev, poses_dev, read_h04, motion_h04,
+     crop_cause, n_clips, n_versions) = _write_fixture(tmp_path)
     out = tmp_path / "out"
     report = tmp_path / "T13_sensitivity_dev.md"
     argv = ["--out", str(out), "--report", str(report),
             "--jobs-dir", str(jobs_dir), "--read-dev", str(read_dev),
             "--motion-dev", str(motion_dev), "--poses-dev", str(poses_dev),
-            "--read-h04", str(read_h04), "--poses-h04", str(poses_h04)]
+            "--read-h04", str(read_h04), "--motion-h04", str(motion_h04),
+            "--crop-cause", str(crop_cause)]
     assert dev_main(argv) == 0
     for name in ("versions.csv", "tool_check.json", "reader_input.json", "checks.csv",
                  "h04.json", "choice.json"):
@@ -281,12 +294,23 @@ def test_t13_dev_end_to_end_on_synthetic_readings(tmp_path):
     choice = json.loads((out / "choice.json").read_text())
     assert choice["winner"] in CHECKS
     assert set(choice["final_limits"]) >= {"S0", "S1", "S2", "S3", "S4", "S5"}
+    reader_input = json.loads((out / "reader_input.json").read_text())
+    assert reader_input["chosen"] == "whole"
+    assert reader_input["options"]["center"]["std"] > reader_input["options"]["whole"]["std"]
     versions = list(csv.DictReader(open(out / "versions.csv")))
     assert len(versions) == n_versions
+    assert all(r["reader_gain_mirror"] == "" for r in versions)
+    assert all(r["reader_gain_center"] == "" for r in versions
+               if r["model"] == "solarwm" and r["path"] == "arc_12"
+               and r["level"].endswith("_5"))
     checks = list(csv.DictReader(open(out / "checks.csv")))
     assert {r["row_type"] for r in checks} == {"rate", "false_rejection", "smallest_error"}
-    assert "Smallest error at 80% (deg)" in report.read_text()
+    text = report.read_text()
+    assert "Smallest error at 80% (deg)" in text
+    assert "False rejections on untouched clips (level orig, centre crop, fixed S0 limits):" in text
+    assert 'Cause test quoted from' in text and '"median_difference_gain": 0.018' in text
     h04 = json.loads((out / "h04.json").read_text())
+    assert h04["level"] == "zero_0"
     assert set(h04["checks"]) == set(CHECKS)
     with pytest.raises(SystemExit):
         dev_main(argv)

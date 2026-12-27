@@ -219,6 +219,10 @@ def read_jobs(jobs: list[dict]) -> dict:
             try:
                 if level == "orig":
                     lvl_frames, lvl_crop = frames, None
+                elif level == "crop_only":
+                    x0, y0, x1, y1 = (int(v) for v in crop)
+                    lvl_frames = np.ascontiguousarray(frames[:, y0:y1, x0:x1])
+                    lvl_crop = crop
                 else:
                     if lean_req is None:
                         raise ValueError(f"{clip_id}: level {level} needs lean_req")

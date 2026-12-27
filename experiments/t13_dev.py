@@ -18,7 +18,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from experiments.t13_score import (
-    CHECKS, INPUTS, N_BOOT, RATE_KINDS, bootstrap_summary, camera_lean,
+    CHECKS, INPUTS, N_BOOT, RATE_KINDS, bootstrap_summary, camera_lean, decision,
     fit_limits, h04_summary, level_spec, lopo_decisions,
     reader_input_choice, reader_leans, realized_error_deg, rejection_shares,
     smallest_error, tilt_group, version_statistics)
@@ -76,7 +76,13 @@ def _write_csv(path: Path, rows: list[dict], cols: list[str]) -> None:
         w = csv.DictWriter(f, fieldnames=cols)
         w.writeheader()
         for row in rows:
-            w.writerow({k: ("" if row.get(k) is None else row.get(k)) for k in cols})
+            row_out = {}
+            for k in cols:
+                v = row.get(k)
+                if v is None or (isinstance(v, (float, np.floating)) and np.isnan(v)):
+                    v = ""
+                row_out[k] = v
+            w.writerow(row_out)
 
 
 def _write_json(path: Path, obj) -> None:
@@ -177,7 +183,7 @@ def tool_check(rows: list[dict], limit: float = 0.05) -> dict:
     return out
 
 
-def build_h04(jobs: list[dict], read_root: Path, poses_root: Path,
+def build_h04(jobs: list[dict], read_root: Path, motion_root: Path,
               clips_csv: Path, paths_npz_path: Path) -> list[dict]:
     meta = {r["clip"]: r for r in csv.DictReader(open(clips_csv))}
     hp = np.load(paths_npz_path, allow_pickle=True)
@@ -192,12 +198,17 @@ def build_h04(jobs: list[dict], read_root: Path, poses_root: Path,
         tilt = np.asarray(hp[f"{path}__tilt_req_w037"], dtype=float)
         roll = np.asarray(hp[f"{path}__roll"], dtype=float)
         roll_peak = float(np.degrees(np.max(np.abs(roll)))) if len(roll) else float("nan")
-        reader = reader_leans(read_root / f"{model}__{tag}__{clip}__orig.json")
-        cam = camera_lean(poses_root / f"{clip}.npz")
+        levels = job.get("levels", ["zero_0"])
+        if len(levels) != 1:
+            raise ValueError(f"H04 job {clip}: expected one level, got {levels}")
+        level = levels[0]
+        size, kind = level_spec(level)
+        reader = reader_leans(read_root / f"{model}__{tag}__{clip}__{level}.json")
+        cam = camera_lean(motion_root / f"{model}__{tag}__{clip}__{level}.npz")
         stats = version_statistics(reader, cam, lr, tilt)
         rows.append({
-            "model": "h04", "path": path, "clip": clip, "level": "orig",
-            "size": float("nan"), "kind": "orig", "arm": info["arm"],
+            "model": model, "tag": tag, "path": path, "clip": clip, "level": level,
+            "size": size, "kind": kind, "arm": info["arm"],
             "draw": int(info["draw"]), "roll_peak_deg": roll_peak,
             "required_tilt_deg": float(np.nanmax(tilt)) if np.isfinite(tilt).any() else float("nan"),
             **stats})
@@ -312,6 +323,42 @@ def choose(rows: list[dict], dec_by_check: dict[str, np.ndarray], final_limits: 
     }
 
 
+# ------------------------------------------------------------------ S0 untouched and crop cause
+def s0_untouched(rows: list[dict], limits: dict) -> dict:
+    """S0 rejections on untouched clips (level orig, centre crop), fixed limits."""
+    orig = [r for r in rows if r.get("kind") == "orig"]
+    groups = {
+        "all": [r for r in orig if r["correct"]],
+        "medium": [r for r in orig if r["correct"] and r["tilt_group"] == "medium"],
+        "steep": [r for r in orig if r["correct"] and r["tilt_group"] == "steep"],
+        "solarwm": [r for r in orig if r["correct"] and r["model"] == "solarwm"],
+        "sana": [r for r in orig if r["correct"] and r["model"] == "sana"],
+        "eligible": [r for r in orig if r["eligible"]],
+    }
+    out = {}
+    for name, sub in groups.items():
+        k = sum(bool(decision(r, "S0", limits)) for r in sub)
+        out[name] = {"n": len(sub), "rejected": k,
+                     "share": (k / len(sub)) if sub else float("nan")}
+    return out
+
+
+def load_crop_cause(path: Path, root: Path = ROOT) -> dict | None:
+    """Read results/t13/crop_cause.json when present, for quoting in the report."""
+    if not path.exists():
+        return None
+    text = path.read_text()
+    try:
+        text = json.dumps(json.loads(text), indent=1)
+    except ValueError:
+        text = text.strip()
+    try:
+        shown = str(path.resolve().relative_to(root.resolve()))
+    except ValueError:
+        shown = str(path)
+    return {"path": shown, "text": text.strip()}
+
+
 # ------------------------------------------------------------------ report
 def _pct(d: dict) -> str:
     if not d or d.get("n", 0) == 0:
@@ -344,7 +391,8 @@ def _table(groups: dict, check: str, population: str, splits: list[tuple[str, st
 
 def render_report(rows: list[dict], tool: dict, reader_choice: dict,
                   h04: dict, choice: dict, groups: dict,
-                  extras_summary: dict, sizes: tuple) -> str:
+                  extras_summary: dict, s0_orig: dict,
+                  crop_cause: dict | None, sizes: tuple) -> str:
     n_correct = len({(r["model"], r["clip"]) for r in rows
                      if r["correct"] and r["kind"] == "zero"})
     n_eligible = len({(r["model"], r["clip"]) for r in rows
@@ -366,11 +414,22 @@ def render_report(rows: list[dict], tool: dict, reader_choice: dict,
         f"(shift {tool['reader']['shift']:+.3f}); "
         f"camera {tool['camera']['median_zero']:.3f} vs {tool['camera']['median_orig']:.3f} "
         f"(shift {tool['camera']['shift']:+.3f}). Limit 0.05; pass: {tool['pass']}.", "",
+    ]
+    if crop_cause is not None:
+        lines += [f"Cause test quoted from `{crop_cause['path']}`:", "",
+                  "```json", crop_cause["text"], "```", ""]
+    option_text = []
+    for name in INPUTS:
+        std = reader_choice["options"][name]["std"]
+        option_text.append(f"{name} {std:.3f}" if np.isfinite(std)
+                           else f"{name} missing")
+    lines += [
         "## Reader input", "",
         f"Standard deviation of reader gain on zero-size correct flights "
         f"({reader_choice['n_zero_correct_clips']} clips): "
-        + ", ".join(f"{name} {reader_choice['options'][name]['std']:.3f}" for name in INPUTS)
-        + f". Chosen: {reader_choice['chosen']}.", "",
+        + ", ".join(option_text)
+        + f". Fixed to whole by amendment 1; smallest-standard-deviation choice: "
+        f"{reader_choice['chosen']}.", "",
         "## Checks", "",
         "The first table of each check uses correct flights of both models together; "
         "then each model alone and all eligible clips beside it.", "",
@@ -380,6 +439,15 @@ def render_report(rows: list[dict], tool: dict, reader_choice: dict,
                    ("all", "All eligible clips, all")]
     for check in CHECKS:
         lines += [f"### {check}: {CHECK_TEXT[check]}", ""]
+        if check == "S0" and s0_orig:
+            parts = []
+            for key, label in (("all", "all"), ("medium", "medium"),
+                               ("steep", "steep"), ("solarwm", "SolarWM"),
+                               ("sana", "SANA-WM"), ("eligible", "all eligible")):
+                d = s0_orig[key]
+                parts.append(f"{label} {_pct(d)}")
+            lines += ["False rejections on untouched clips (level orig, centre crop, "
+                      "fixed S0 limits): " + "; ".join(parts) + ".", ""]
         lines += _table(groups, check, "correct", main_splits, sizes)
         lines += ["", "All eligible clips (without the heading condition):", ""]
         lines += _table(groups, check, "eligible", main_splits, sizes)
@@ -393,7 +461,9 @@ def render_report(rows: list[dict], tool: dict, reader_choice: dict,
     for check in CHECKS:
         ex = extras_summary[check]
         lines.append(f"| {check} | {ex['late']} | {ex['constp']} | {ex['constr']} |")
-    lines += ["", "## H04 control (90 degree view, draw 0, roll peak at least 5 degrees)", "",
+    lines += ["", "## H04 control (90 degree view, draw 0, zero-size readings and motion "
+              "in place of untouched frames and stored poses, roll peak at least 5 degrees)",
+              "",
               "| Check | B_level | C_mirrored_roll | Both arms | Passes 95% |",
               "|---|---|---|---|---|"]
     for check in CHECKS:
@@ -424,8 +494,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--motion-dev", type=Path, default=DATA / "t13/motion/dev")
     ap.add_argument("--poses-dev", type=Path, default=DATA / "t12/poses")
     ap.add_argument("--read-h04", type=Path, default=RESULTS / "t13/read/h04")
-    ap.add_argument("--poses-h04", type=Path, default=DATA / "n04/poses/gen/fov90")
+    ap.add_argument("--motion-h04", type=Path, default=DATA / "t13/motion/h04")
     ap.add_argument("--h04-clips", type=Path, default=RESULTS / "n04/clips.csv")
+    ap.add_argument("--crop-cause", type=Path, default=RESULTS / "t13/crop_cause.json")
     ap.add_argument("--h04-paths", type=Path, default=RESULTS / "h04/paths/paths.npz")
     args = ap.parse_args(argv)
     if args.out.exists():
@@ -436,7 +507,7 @@ def main(argv: list[str] | None = None) -> int:
     rule = yaml.safe_load(args.rule.read_text())
     sizes = tuple(float(s) for s in rule["errors"]["sizes_deg"])
     dev_read_jobs = json.loads((args.jobs_dir / "dev_read.json").read_text())
-    h04_jobs = json.loads((args.jobs_dir / "h04_read.json").read_text())
+    h04_jobs = json.loads((args.jobs_dir / "h04_zero.json").read_text())
     paths_npz = np.load(args.paths)
     full_rows = [r for r in csv.DictReader(open(args.full_clips))
                  if r["model"] in ("solarwm", "sana")]
@@ -446,10 +517,16 @@ def main(argv: list[str] | None = None) -> int:
     tool = tool_check(rows)
     zero_correct = [r for r in rows if r["correct"] and r["kind"] == "zero"]
     chosen, options = reader_input_choice(zero_correct)
+    if chosen != "whole":
+        raise AssertionError(
+            f"amendment 1 fixes the reader input to whole, but the smallest "
+            f"standard deviation over zero-size correct flights chose {chosen!r}: {options}")
     reader_choice = {"chosen": chosen, "n_zero_correct_clips": len(zero_correct),
-                     "options": options}
+                     "options": options, "fixed_by": "amendment_1"}
     dec_by_check = lopo_decisions(rows, chosen)
     final_limits = fit_limits(zero_correct, chosen)
+    s0_orig = s0_untouched(rows, final_limits)
+    crop_cause = load_crop_cause(args.crop_cause)
 
     groups = collect_groups(rows, dec_by_check, sizes)
     chk_rows = checks_rows(groups, sizes)
@@ -468,11 +545,12 @@ def main(argv: list[str] | None = None) -> int:
                 ex[kind] = "0/0"
         extras_summary[check] = ex
 
-    h04_rows = build_h04(h04_jobs, args.read_h04, args.poses_h04,
+    h04_rows = build_h04(h04_jobs, args.read_h04, args.motion_h04,
                          args.h04_clips, args.h04_paths)
     h04 = h04_summary(h04_rows, final_limits)
     h04_out = {"n_clips": len(h04_rows),
                "n_paths": len({r["path"] for r in h04_rows}),
+               "level": "zero_0",
                "limits_note": "limits refitted on all development paths",
                **h04}
     choice = choose(rows, dec_by_check, final_limits, h04, chosen, sizes)
@@ -486,7 +564,8 @@ def main(argv: list[str] | None = None) -> int:
     _write_json(args.out / "choice.json", choice)
     args.report.parent.mkdir(parents=True, exist_ok=True)
     args.report.write_text(render_report(rows, tool, reader_choice, h04,
-                                         choice, groups, extras_summary, sizes))
+                                         choice, groups, extras_summary, s0_orig,
+                                         crop_cause, sizes))
     print("wrote", args.out, "and", args.report)
     print("winner", choice["winner"], "smallest error",
           choice["winner_smallest_error_deg"], "tool pass", tool["pass"])
