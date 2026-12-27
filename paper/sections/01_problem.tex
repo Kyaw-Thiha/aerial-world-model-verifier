@@ -2,28 +2,27 @@
 \label{sec:problem}
 
 A path-conditioned aerial world model generates a video from a commanded camera
-trajectory~\cite{anwm2025,airScape2025,aeroWorld2026}. The
-usual questions about such a model are whether the camera motion follows the command and whether
-the frames look plausible. Neither question asks whether the camera's tilt relative to gravity
-fits the acceleration that the motion demands. A generated flight can follow the commanded path,
-look sharp and stay level while the commanded acceleration requires it to bank; a trajectory
-score that compares camera positions or poses with the command can still accept it.
+trajectory~\cite{anwm2025,airScape2025,aeroWorld2026}. Usual questions are whether the camera
+motion follows the command and whether frames look plausible. Neither asks whether the camera's
+tilt relative to gravity fits the acceleration the motion demands: a generated flight can follow
+the command, look sharp and stay level while the commanded acceleration requires it to bank, and
+a pose score can still accept it.
 
-Our question is therefore narrow: does the tilt shown in a generated flight fit the motion the
-flight was asked to fly? We measure tilt as the direction of the thrust axis in the yaw-aligned
-camera frame, with pitch and roll together. We do not claim that aerial world models break
-physics. We ask whether a physics-derived quantity can be measured on their output, with stated
-limits.
+Our question is narrow: does the shown tilt fit the motion the flight was asked to fly? We
+measure tilt as the direction of the thrust axis in the yaw-aligned camera frame, with pitch and
+roll together, and ask whether this physics-derived quantity can be measured on generated output,
+with stated limits. We do not claim that models break physics.
 
-\OPEN{The check separates right from wrong tilt on flights with known answers, where
-command-following scores do not. On held-out simulated clips it accepted all 12 testable correct
-flights and caught all 5 with the tilt removed. On clean paths two video models tilted the
-right way, so how often models make this mistake is open.}
+\OPEN{The check detects missing tilt, mirrored tilt and large tilt errors in generated flights.
+On single clips, small errors are caught reliably only in gentle flights: it catches 80\% of
+errors of 3.5 degrees or more in gentle flights and 9 degrees or more in medium flights, 6 of 10
+at 10 degrees in steep flights, and wrongly rejects 6 of 36 correct flights (17\%). How often
+models make this mistake without being told remains open.}
 
 Figure~\ref{fig:stills} shows one path (\texttt{s\_10}) in the three arms of the known-answer
-set (H04). The
-evidence has three parts: this known-answer set, a single run on held-out simulated clips, and a
-clean test on two generators (Section~\ref{sec:generators}).
+set (H04). The evidence has four parts: the exact re-tilt test on new real pictures and paths
+(Section~\ref{sec:sensitivity}), the known-answer set, an earlier separate run on held-out
+simulated clips, and a clean test on two generators (Section~\ref{sec:generators}).
 
 \begin{figure*}[t]
 \centering

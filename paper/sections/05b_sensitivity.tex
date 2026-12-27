@@ -1,0 +1,207 @@
+\section{How small a tilt error can the check see?}
+\label{sec:sensitivity}
+
+This section is the main result. The \emph{required tilt} is the peak over the clip of the tilt
+the path needs, in degrees (gentle 5 to 10, medium 10 to 20, steep 20 to 30). The \emph{tilt
+error} is the largest angle over the clip between the tilt shown and the tilt required, in
+degrees. Every table here has required tilt as rows and tilt error as columns.
+
+\paragraph{Exact re-tilt of finished clips.}
+We re-tilt every frame of a generated clip by an exact angle: 0, 1, 2, 3, 5, 7.5 or 10 degrees
+at the peak. A pure camera rotation about its centre maps image rays without depth, so it can be
+applied to a finished video (\texttt{experiments/t13\_retilt.py},
+\texttt{src/depicted/retilt.py}). Too little tilt scales the required tilt down so the peak error
+is $E$ degrees; too much scales it up; the two alternate by path. Every size, including zero,
+goes through the same blur, warp and centred crop, so the check cannot find the edit rather than
+the tilt. The exactness assumes the picture's focal length: 432\,px at 864$\times$480 for SolarWM
+and 640\,px at 1280$\times$704 for SANA-WM, both a 90-degree view. Every judged clip is first cut
+to its middle part (704$\times$240 or 1088$\times$336) before it is read or scored.
+
+\paragraph{Pictures and paths.}
+The test uses 8 new places: real drone photographs cut from open-licence 360-degree panoramas on
+Wikimedia Commons into level 90-degree views, plus 3 development places sorted out before
+generation. The 24 new paths are 8 gentle, 8 medium and 8 steep, mixing arcs, S-turns, slaloms,
+braking and climbing turns, with peaks and speeds not used in T12; each test picture has one path
+per level. The H04 known-answer set used three ANWM Unreal city frames and three Blender
+renders, one prompt about a sunlit city, and edge-padded pictures with stretched edges; tonight's real drone photographs replace them.
+
+\paragraph{The frozen check S3.}
+Camera motion (fast changes) and the tilt reader (slow drift) are combined into one series. The
+reader lean $R_t$ is read on the whole picture (short side 224\,px) at the picture's focal length,
+and the camera-motion lean $C_t$ is obtained at the same focal length. With a Gaussian smoothing
+$G_\sigma$ of $\sigma = 1.0$\,s (16 frames, reflected edges),
+\begin{equation}
+  S_t = C_t + (G_\sigma * (R - C))_t .
+  \label{eq:s3-series}
+\end{equation}
+The gain from Eq.~\eqref{eq:tilt-gain} between $S$ and the required lean is accepted when it lies
+in $0.810 \pm 0.260$, that is 0.550 to 1.071. Checks S1 to S5 and this limit were fitted on
+39 correct development clips from T12 only; S0 keeps its fixed 0.5 to 1.5 limits. T12 has no
+gentle flight (required tilt 15 to 28 degrees), so the gentle limit is an extrapolation. There S3 caught 31 of 39 (79\%) errors
+of 10 degrees and rejected 2 of 39 (5\%) correct flights; no check reached 80\% at 10 degrees, so
+the expected claim was ``large errors only''. The check was frozen before any test clip or picture
+was read and never changed. Today's rule S0 (reader gain on the centre crop, limits 0.5 to 1.5)
+is shown beside it.
+
+\begin{table*}[t]
+\centering
+\caption{Single-clip test: exact re-tilted errors on 36 correct flights (48 clips, 23 paths).
+Rows are required tilt; columns are tilt error at the peak. Cells are caught/total with 95\%
+path-bootstrap interval in percent; 0$^\circ$ is correct flights wrongly rejected. Last column:
+smallest error caught in 80\% of clips, read by straight lines. Check S3, limits frozen on
+development clips.}
+\label{tab:t13main}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lcccccccrr@{}}
+\toprule
+Required tilt & 0$^\circ$ & 1$^\circ$ & 2$^\circ$ & 3$^\circ$ & 5$^\circ$ & 7.5$^\circ$ & 10$^\circ$ &
+Wrong at 0$^\circ$ & Smallest 80\% \\
+\midrule
+gentle (5--10$^\circ$) & 2/15 (0--31) & 3/15 (6--38) & 7/15 (27--67) & 11/15 (47--94) &
+15/15 (100--100) & 12/12 (100--100) & 8/8 (100--100) & 2/15 (0--31) & 3.5 [2.5, 4.2] \\
+medium (10--20$^\circ$) & 3/11 (8--50) & 3/11 (7--56) & 2/11 (0--42) & 5/11 (11--83) &
+7/11 (33--92) & 7/11 (33--92) & 10/11 (75--100) & 3/11 (8--50) & 9.0 [2.9, 10.0] \\
+steep (20--30$^\circ$) & 1/10 (0--38) & 2/10 (0--56) & 2/10 (0--56) & 2/10 (0--56) &
+3/10 (8--62) & 5/10 (25--78) & 6/10 (27--91) & 1/10 (0--38) & over 10 \\
+all & 6/36 (6--29) & 8/36 (10--36) & 11/36 (16--46) & 18/36 (30--69) &
+25/36 (50--87) & 24/33 (55--90) & 24/29 (65--97) & 6/36 (6--29) & 9.3 [4.3, 10.0] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_t13_sensitivity.pdf}
+\caption{Share caught against tilt error for each required-tilt band (dashed: all clips),
+from \texttt{results/t13/test/summary.json}; size 0 is wrong rejections; dotted line 80\%.}
+\label{fig:t13sens}
+\end{figure}
+
+\paragraph{What the single-clip test shows.}
+In gentle flights the check catches 80\% of errors of 3.5 degrees or more [2.5, 4.2]; in medium
+flights of 9.0 degrees or more [2.9, 10.0]. In steep flights it catches 6 of 10 errors of
+10 degrees, so it does not reach 80\%; over all clips the smallest error is 9.3 degrees [4.3,
+10.0]. Even when the limit is fitted on these clips so that only 1 of 36 correct flights is
+rejected, S3 catches 15 of 36 at 5 degrees and 17 of 29 at 10 degrees, still below 80\%
+(Table~\ref{tab:t13equal}). It wrongly rejects 6 of 36 correct flights (17\%), not the 5\% aimed
+for. All 6 are
+SolarWM clips and all are on the high side (gain 1.11 to 1.38, upper limit 1.071). The limits
+were learned on simulated pictures, where the reader under-reads tilt (median reader gain for
+SolarWM at zero error 0.74); on real pictures it reads 0.96, so the band centre (0.810) is too
+low. The same shift makes over-tilt easy (3.0 degrees) and under-tilt hard (not reached at
+10 degrees). This is post hoc; nothing was refitted. Wrong rejections come from 5 of the 8 test
+pictures, and the reader's own uncertainty does not predict them (rank correlation $-0.01$
+[$-0.27$, $0.23$]). A correct command does not prove the video tilts correctly, so a wrong
+rejection can be the model's own mistake; both measurements are ours and we cannot separate
+them.
+
+By model, SANA-WM reaches 80\% in gentle flights at 3.6 degrees [1.9, 4.3], in medium at 8.0
+[3.4, 9.3] and over all levels at 5.6 [4.1, 9.1], with 0 of 14 correct flights wrongly rejected.
+SolarWM reaches it in gentle at 3.4 [2.4, 4.4] and in medium at 9.5 [0.0, 9.8], but not in steep
+or over all levels (14 of 18 caught at 10 degrees); it wrongly rejects 6 of 22 correct flights.
+The models differ by more than 3 degrees, so we give X for each and no single number. Over all 48
+eligible clips (12 more failed the heading check: 10 SANA-WM, 2 SolarWM), 14 of 48 are rejected
+at size 0. Today's rule S0 catches 19 of 29 clips at 10 degrees against 24 of 29 for S3 and
+rejects 3 of 36 correct flights against 6 of 36; S0 reaches 80\% only in gentle flights (5.0
+degrees [4.4, 6.2]). S3 and S0 are not a clean win over each other.
+
+A second SolarWM seed (43) gives stable levels: smallest error 4.2 degrees in gentle (seed 42:
+3.4), 8.7 in medium (9.5) and over 10 in steep; 8 of 21 correct flights are wrongly rejected
+(seed 42: 6 of 22), 7 on the high side. The eighth, \texttt{s7}, is a nearly still picture
+(moving-frame share exactly 0.25 where the rule needs under 0.25): the model did not fly, so this is not a
+tilt mistake, but it counts as wrongly rejected under the fixed rule. Lead, no claim: two
+SolarWM paths read too much tilt by both methods in both seeds, \texttt{m1} (reader 1.40/1.36,
+camera 1.14/1.31) and \texttt{s2} (reader 1.27/1.39, camera 1.17/1.32), so some high-side
+rejections may be real model errors, and the reader's own reading also moved on real pictures.
+
+\paragraph{Too little and too much.}
+Too much tilt is easier to catch: over all clips 15 of 15 are caught at 10 degrees and the
+smallest error is 3.0 degrees [2.3, 7.8]; too little never reaches 80\% over all clips (9 of 14
+caught at 10 degrees).
+
+\paragraph{Groups of clips: a separate question.}
+Table~\ref{tab:t13groups} judges a set of clips together, not one clip, and is not a substitute
+for Table~\ref{tab:t13main}; here the direction of the error is known (the table uses signed
+deviation), unlike in Table~\ref{tab:t13main}. With 10 paths of one model the smallest shared error is 2.8 degrees
+for SolarWM-5B and 0.9 for SANA-WM; both together give 1.8. This needs known-correct flights of
+the same model as a reference and an error in the same direction in every clip; it says nothing
+about a single clip.
+
+\begin{table}[t]
+\centering
+\caption{Groups of clips: smallest shared tilt error caught in 80\% of draws (degrees); 2,000
+draws resampling 5, 10 or 20 paths, seed 1; 5\% of size-0 draws caught by construction.}
+\label{tab:t13groups}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Subset & 5 paths & 10 paths & 20 paths \\
+\midrule
+both & 2.6 & 1.8 & 1.2 \\
+SolarWM-5B & 4.4 & 2.8 & 1.9 \\
+SANA-WM & 1.3 & 0.9 & 0.8 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Commanded errors.}
+Table~\ref{tab:t13B} asks the models for known errors on 12 medium and steep paths for SolarWM-5B
+(58 clips; mirrored only on the 10 paths that need at least 5 degrees of roll) and 8 paths for
+SANA-WM (23 clips: none, mirrored and half). No tilt is caught in 20 of 20 clips and mirrored tilt
+in 15 of 17 (88\%; SolarWM 8 of 10, SANA-WM 7 of 7). Together that is 35 of 37 (95\%), so the
+known-answer rule holds for the two arms together, but mirrored alone is just under 90\%. Both
+mirrored misses are SolarWM clips (\texttt{m1}, \texttt{m2}) whose paths need only about
+8 degrees of roll; forward tilt, unchanged by mirroring, keeps the gain up. Half the tilt is
+caught in 4 of 12 SolarWM clips and 8 of 8 SANA-WM; 1.5 times in 10 of 12 SolarWM; 5 degrees too
+little in 3 of 12. Of the 21 misses in the error arms, 17 show the commanded change (real misses)
+and 4 do not (the model ignored the command, counted apart).
+
+\begin{table}[t]
+\centering
+\caption{Commanded errors against required tilt on 12 medium and steep paths (SolarWM-5B) and 8
+paths (SANA-WM). Caught/total for S3 and S0; median change against the clip's own correct clip by
+camera motion and by the reader (share showing change in brackets). Missed clips split by whether
+camera motion shows the change: shown (real miss) / ignored (command ignored).}
+\label{tab:t13B}
+\scriptsize
+\setlength{\tabcolsep}{1.5pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Arm & Model & S3 & S0 & Cam.\ change & Reader change & Shown & Ignored \\
+\midrule
+none & SolarWM & 12/12 & 12/12 & 1.06 (83\%) & 0.98 (92\%) & 0 & 0 \\
+none & SANA-WM & 8/8 & 8/8 & 0.56 (62\%) & 0.80 (62\%) & 0 & 0 \\
+mirrored & SolarWM & 8/10 & 8/10 & 0.73 (60\%) & 0.29 (40\%) & 2 & 0 \\
+mirrored & SANA-WM & 7/7 & 6/7 & 0.62 (71\%) & 0.39 (29\%) & 0 & 0 \\
+half & SolarWM & 4/12 & 2/12 & 0.93 (75\%) & 0.87 (75\%) & 7 & 1 \\
+half & SANA-WM & 8/8 & 7/8 & 0.46 (50\%) & 0.86 (88\%) & 0 & 0 \\
+1.5$\times$ & SolarWM & 10/12 & 6/12 & 0.54 (50\%) & 0.41 (50\%) & 0 & 2 \\
+5$^\circ$ low & SolarWM & 3/12 & 3/12 & 1.25 (83\%) & 1.17 (92\%) & 8 & 1 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Real flights.}
+We also scored 8 windows from 6 UZH-FPV forward flights (4 medium, 4 steep; no gentle window),
+re-tilted to 0, 2, 5 and 10 degrees. Real flights do not start level, so the measured truth
+attitude of the first frame was given to camera motion. S3 wrongly rejected 1 of 8 at size 0 and
+caught 6 of 8 at 10 degrees (4 of 4 too little, 2 of 4 too much; 2 and 3 of 8 at 2 and 5). It did
+not reach 80\%; the measured flight attitude itself gives median gain 0.944. Only 8 windows:
+counts only, no claim.
+
+\paragraph{Existing scores on the same clips.}
+On the same 36 correct flights (242 re-tilted versions), no existing Task 5 camera-path score
+(rotation error against the command; camera-path AUC@30, defined in Section~\ref{sec:metrics}) or
+picture-quality score (MUSIQ) reaches 80\% at any error up to 10 degrees
+(Table~\ref{tab:t13equal}). Under development-fit limits, rotation error against the command
+rejects 5 of 36 correct clips at size 0 (14\% [3, 26]) and catches 6 of 29 at 10 degrees (21\%
+[6, 39]); AUC@30 catches 6 of 29; MUSIQ catches 16 of 29 but also rejects 19 of 36 correct flights at size 0, so it is useless there. With a limit fitted on the test's own
+zero-size clips (most generous), rotation error catches 5 of 29 at 10 degrees (17\% [4, 32]) and
+AUC@30 6 of 29; MUSIQ catches 0 of 29. Even on this equal footing the check does not reach 80\% at
+10 degrees over all levels.
+
+\paragraph{Errors the check does not see.}
+The gain removes each axis's mean, so a constant tilt offset cancels. In development S3 caught 0
+of 6 clips with a constant 5 degree pitch offset, 0 of 6 with a constant 5 degree roll offset, and
+0 of 6 clips whose tilt was delayed by 0.25\,s (4 frames).

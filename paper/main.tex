@@ -15,18 +15,20 @@
 \maketitle
 
 \begin{abstract}
-A drone must tilt to turn, speed up or brake. Videos made by aerial world models are judged on
-whether they follow the commanded path and look sharp, but not on whether the camera tilts as the
-motion requires. We define a tilt gain: the share of the required tilt that a video shows. On
-generated flights with known answers, the gain separates correct flights from level ones and
-from ones that roll the wrong way, while scores that compare the camera with its command stay
-near chance. We fixed an accept band on development clips and applied it once to 100 held-out
-simulated clips, of which 28 need enough tilt to be tested. It accepted all 12 correct flights
-and rejected all 5 with the tilt removed; the group with mirrored roll was too small to judge. On
-25 clean paths, two video models tilted the right way, and the check found no mistake that a
-model made by itself. How often models make such mistakes is therefore open. We also show that a
-wrong assumption about the model's camera can look like missing tilt. The check separates right
-from wrong tilt; it does not measure how much a model tilts.
+A drone must tilt to turn or brake. Aerial world models are judged on path following and
+sharpness, not on whether the camera tilts as motion requires. We define a tilt gain: the share
+of required tilt a video shows. A check combining a tilt reader and camera motion is frozen on
+development clips and tested on 48 generated clips from two models (eight real photographs, 24
+paths). Known errors come from re-tilting finished clips by an exact camera rotation. On 36
+correct flights it wrongly rejects 6 (17\%). It catches 80\% of 3.5-degree and larger errors in
+gentle flights and 9-degree and larger in medium; in steep flights it catches 6 of 10 at 10
+degrees and does not reach 80\%. With 5\% wrong rejections it still misses the 80\% mark at 10
+degrees over all levels. It detects no tilt in 20 of 20 commanded clips and mirrored tilt in 15
+of 17; on single clips only gentle flights catch small errors reliably. SANA-WM reaches 80\% at
+5.6 degrees over all levels, SolarWM not at 10. A correct command can hide a tilt mistake.
+Constant tilt offset and 0.25 second delay are not detected. An earlier version (the
+reader alone) accepted 12 of 12 correct held-out simulated flights and caught 5 of 5 with tilt
+removed.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -37,6 +39,7 @@ aerial world models, camera tilt, quadrotor physics, evaluation, tilt gain
 \input{sections/02_why_path}
 \input{sections/03_score}
 \input{sections/04_reader_second_method}
+\input{sections/05b_sensitivity}
 \input{sections/05_generators}
 \input{sections/06_existing_metrics}
 \input{sections/07_limits}

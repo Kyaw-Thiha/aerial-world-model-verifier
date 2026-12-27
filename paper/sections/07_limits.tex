@@ -2,40 +2,41 @@
 \label{sec:limits}
 
 \begin{itemize}
-\item \textbf{No mistake by a model itself was confirmed.} The check catches wrong tilt that we
-  made on purpose. On the 25 clean paths it found no such mistake by either model, and the one
-  development lead, \texttt{s\_20}, was not confirmed. How often video models make this mistake
-  is open.
+\item \textbf{No mistake by a model itself was confirmed.} The check catches wrong tilt we made
+  on purpose; on 25 clean paths it found none, and the \texttt{s\_20} lead was not confirmed. A
+  correct command does not prove the video tilts correctly, so a wrong rejection can be the
+  model's own mistake.
 
-\item \textbf{Known answers come from one generator.} The known-answer set (H04) was made with
-  SolarWM-5B only, and with a picture that does not match the camera this model assumes. Changing
-  the assumed focal length barely moves its result (Section~\ref{sec:generators}), but a set made
-  with a matching picture, and one from a second generator, would be stronger evidence.
+\item \textbf{Known answers come from one generator.} H04 used SolarWM-5B only, with ANWM Unreal
+  city frames, Blender renders, one sunlit-city prompt and stretched edges. The re-tilt test uses
+  real photographs and two generators, but SANA-WM has commanded errors only up to half tilt.
 
 \item \textbf{The held-out groups are small.} Only 28 of the 100 clips need enough tilt to be
-  tested, and only 3 mirrored clips remain. The same clips were also scored once in November
-  with an earlier version of the score.
+  tested: 12 correct, 5 tilt removed, 4 mirrored (one left out by rule), 5 scaled and 2 partial.
+  The same clips were also scored once in November with an earlier version of the score.
 
 \item \textbf{A low gain has more than one cause.} It can mean wrong tilt, a path that was not
   flown, or a still picture. The gain must be read together with a test that the camera followed
   the turn.
 
 \item \textbf{The focal length matters.} A wrong assumption about the camera can look like
-  missing tilt. The focal length that the model assumes must be known and must match its input
-  picture.
+  missing tilt, and the exact re-tilt also assumes the picture's focal length. Every judged clip
+  is first cut to its middle part (Section~\ref{sec:sensitivity}), so nothing is compared across
+  two views.
 
-\item \textbf{The check does not measure amounts.} The accepted band is wide, and most
-  development clips with half or one and a half times the right tilt pass it. The reader is also
-  imperfect: on level first frames of \texttt{s\_20} it reports about 41 degrees of pitch.
+\item \textbf{The check is not a precise amount measurement.} On single clips small errors are
+  caught reliably only in gentle flights; steep flights do not reach 80\% at 10 degrees, and 6 of
+  36 correct flights (17\%) are wrongly rejected. A constant tilt offset (0 of 6 in development)
+  and a 0.25\,s delay (0 of 6) are not detected. On level first frames of \texttt{s\_20} the
+  reader reports about 41 degrees of pitch.
 
 \item \textbf{The two methods agree for one model only.} They agree for SolarWM-5B on the clean
-  paths and narrowly miss the limit for SANA-WM. Both methods take the required tilt from the
-  commanded path, and camera motion also assumes a level start.
+  paths and narrowly miss for SANA-WM; both take required tilt from the command, and camera
+  motion assumes a level start.
 
-\item \textbf{Tilt that the path does not need is ignored.} The gain only counts tilt along the
-  required direction (Section~\ref{sec:metrics}).
+\item \textbf{Tilt the path does not need is ignored} (Section~\ref{sec:metrics}).
 
 \item \textbf{Earlier errors.} An earlier score averaged pitch and roll equally and gave false
-  results. An earlier hover-start clip set was made from commands with a sudden half turn. No
-  number from either is used here. ANWM is not tested, because its stored clips are black.
+  results; an earlier clip set used commands with a sudden half turn. No number from either is
+  used here. ANWM is not tested because its stored clips are black.
 \end{itemize}

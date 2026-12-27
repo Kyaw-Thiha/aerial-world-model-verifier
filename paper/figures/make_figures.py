@@ -2,6 +2,7 @@
 Usage: pixi run python paper/figures/make_figures.py
 """
 import csv
+import json
 from pathlib import Path
 import numpy as np
 import matplotlib
@@ -151,6 +152,32 @@ def fig_t5_h04():
     plt.close(fig)
 
 
+def fig_t13_sensitivity():
+    main = json.loads((ROOT / "results/t13/test/summary.json").read_text())["A"]["main"]
+    fig, ax = plt.subplots(figsize=(3.4, 1.95))
+    styles = [("gentle", "Gentle (5-10 deg)", "#2ca02c", "-"),
+              ("medium", "Medium (10-20 deg)", "#ff7f0e", "-"),
+              ("steep", "Steep (20-30 deg)", "#d62728", "-"),
+              ("all", "All", "black", "--")]
+    for key, label, color, ls in styles:
+        cells = main[key]["cells"]
+        x = [c["size"] for c in cells]
+        y = [c["share"] for c in cells]
+        ax.plot(x, y, color=color, ls=ls, marker="o", ms=3, lw=1.1, label=label)
+    ax.axhline(0.8, color="0.5", lw=0.6, ls=":")
+    ax.set_xlim(-0.4, 10.4)
+    ax.set_ylim(-0.03, 1.03)
+    ax.set_xlabel("Tilt error at the peak (degrees)")
+    ax.set_ylabel("Share of clips caught")
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.legend(loc="lower center", ncol=2, fontsize=6.2, frameon=False,
+               handlelength=1.6, columnspacing=1.0, bbox_to_anchor=(0.5, -0.02))
+    fig.tight_layout(rect=(0, 0.17, 1, 1))
+    fig.savefig(OUT / "fig_t13_sensitivity.pdf")
+    plt.close(fig)
+
+
 fig_h04_arms()
 fig_t12_agreement()
 fig_t5_h04()
+fig_t13_sensitivity()

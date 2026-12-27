@@ -2,10 +2,10 @@
 \label{sec:metrics}
 
 A reviewer will ask why an existing trajectory or visual-quality score is not enough. Those
-scores answer different questions. Camera-pose adherence compares the recovered camera
-trajectory with the commanded one, and visual-quality scores judge appearance; neither asks
-whether the direction of gravity relative to acceleration is right. A camera that follows the
-commanded positions while remaining level still has a small trajectory error and can look sharp.
+scores answer different questions: camera-pose adherence compares the recovered trajectory with
+the command and visual-quality scores judge appearance; neither asks whether the gravity
+direction relative to acceleration is right. A level camera that follows the commanded positions
+still has a small trajectory error and can look sharp.
 
 The closest published works measure adjacent quantities but not this relation. VehDyn
 \cite{vehDyn2026} compares recovered vehicle roll, pitch and planar acceleration with
@@ -22,30 +22,22 @@ physics, action following or geometric consistency without this check
 A search through December 2026 found no published check of drone tilt against path acceleration.
 
 \paragraph{Baseline comparison on H04.}
-Table~\ref{tab:t5auroc} and Fig.~\ref{fig:t5auroc} compare the gain with existing scores on the
+Table~\ref{tab:t5auroc} and Fig.~\ref{fig:t5auroc} compare the gain with existing scores on
 clean H04 known-answer clips at the primary 240\,px focal. Each arm has 72 clips over 20 paths
-(69 clips over 19 paths for the roll rows); AUROC (area under the receiver operating
-characteristic curve; 0.5 is chance) is oriented so that higher means more likely
+(69 over 19 for roll rows); AUROC (0.5 is chance) is oriented so higher means more likely
 correct, with path-clustered bootstrap intervals (5,000 resamples, seed 1). Command-following
-scores do not separate the arms: rotation error against the commanded attitude gives AUROC 0.415
-[0.342, 0.488] for level and 0.405 [0.344, 0.457] for mirrored roll, and camera-path AUC@30
-gives 0.429 [0.357, 0.501] and 0.452 [0.399, 0.509]. The claim that existing metrics miss the
-defect therefore stands for command-following scores.
+scores do not separate the arms: rotation error against the command gives AUROC 0.415 [0.342,
+0.488] for level and 0.405 [0.344, 0.457] for mirrored roll, and camera-path AUC@30 gives 0.429
+[0.357, 0.501] and 0.452 [0.399, 0.509]. The claim that existing metrics miss the defect therefore
+stands for command-following scores.
 
-Comparing with the required attitude alone is not enough: the pre-registered rotation-error
-rival against the required attitude is also near chance, 0.547 [0.475, 0.630] for level and
-0.524 [0.461, 0.595] for mirrored roll. Separation appears only when the level-start offset is
-removed and the error is scaled by the required tilt (rows marked post hoc): at 240\,px the
-normalised reader error gives 0.757 [0.646, 0.867] and 0.772 [0.682, 0.866], and the normalised
-camera error gives 0.657 [0.560, 0.757] and 0.741 [0.661, 0.818]. These remain below the gain,
-whose reader row gives 0.994 [0.981, 1.000] and 0.988 [0.969, 1.000] and whose camera-motion
-row gives 1.000 [1.000, 1.000] and 0.997 [0.991, 1.000]. Every primary paired path-bootstrap
-difference between an existing score and the corresponding primary gain is negative with its
-95\% interval below zero. For example, rotation error against the command minus reader gain is
-$-0.580$ [$-0.653$, $-0.508$] for level and $-0.582$ [$-0.650$, $-0.520$] for mirrored roll;
-rotation error against the required attitude minus reader gain is $-0.447$ [$-0.519$, $-0.367$]
-and $-0.458$ [$-0.518$, $-0.389$]. Thus both the required-attitude comparison and the scoring
-matter, and the gain is the best of the ways tried on H04 at 240\,px.
+Rotation error against the required attitude is also near chance (0.547 and 0.524). Separation
+appears only after removing the level-start offset and scaling by required tilt (post hoc); the
+normalised errors (0.657 to 0.772) remain below the gain (0.988 to 1.000; Table~\ref{tab:t5auroc}).
+Every primary paired path-bootstrap difference between an existing score and the gain is negative
+with its interval below zero (for example rotation error against the command minus reader gain
+$-0.580$ [$-0.653$, $-0.508$] and $-0.582$ [$-0.650$, $-0.520$]). Both the required-attitude
+comparison and the scoring matter; the gain is best at 240\,px.
 
 \begin{table*}[t]
 \centering
@@ -79,48 +71,58 @@ are post hoc. Dotted line is AUROC 0.5.}
 \label{fig:t5auroc}
 \end{figure}
 
+\paragraph{Equal-footing comparison on the new test clips.}
+Table~\ref{tab:t13equal} compares existing scores on the same 36 correct test flights and 242
+re-tilted versions, each limit set on the test's own zero-size clips so at most 5\% are rejected
+(1 of 36). None reaches 80\% at 10 degrees over all levels: our check catches 17 of 29, rotation
+error 5 of 29, AUC@30 6 of 29 and MUSIQ 0 of 29.
+
+\begin{table}[t]
+\centering
+\caption{Existing scores on the same 36 correct test flights and 242 re-tilted versions, each
+limit set on the test's own zero-size clips so at most 5\% are rejected (descriptive; 1 of 36).
+Cells are wrong rejections at 0$^\circ$ and clips caught at 5$^\circ$ and 10$^\circ$.}
+\label{tab:t13equal}
+\footnotesize
+\begin{tabular}{lccc}
+\toprule
+Score & 0$^\circ$ wrong & 5$^\circ$ caught & 10$^\circ$ caught \\
+\midrule
+Our check S3 & 1/36 & 15/36 & 17/29 \\
+Rotation error vs command & 1/36 & 3/36 & 5/29 \\
+Camera-path AUC@30 & 1/36 & 2/36 & 6/29 \\
+MUSIQ (picture quality) & 1/36 & 0/36 & 0/29 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
 \paragraph{Why the scaled error tracks the gain, and where it differs.}
-Let $R$ and $S$ be the mean-removed required and shown lean, stacked over both axes and all
-frames, and let $d = S - R$. The gain is the projection $g = \langle R,S\rangle/\langle
-R,R\rangle$, and the scaled error is $E = \|d\|/\|R\|$. Then
+Let $R$ and $S$ be the mean-removed required and shown lean over both axes and all frames, $d=S-R$,
+the gain $g=\langle R,S\rangle/\langle R,R\rangle$ and the scaled error $E=\|d\|/\|R\|$. Then
 \begin{equation}
   E^2 = \frac{\|S-R\|^2}{\|R\|^2}
       = (1-g)^2 + \frac{\|S-gR\|^2}{\|R\|^2}.
   \label{eq:scaled-error}
 \end{equation}
-The first term is wrong size or sign of tilt along the required direction. The second is shown
-tilt in a direction the commanded path does not require. If the shown tilt lies along the
-required tilt ($S \approx gR$), $E = |1-g|$ and the two scores order clips alike. They differ
-when the camera shows extra tilt off the path: that component is orthogonal to $R$, so it leaves
-the gain unchanged, but it raises $E$. On the 72 eligible correct H04 clips at 240\,px, using
-reader leans, the median gain is 0.870, the median scaled error is 0.733 and the median $|1-g|$
-is 0.302; the median share of squared scaled error from the first term is 0.196, so about 0.804
-comes from shown tilt not explained by the path. This is why the scaled error still separates
-level from correct clips through its first term, but ranks noisy correct clips worse than the
-gain does: the gain ignores tilt off the path by construction. The scaled-error rows were tried
-after seeing the other results and are post hoc, not pre-registered.
+The first term is wrong size or sign along the required direction; the second is shown tilt in a
+direction the path does not require. If $S\approx gR$, $E=|1-g|$. Extra tilt off the path leaves
+$g$ unchanged but raises $E$; on the 72 eligible correct H04 clips at 240\,px with reader leans,
+the median share of squared $E$ from the first term is 0.196, so about 0.804 comes from tilt the
+path does not explain. These scaled-error rows were tried after the other results and are post
+hoc.
 
 \paragraph{Post hoc tilt-only rivals and 90-degree sensitivity.}
-The tilt-only rivals marked post hoc in Table~\ref{tab:t5auroc} remove yaw drift and the
-camera's level-start offset, and divide the offset-removed RMS lean error by the required lean
-spread (\texttt{results/t5/tilt\_only.csv}). At the 90$^\circ$ sensitivity focal,
-command-following scores fail more clearly: rotation error against the command falls to 0.192
-for level, below chance because it prefers the level clip that obeyed its command, and is 0.497
-for mirrored roll; AUC@30 is 0.238 and 0.474. Raw rotation error against the required attitude
-rises to 0.697 [0.586, 0.811] and 0.655 [0.578, 0.750], still near chance. Only after removing
-the offset and scaling by the required tilt does separation appear: the normalised camera
-tilt-only error at 90$^\circ$ reaches 0.910 [0.816, 0.986] for level and 0.921 [0.871, 0.966]
-for mirrored roll. The gain rows remain high (reader 0.994 and 0.988; camera 0.990 [0.969, 1.000]
-and 1.000 [1.000, 1.000] at 90$^\circ$). All 112 post hoc paired differences between a tilt-only
-row and the corresponding primary gain row are negative with intervals below zero (closest upper
-bound $-0.014$), and every primary paired difference remains negative at both focals. Both the
-required-attitude comparison and the scoring therefore matter, and the gain is the best of the
-ways tried; the tilt-only rows are post hoc.
+The post hoc tilt-only rivals remove yaw drift and the level-start offset, then divide the
+offset-removed RMS lean error by the required lean spread. At the 90$^\circ$ focal, rotation error
+against the command falls to 0.192 (level) and 0.497 (mirrored roll), and AUC@30 to 0.238 and
+0.474; raw required-attitude error is still near chance (0.697 and 0.655). After offset removal
+and scaling, the normalised camera error reaches 0.910 and 0.921; the gain stays 0.990 to 1.000.
+All 112 post hoc paired differences against the primary gain are negative with intervals below
+zero (closest upper bound $-0.014$). Thus both the required-attitude comparison and the scoring
+matter; the tilt-only rows are post hoc.
 
-On the earlier 25-path set, R2 reported that the trajectory-adherence baseline accepted 19 of 21
-measurable SolarWM/SANA clips, and that 16 of those 19 failed the tilt acceptance band under the
-old equal-weight score. Recounting from \texttt{results/x01/tilt\_gain.csv} joined to
-\texttt{results/r/r2\_clips.csv}, 8 of the 19 accepted measurable clips fail the corrected band
-(the join uses SANA-WM tag \texttt{full} and SolarWM-5B tag \texttt{d42}, both seed 42: 1
-SANA-WM, 7 SolarWM-5B; see \texttt{docs/ERRATA.md}). The direction of that disagreement must be
-read with the corrected score, not the old one.
+On the earlier 25-path set, the trajectory-adherence baseline accepted 19 of 21 measurable
+SolarWM/SANA clips, and 16 of those 19 failed the tilt band under the old equal-weight score.
+With the corrected score (\texttt{results/x01/tilt\_gain.csv} joined to
+\texttt{results/r/r2\_clips.csv}; tags \texttt{full}/\texttt{d42}, seed 42), 8 of the 19 fail the
+corrected band (1 SANA-WM, 7 SolarWM-5B; \texttt{docs/ERRATA.md}).
