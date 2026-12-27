@@ -103,9 +103,12 @@ limits:
     For each score, two one-sided limits are used. Missing zero-size values count as
     rejected when fitting a limit. Let n be the number of zero-size correct flights in the
     fit and allowed = floor(0.05 * n). For a higher-is-worse score, the limit is the
-    largest score threshold that rejects at most allowed flights (values strictly above
-    the limit are rejected). For a higher-is-better score, the limit is the smallest value
-    that rejects at most allowed flights (values strictly below the limit are rejected).
+    smallest upper threshold that rejects at most allowed flights (values strictly above
+    the limit are rejected). For a higher-is-better score, the limit is the largest lower
+    threshold that rejects at most allowed flights (values strictly below the limit are
+    rejected). The finite values are sorted and the threshold is the value at the
+    allowed boundary after missing values use up their part of allowed, as in
+    experiments/t13_score.py::_upper.
   a_fit_on_development: >
     Fit on the zero-size correct DEVELOPMENT flights: correct rows with kind zero (level
     zero_0) in results/t13/dev/versions.csv (T12 clips, data/t13/motion/dev level zero_0;
