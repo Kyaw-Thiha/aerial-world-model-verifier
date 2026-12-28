@@ -1,0 +1,63 @@
+{
+ "config": {
+  "variant": "c",
+  "alpha": 0.025,
+  "disagreement": "none",
+  "few_frames": false,
+  "hardly_moves": false
+ },
+ "fallback": false,
+ "limits": {
+  "variant": "c",
+  "alpha": 0.025,
+  "disagreement": "none",
+  "disagreement_limit": null,
+  "few_frames": false,
+  "hardly_moves": false,
+  "min_frames": 24,
+  "centres": {
+   "sana": 0.7864413987664952,
+   "solarwm": 0.9344483996202158
+  },
+  "width": 0.4599935577909562
+ },
+ "per_model": {
+  "sana": {
+   "centre": 0.7864413987664952,
+   "width": 0.4599935577909562
+  },
+  "solarwm": {
+   "centre": 0.9344483996202158,
+   "width": 0.4599935577909562
+  }
+ },
+ "final_fit": {
+  "clips": 95,
+  "paths": 48,
+  "per_model": {
+   "sana": {
+    "clips": 29,
+    "paths": 29
+   },
+   "solarwm": {
+    "clips": 66,
+    "paths": 47
+   }
+  }
+ },
+ "held_out": {
+  "n_correct": 95,
+  "rejected": 3,
+  "rejected_rate": 0.031578947368421054,
+  "unsure": 0,
+  "unsure_rate": 0.0,
+  "smallest_share": 66.69025894857681,
+  "smallest_size_deg": null,
+  "feasible": true
+ },
+ "old_check": {
+  "m": 0.8104684988368249,
+  "w": 0.2600507310152309,
+  "reader_input": "whole"
+ }
+}

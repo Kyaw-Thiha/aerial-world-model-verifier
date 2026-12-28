@@ -1,6 +1,7 @@
 """T14 check: S3 gain limits per model, unsure verdicts, held-out evaluation and tables.
 
-Implements configs/t14_check_prereg.yaml. The reusable functions work on row dicts in memory.
+Implements configs/t14_check_prereg.yaml with amendment 1 (still when mad_median < 1.0).
+The reusable functions work on row dicts in memory.
 """
 from __future__ import annotations
 
@@ -23,6 +24,8 @@ MIN_FRAMES = 24
 OLD_LIMITS = {"m": 0.8104684988368249, "w": 0.2600507310152309,
               "reader_input": "whole"}
 SUSPECT_PATHS = ("m1", "s2")
+NEAR_STILL_MAD = 1.0
+DEV_STILL_CACHE = ROOT / "results/t14/check_v2/still_mad.csv"
 
 
 def _num(value) -> float:
@@ -166,7 +169,9 @@ def usable_frames(row: dict) -> int:
 
 
 def verdict(row: dict, limits: dict, model: str) -> str:
-    """Return pass, fail or unsure for one version row under a fitted limits dict."""
+    """Return pass, fail, unsure or path not followed for one version row."""
+    if _truth(row.get("path_not_followed")) is True:
+        return "path not followed"
     gain = _num(row.get("s3_gain_whole"))
     if not math.isfinite(gain):
         return "unsure"
@@ -189,6 +194,8 @@ def verdict(row: dict, limits: dict, model: str) -> str:
 
 def old_verdict(row: dict) -> str:
     """Night 3 frozen S3 check; missing reading rejects at size 0 and misses at an error."""
+    if _truth(row.get("path_not_followed")) is True:
+        return "path not followed"
     gain = _num(row.get("s3_gain_whole"))
     if not math.isfinite(gain):
         return "fail" if is_zero(row) else "pass"
@@ -870,6 +877,76 @@ def _usable_frames(job: str, stem: str, frames: float,
     return int(np.sum(rmask[:n] & cmask[:n]))
 
 
+def _clip_video_for(job: str, model: str, tag: str, clip_id: str) -> Path:
+    root = ROOT / ("data/t12/clips" if job == "dev" else "data/t13/clips")
+    return root / model / tag / clip_id / "clip.mp4"
+
+
+def _mad_median_map(rows: list[dict], cache_path: Path | None = DEV_STILL_CACHE) -> dict:
+    """Median frame change per clip from cw-own's table, the cache, or the clip videos."""
+    out: dict[tuple, float] = {}
+    for cand in (ROOT / "results/t14/own_path/clips.csv",
+                 ROOT / "results/t14/own_path/run1/clips.csv"):
+        if not cand.exists():
+            continue
+        with open(cand, newline="") as f:
+            for raw in csv.DictReader(f):
+                m = _num(raw.get("mad_median"))
+                if math.isfinite(m):
+                    out[(str(raw.get("job")), str(raw.get("model")),
+                         str(raw.get("tag")), str(raw.get("clip")))] = m
+        break
+    if cache_path is not None and cache_path.exists():
+        with open(cache_path, newline="") as f:
+            for raw in csv.DictReader(f):
+                m = _num(raw.get("mad_median"))
+                if math.isfinite(m):
+                    out.setdefault((str(raw.get("job")), str(raw.get("model")),
+                                    str(raw.get("tag")), str(raw.get("clip_id"))), m)
+    missing: dict[tuple, str] = {}
+    for r in rows:
+        key = (str(r.get("job")), str(r.get("model")), str(r.get("tag")),
+               str(r.get("clip_id")))
+        if key in out or key in missing:
+            continue
+        video = _clip_video_for(r["job"], r["model"], r["tag"], r["clip_id"])
+        if video.exists():
+            missing[key] = str(video)
+    if missing:
+        from experiments.t10_own_mistakes import motion_for_paths
+
+        got = motion_for_paths(list(missing.values()))
+        for key, path in missing.items():
+            m = _num((got.get(path) or {}).get("mad_median"))
+            if math.isfinite(m):
+                out[key] = m
+    return out
+
+
+def apply_amendment1(rows: list[dict], mad_map: dict) -> list[dict]:
+    """Apply amendment 1: still when mad_median < 1.0; still or heading over 15 deg is path not followed."""
+    for r in rows:
+        key = (str(r.get("job")), str(r.get("model")), str(r.get("tag")),
+               str(r.get("clip_id")))
+        mad = _num(mad_map.get(key))
+        r["night3_still"] = _truth(r.get("still"))
+        r["mad_median"] = mad
+        still = bool(math.isfinite(mad) and mad < NEAR_STILL_MAD)
+        if not math.isfinite(mad) and r["night3_still"] is True:
+            still = True
+        r["still"] = still
+        frames = _num(r.get("frames"))
+        spread = _num(r.get("spread_deg"))
+        base_ok = bool(frames >= MIN_FRAMES and math.isfinite(spread) and spread >= 2.0)
+        r["base_eligible"] = base_ok
+        r["eligible"] = bool(base_ok and not still)
+        heading = _num(r.get("heading_err_deg"))
+        heading_ok = bool(math.isfinite(heading) and heading <= 15.0)
+        r["correct"] = bool(r["eligible"] and heading_ok)
+        r["path_not_followed"] = bool(still or not heading_ok)
+    return rows
+
+
 def _load_dev_rows():
     specs = [
         ("dev", ROOT / "results/t13/dev/versions.csv", None, "t12"),
@@ -882,6 +959,7 @@ def _load_dev_rows():
     read_roots = {job: ROOT / f"results/t13/read/{job}" for job, *_ in specs}
     motion_roots = {job: ROOT / f"data/t13/motion/{job}" for job, *_ in specs}
     attach_usable_frames(rows, read_roots, motion_roots)
+    apply_amendment1(rows, _mad_median_map(rows))
     return rows
 
 
@@ -1206,14 +1284,25 @@ def _render_group_table(group_rows: list[dict], model: str,
 
 
 def render_dev_report(state: dict) -> str:
-    lines = ["# T14 check development results", "",
+    lines = ["# T14 check development results (run 2, amendment 1)", "",
              "All numbers use development clips only: job dev (T12), testA and testA43. "
-             "Correct flights are the night 3 definition. Rates below the main table use "
-             "left-out path decisions; intervals are 95% from 5000 path resamples (seed 1).", ""]
+             "Correct flights are the night 3 definition with amendment 1: a still picture is one "
+             "whose median frame change (mad_median) is below 1.0. Rates below the main table use "
+             "left-out path decisions; intervals are 95% from 5000 path resamples (seed 1).", "",
+             "Amendment 1: a clip with heading error over 15 degrees or a still picture gets the "
+             "outcome path not followed. It is not a correct flight and is never a wrong rejection "
+             "or a catch.", ""]
     c = state["counts"]
     lines += [f"Correct flights: {c['correct']} clips ({c['correct_solarwm']} solarwm, "
               f"{c['correct_sana']} sana). Eligible clips: {c['eligible']}. "
-              f"Correct fit clips: {c['fit_clips']} on {c['fit_paths']} paths.", ""]
+              f"Correct fit clips: {c['fit_clips']} on {c['fit_paths']} paths. "
+              f"Path not followed clips: {c.get('path_not_followed', 0)}.", ""]
+    if state.get("path_not_followed"):
+        lines += ["Clips with path not followed (heading error over 15 degrees or still):", ""]
+        for item in state["path_not_followed"]:
+            lines.append(f"- {item['model']} {item['path']} ({item['clip_id']}): "
+                         + "; ".join(item["reasons"]))
+        lines.append("")
     sc = state["selfcheck"]
     lines += ["## Old check on test A", "",
               f"Old S3 rejects {sc['zero_caught']} of {sc['zero_n']} correct flights at size 0 "
@@ -1351,6 +1440,36 @@ def _variant_summary(v: dict) -> dict:
 def run_dev(out_dir: Path, report_path: Path) -> dict:
     out_dir.mkdir(parents=True, exist_ok=True)
     rows = _load_dev_rows()
+    mad_rows = []
+    seen_mad = set()
+    for r in rows:
+        key = (r["job"], r["model"], r["tag"], r["clip_id"])
+        if key in seen_mad:
+            continue
+        seen_mad.add(key)
+        mad_rows.append({"job": r["job"], "model": r["model"], "tag": r["tag"],
+                         "clip_id": r["clip_id"], "mad_median": r.get("mad_median"),
+                         "night3_still": r.get("night3_still"), "still": r.get("still"),
+                         "path_not_followed": r.get("path_not_followed")})
+    _write_csv(out_dir / "still_mad.csv", mad_rows)
+    path_nf = {}
+    for r in rows:
+        if _truth(r.get("path_not_followed")) is not True:
+            continue
+        key = (r["model"], r["tag"], r["clip_id"])
+        if key in path_nf:
+            continue
+        reasons = []
+        if _truth(r.get("still")) is True:
+            reasons.append(f"still picture (mad_median {r.get('mad_median'):.2f} below 1.0)")
+        heading = _num(r.get("heading_err_deg"))
+        if not (math.isfinite(heading) and heading <= 15.0):
+            reasons.append("heading error unavailable" if not math.isfinite(heading)
+                           else f"heading error {heading:.1f} deg above 15 deg")
+        path_nf[key] = {"model": r["model"], "tag": r["tag"], "path": r["path"],
+                        "clip_id": r["clip_id"], "reasons": reasons}
+    path_not_followed = sorted(path_nf.values(),
+                               key=lambda x: (x["model"], x["path"], x["clip_id"]))
     rate_rows = [r for r in rows if is_rate(r)]
     correct = [r for r in rate_rows if is_correct(r)]
     test_a = [r for r in rate_rows if r.get("tag") == "testA" and is_correct(r)]
@@ -1473,9 +1592,10 @@ def run_dev(out_dir: Path, report_path: Path) -> dict:
                          if is_eligible(r)}),
         "fit_clips": len(fit_rows),
         "fit_paths": len({str(r.get("path")) for r in fit_rows}),
+        "path_not_followed": len(path_not_followed),
     }
     state = {
-        "counts": counts, "selfcheck": selfcheck, "share_check": share_check,
+        "counts": counts, "path_not_followed": path_not_followed, "selfcheck": selfcheck, "share_check": share_check,
         "config": config, "fallback": fallback, "limits": final_limits,
         "models": models,
         "per_model": {m: {"centre": centre_for(final_limits, m),
@@ -1493,8 +1613,8 @@ def run_dev(out_dir: Path, report_path: Path) -> dict:
 
 def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--out-dir", type=Path, default=ROOT / "results/t14/check")
-    ap.add_argument("--report", type=Path, default=ROOT / "reports/T14_check_dev.md")
+    ap.add_argument("--out-dir", type=Path, default=ROOT / "results/t14/check_v2")
+    ap.add_argument("--report", type=Path, default=ROOT / "reports/T14_check_dev_v2.md")
     return ap.parse_args(argv)
 
 
