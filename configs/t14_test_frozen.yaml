@@ -159,6 +159,14 @@ read_root:
 motion_root:
   A: data/t14/motion/testA
   B: data/t14/motion/testB
+audit_before_scoring:
+  date: '2026-12-28'
+  by: a second agent that had not seen the project compared rule and script on development and synthetic data; no test
+    clip had been scored
+  result: limits, centres, signs, sizes, shares, populations, resampling and refusals agree with the rule
+  fixed_after_it: part B lost its commanded-change numbers; second-seed rows leaked into the main tables; an empty class
+    crashed the report; the wording rules used another threshold. Path-not-followed clips are now out of the denominators.
+    The check and its limits did not change, and the rehearsal gives the same numbers.
 second_seed:
   tag: t14A43
   models:

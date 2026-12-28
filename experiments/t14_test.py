@@ -168,30 +168,49 @@ def _clip_file_for(rec: dict, cfg: dict, clip_root: Path | None = None) -> Path:
     return root / rec["model"] / rec["tag"] / rec["clip_id"] / "clip.mp4"
 
 
-def compute_mad_map(records: list[dict], cfg: dict, clip_root: Path | None = None) -> dict:
-    """Median frame change per clip; explicit mad_median wins, else the clip video."""
-    out: dict[tuple, float | None] = {}
+def compute_motion_map(records: list[dict], cfg: dict,
+                       clip_root: Path | None = None) -> dict:
+    """Image-motion numbers per clip: mad_median and moving_pair_fraction.
+
+    Explicit values in the record win; otherwise the clip video is measured.
+    """
+    out: dict[tuple, dict] = {}
     todo: dict[tuple, str] = {}
     for rec in records:
         key = (rec["model"], rec["tag"], rec["clip_id"])
         if key in out or key in todo:
             continue
         if rec.get("mad_median") is not None:
-            out[key] = _num(rec["mad_median"])
+            out[key] = {
+                "mad_median": _num(rec["mad_median"]) if rec["mad_median"] is not None else None,
+                "moving_pair_fraction": (None if rec.get("moving_pair_fraction") is None
+                                         else _num(rec["moving_pair_fraction"])),
+            }
             continue
         video = _clip_file_for(rec, cfg, clip_root)
         if video.exists():
             todo[key] = str(video)
         else:
-            out[key] = None
+            out[key] = {"mad_median": None, "moving_pair_fraction": None}
     if todo:
         from experiments.t10_own_mistakes import motion_for_paths
 
         got = motion_for_paths(list(todo.values()))
         for key, path in todo.items():
-            m = _num((got.get(path) or {}).get("mad_median"))
-            out[key] = m if math.isfinite(m) else None
+            m = got.get(path) or {}
+            mad = _num(m.get("mad_median"))
+            mov = _num(m.get("moving_pair_fraction"))
+            out[key] = {
+                "mad_median": mad if math.isfinite(mad) else None,
+                "moving_pair_fraction": mov if math.isfinite(mov) else None,
+            }
     return out
+
+
+def compute_mad_map(records: list[dict], cfg: dict, clip_root: Path | None = None) -> dict:
+    """Median frame change per clip as a plain number map (compatibility wrapper)."""
+    motion = compute_motion_map(records, cfg, clip_root)
+    return {k: v.get("mad_median") for k, v in motion.items()}
 
 
 def _read_version(read_root: Path | None, motion_root: Path | None, model: str,
@@ -250,8 +269,21 @@ def build_rows(records: list[dict], cfg: dict, part: str, path_arrays: dict,
         peak = float(np.nanmax(tilt)) if np.isfinite(tilt).any() else float("nan")
         tilt_group = path_level(arrays)
         key = (rec["model"], rec["tag"], rec["clip_id"])
-        mad = mad_map.get(key)
-        still = None if mad is None else bool(math.isfinite(_num(mad)) and _num(mad) < 1.0)
+        entry = mad_map.get(key)
+        if isinstance(entry, dict):
+            mad = entry.get("mad_median")
+            moving = entry.get("moving_pair_fraction")
+        else:
+            mad = entry
+            moving = None
+        mad_num = _num(mad)
+        still = None if mad is None else bool(math.isfinite(mad_num) and mad_num < 1.0)
+        moving_num = _num(moving)
+        if math.isfinite(moving_num):
+            night3_still = bool(math.isfinite(mad_num) and mad_num < 1.0
+                                and moving_num < 0.25)
+        else:
+            night3_still = still
         pose = orig_pose_for(rec, cfg, motion_root)
         heading, turn = heading_error(pose, arrays)
         rules = cfg["eligibility"]
@@ -259,6 +291,9 @@ def build_rows(records: list[dict], cfg: dict, part: str, path_arrays: dict,
         heading_over = bool(math.isfinite(heading) and heading > rules["max_heading_err_deg"])
         base_ok = bool(math.isfinite(frames) and frames >= rules["min_frames"]
                        and math.isfinite(spread) and spread >= rules["min_spread_deg"])
+        night3_heading_ok = bool(math.isfinite(heading)
+                                 and heading <= rules["max_heading_err_deg"])
+        night3_correct = bool(base_ok and night3_still is False and night3_heading_ok)
         if part == "B":
             eligible = True
             correct = True
@@ -270,8 +305,10 @@ def build_rows(records: list[dict], cfg: dict, part: str, path_arrays: dict,
             "part": part, "model": rec["model"], "tag": rec["tag"], "path": rec["path"],
             "picture": rec.get("picture", ""), "clip_id": rec["clip_id"],
             "arm": rec["arm"], "frames": frames, "spread_deg": spread,
-            "still": still, "mad_median": mad, "heading_err_deg": heading,
+            "still": still, "night3_still": night3_still, "mad_median": mad,
+            "moving_pair_fraction": moving, "heading_err_deg": heading,
             "commanded_turn_deg": turn, "eligible": eligible, "correct": correct,
+            "night3_correct": night3_correct,
             "path_not_followed": path_nf, "required_tilt_deg": peak,
             "tilt_group": tilt_group,
         }
@@ -324,9 +361,11 @@ def build_rows(records: list[dict], cfg: dict, part: str, path_arrays: dict,
                 "level": level, "size": float(size), "kind": kind, "arm": rec["arm"],
                 "required_tilt_deg": peak, "tilt_group": tilt_group,
                 "frames": frames, "spread_deg": spread, "still": still,
-                "mad_median": mad, "heading_err_deg": heading,
+                "night3_still": night3_still, "mad_median": mad,
+                "moving_pair_fraction": moving, "heading_err_deg": heading,
                 "commanded_turn_deg": turn, "base_eligible": base_ok,
-                "eligible": eligible, "correct": correct, "old_eligible": old_ok,
+                "eligible": eligible, "correct": correct,
+                "night3_correct": night3_correct, "old_eligible": old_ok,
                 "path_not_followed": path_nf, "realized_error_deg": realized,
                 "share_pct": share, "fps": fps, **stats, **delays,
                 "offset_roll_deg": ro, "offset_pitch_deg": po,
@@ -417,6 +456,14 @@ def _annotate_verdicts(row: dict, cfg: dict) -> None:
             row["note_late_verdict"] = "pass"
     else:
         row["note_late_verdict"] = "pass"
+
+
+def verdict_row(row: dict, cfg: dict) -> str:
+    """Full frozen verdict for one version row: pass, fail, unsure or path not followed."""
+    base = {"kind": "zero", "size": 0.0, "path_not_followed": False}
+    base.update(row)
+    _annotate_verdicts(base, cfg)
+    return base["new_verdict"]
 
 
 # ------------------------------------------------------------------ commanded errors
@@ -533,9 +580,15 @@ def _with_correct_copy(rows: list[dict]) -> list[dict]:
 def table_for(rows: list[dict], verdict_key: str, sizes: list[float],
               cfg: dict) -> dict:
     """Path-bootstrap table for one check and one subset of rate rows."""
-    rate = [r for r in rows if r.get("kind") in RATE_KINDS]
-    if not rate:
+    rate_all = [r for r in rows if r.get("kind") in RATE_KINDS]
+    if not rate_all:
         return {"empty": True, "sizes": sizes}
+    # Path-not-followed clips are counted apart, never in the denominator of caught.
+    rate = [r for r in rate_all if str(r.get(verdict_key, "pass")) != "path not followed"]
+    if not rate:
+        return {"empty": True, "sizes": sizes,
+                "path_not_followed": sum(1 for r in rate_all
+                                         if str(r.get(verdict_key)) == "path not followed")}
     verdicts = [str(r.get(verdict_key, "pass")) for r in rate]
     boot = bootstrap_metrics(_with_correct_copy(rate), verdicts,
                              cfg["bootstrap_draws"], cfg["seed"])
@@ -546,7 +599,7 @@ def table_for(rows: list[dict], verdict_key: str, sizes: list[float],
         n = c["n"] if c else 0
         caught = c["caught"] if c else 0
         unsure = c["unsure"] if c else 0
-        pnf = sum(1 for r in rate if r["kind"] in RATE_KINDS
+        pnf = sum(1 for r in rate_all if r["kind"] in RATE_KINDS
                   and abs(_num(r["size"]) - float(s)) < 1e-9
                   and r.get(verdict_key) == "path not followed")
         cells.append({"size": float(s), "n": n, "caught": caught, "unsure": unsure,
@@ -558,7 +611,7 @@ def table_for(rows: list[dict], verdict_key: str, sizes: list[float],
     bin_rows = []
     for cell in boot.get("by_share", []):
         lo_edge, hi_edge = cell["lo"], cell["hi"]
-        pnf = sum(1 for r in rate if r.get("kind") in RATE_KINDS
+        pnf = sum(1 for r in rate_all if r.get("kind") in RATE_KINDS
                   and math.isfinite(check_share_pct(r))
                   and lo_edge <= check_share_pct(r) < hi_edge
                   and r.get(verdict_key) == "path not followed")
@@ -572,9 +625,9 @@ def table_for(rows: list[dict], verdict_key: str, sizes: list[float],
         "zero": {"n": z.get("n", 0), "caught": z.get("caught", 0),
                  "unsure": z.get("unsure", 0), "rate": z.get("rate"),
                  "lo": z.get("lo"), "hi": z.get("hi"),
-                 "path_not_followed": sum(1 for r in rate if r["kind"] == "zero"
+                 "path_not_followed": sum(1 for r in rate_all if r["kind"] == "zero"
                                           and r.get(verdict_key) == "path not followed")},
-        "path_not_followed": sum(1 for r in rate
+        "path_not_followed": sum(1 for r in rate_all
                                  if r.get(verdict_key) == "path not followed"),
         "cells": cells, "by_share": bin_rows,
         "smallest_size": boot.get("smallest_size_deg", {}),
@@ -583,9 +636,10 @@ def table_for(rows: list[dict], verdict_key: str, sizes: list[float],
 
 
 def _rate_rows(rows: list[dict], correct: bool = True) -> list[dict]:
+    main = [r for r in rows if r.get("part", "A") == "A" and r.get("kind") in RATE_KINDS]
     if correct:
-        return [r for r in rows if r["kind"] in RATE_KINDS and r.get("correct") is True]
-    return [r for r in rows if r["kind"] in RATE_KINDS and r.get("eligible") is True]
+        return [r for r in main if r.get("correct") is True]
+    return [r for r in main if r.get("eligible") is True]
 
 
 def _table_sizes(cfg: dict, rows: list[dict]) -> list[float]:
@@ -644,7 +698,8 @@ def build_late_offset_tables(rows: list[dict], cfg: dict) -> dict:
     out = {"late": [], "offset": []}
     for label, kinds in (("late", ("late",)),
                          ("offset", ("constp", "constr"))):
-        sub = [r for r in rows if r.get("kind") in kinds and r.get("eligible") is True]
+        sub = [r for r in rows if r.get("part", "A") == "A"
+               and r.get("kind") in kinds and r.get("eligible") is True]
         if not sub:
             continue
         models = cfg["models"] + ["all"]
@@ -678,7 +733,8 @@ def build_late_offset_tables(rows: list[dict], cfg: dict) -> dict:
 
 def _group_detection(rows: list[dict], cfg: dict) -> list[dict]:
     """Shared-error draws of paths per model and group size with frozen limits."""
-    correct = [r for r in rows if r["kind"] in RATE_KINDS and r.get("correct") is True]
+    correct = [r for r in rows if r.get("part", "A") == "A"
+               and r["kind"] in RATE_KINDS and r.get("correct") is True]
     out = []
     for mi, model in enumerate(cfg["models"]):
         mrows = [r for r in correct if r["model"] == model]
@@ -718,7 +774,8 @@ def _group_detection(rows: list[dict], cfg: dict) -> list[dict]:
 
 def dev_group_false_alarm(rows: list[dict], cfg: dict, draws: int = 2000) -> list[dict]:
     """Held-out false alarm on development paths for the frozen group limits."""
-    correct = [r for r in rows if r["kind"] == "zero" and r.get("correct") is True]
+    correct = [r for r in rows if r.get("part", "A") == "A"
+               and r["kind"] == "zero" and r.get("correct") is True]
     out = []
     for mi, model in enumerate(cfg["models"]):
         by_path: dict[str, list[float]] = {}
@@ -785,6 +842,16 @@ def load_rehearsal_rows(cfg: dict) -> tuple[list[dict], list[dict]]:
             r["share_pct"] = 0.0
         r["note_late_verdict"] = "pass"
         r["s0_verdict"] = "pass"
+        rules = cfg["eligibility"]
+        night3_still = bool(r.get("night3_still", r.get("still")))
+        frames = _num(r.get("frames"))
+        spread = _num(r.get("spread_deg"))
+        heading = _num(r.get("heading_err_deg"))
+        r["night3_still"] = night3_still
+        r["night3_correct"] = bool(
+            frames >= rules["min_frames"] and math.isfinite(spread)
+            and spread >= rules["min_spread_deg"] and not night3_still
+            and math.isfinite(heading) and heading <= rules["max_heading_err_deg"])
         r["variant_a_verdict"] = "pass"
         r["variant_b_verdict"] = "pass"
         r["new_verdict"] = "pass"
@@ -818,8 +885,11 @@ def load_rehearsal_rows(cfg: dict) -> tuple[list[dict], list[dict]]:
 
 # ------------------------------------------------------------------ evaluation
 def evaluate(rows: list[dict], cfg: dict, clip_info: dict, refused: list[dict],
-             mode: str, b_summary: dict, b_rows: list[dict]) -> dict:
-    rate_rows = [r for r in rows if r.get("kind") in RATE_KINDS]
+             mode: str, b_summary: dict, b_rows: list[dict],
+             all_rows: list[dict] | None = None) -> dict:
+    main_rows = [r for r in rows if r.get("part", "A") == "A"]
+    rows = main_rows
+    rate_rows = [r for r in main_rows if r.get("kind") in RATE_KINDS]
     missing = [r for r in rate_rows if r.get("missing_reading")]
     reader_missing = [r for r in rate_rows if not math.isfinite(_num(r.get("reader_gain_whole")))]
     camera_missing = [r for r in rate_rows if not math.isfinite(_num(r.get("camera_gain")))]
@@ -853,6 +923,7 @@ def evaluate(rows: list[dict], cfg: dict, clip_info: dict, refused: list[dict],
         "path_not_followed": len({(r["model"], r["tag"], r["clip_id"]) for r in rate_rows
                                   if r.get("path_not_followed") is True}),
     }
+    night3 = _old_night3_set_tables(main_rows, cfg)
     summary = {
         "mode": mode,
         "counts": counts,
@@ -863,17 +934,45 @@ def evaluate(rows: list[dict], cfg: dict, clip_info: dict, refused: list[dict],
         },
         "refused": refused,
         "excluded": excluded,
-        "A": build_a_tables(rows, cfg),
-        "late_offset": build_late_offset_tables(rows, cfg),
+        "A": build_a_tables(main_rows, cfg),
+        "old_night3_correct": night3,
+        "late_offset": build_late_offset_tables(main_rows, cfg),
         "B": b_summary,
-        "groups": _group_detection(rows, cfg),
-        "second_seed": build_second_seed(rows, cfg, mode),
+        "groups": _group_detection(main_rows, cfg),
+        "second_seed": build_second_seed(all_rows if all_rows is not None else main_rows,
+                                         cfg, mode),
         "config": cfg,
     }
     if mode == "rehearsal":
         summary["dev_group_false_alarm"] = dev_group_false_alarm(rows, cfg)
         summary["rehearsal_check"] = rehearsal_crosscheck(rows, cfg)
     return summary
+
+
+def _old_night3_set_tables(rows: list[dict], cfg: dict) -> dict:
+    """Old S3 on night 3's own correct set, only when that set differs from amendment 1."""
+    rate = [r for r in rows if r.get("part", "A") == "A" and r.get("kind") in RATE_KINDS]
+    key = lambda r: (str(r["model"]), str(r["tag"]), str(r["clip_id"]))
+    new_clips = {key(r) for r in rate if r.get("correct") is True}
+    night3_clips = {key(r) for r in rate if r.get("night3_correct") is True}
+    if new_clips == night3_clips:
+        return {"differs": False}
+    night3_rows = []
+    for r in rate:
+        if r.get("night3_correct") is not True:
+            continue
+        rr = dict(r)
+        rr["path_not_followed"] = False
+        rr["old_night3_verdict"] = old_verdict(rr)
+        night3_rows.append(rr)
+    sizes = _table_sizes(cfg, night3_rows)
+    return {
+        "differs": True,
+        "only_new_correct": sorted("__".join(x) for x in (new_clips - night3_clips)),
+        "only_night3_correct": sorted("__".join(x) for x in (night3_clips - new_clips)),
+        "n_night3_correct": len(night3_clips),
+        "table": table_for(night3_rows, "old_night3_verdict", sizes, cfg),
+    }
 
 
 def build_second_seed(rows: list[dict], cfg: dict, mode: str) -> dict:
@@ -909,7 +1008,8 @@ def build_second_seed(rows: list[dict], cfg: dict, mode: str) -> dict:
 
 def rehearsal_crosscheck(rows: list[dict], cfg: dict) -> dict:
     """In-sample frozen limits and held-out-by-path numbers on the development rows."""
-    rate = [r for r in rows if r.get("kind") in RATE_KINDS]
+    rate = [r for r in rows if r.get("part", "A") == "A"
+            and r.get("kind") in RATE_KINDS]
     correct = [r for r in rate if r.get("correct") is True]
     s3 = cfg["s3_limits"]
     variant = str(s3.get("variant", "c"))
@@ -950,8 +1050,10 @@ def reading_statements(summary: dict, cfg: dict) -> dict:
     """Evaluate the yaml reading rules on the main numbers."""
     a = summary["A"]
     correct_all = a["populations"].get("correct", {}).get("all")
+    st = _group_statement(summary.get("groups") or [], cfg)
     if not correct_all:
-        return {"abstract": ["No correct flights in this run."], "statements": []}
+        return {"abstract": ["No correct flights in this run."], "statements": [],
+                "several_clips": st, "commanded_misses": {}}
     new = correct_all["new"]
     old = correct_all["old"]
     new_rate = (new["zero"]["caught"] / new["zero"]["n"]) if new["zero"]["n"] else float("nan")
@@ -963,13 +1065,15 @@ def reading_statements(summary: dict, cfg: dict) -> dict:
     statements = []
     abstract = []
     # several clips statement
-    st = _group_statement(summary["groups"], cfg)
     if st["holds"]:
         abstract.append("Recommended use: compare two models with several clips. "
                         "Five paths catch a shared error of 5 degrees or less in at least "
                         "80% of draws.")
     note_small = str(rules.get("small_sample",
                                "24 correct clips per model cannot prove a 5% rate."))
+    new_rej = int(new["zero"]["caught"])
+    old_rej = int(old["zero"]["caught"])
+    n_correct = int(new["zero"]["n"])
     if new_rate > 0.10:
         head = ("Wrong rejections over 10%: the limits do not carry over to new pictures. "
                 "Recommend the check for comparing models with several clips, not single videos.")
@@ -979,28 +1083,41 @@ def reading_statements(summary: dict, cfg: dict) -> dict:
         improved = False
         clearly_less = False
         if new_share is not None and old_share is not None:
-            improved = new_share < old_share - 0.5
-            clearly_less = new_share > old_share * (1.0 + tol)
+            base = max(abs(old_share), 1e-9)
+            improved = new_share < old_share - tol * base
+            clearly_less = new_share > old_share + tol * base
+        elif old_share is None and new_share is not None:
+            improved = True
         elif new_share is None and old_share is not None:
             clearly_less = True
         if clearly_less:
-            text = (f"Lower wrong rejections but errors caught clearly less than the old check: "
-                    f"new rejects {new['zero']['caught']} of {new['zero']['n']} correct flights "
+            if new_rej < old_rej:
+                lead = "Lower wrong rejections"
+            elif new_rej > old_rej:
+                lead = "More wrong rejections"
+            else:
+                lead = "Same wrong rejections"
+            text = (f"{lead}, but errors caught clearly less than the old check: "
+                    f"new rejects {new_rej} of {n_correct} correct flights "
                     f"and reaches 80% at {_fmt_share(new_share)}; old rejects "
-                    f"{old['zero']['caught']} of {old['zero']['n']} and reaches 80% at "
-                    f"{_fmt_share(old_share)}.")
+                    f"{old_rej} of {n_correct} and reaches 80% at {_fmt_share(old_share)}.")
             statements.append(text)
             abstract.append(text)
         elif improved:
-            text = (f"Improved: wrong rejections {new['zero']['caught']} of {new['zero']['n']} "
-                    f"(old {old['zero']['caught']} of {old['zero']['n']}), and 80% caught at "
+            text = (f"Improved: wrong rejections {new_rej} of {n_correct} "
+                    f"(old {old_rej} of {n_correct}), and 80% caught at "
                     f"{_fmt_share(new_share)} (old {_fmt_share(old_share)}).")
             statements.append(text)
             abstract.append(text)
         else:
-            text = (f"Fewer wrong rejections at the same sensitivity: new rejects "
-                    f"{new['zero']['caught']} of {new['zero']['n']} correct flights "
-                    f"(old {old['zero']['caught']} of {old['zero']['n']}), 80% caught at "
+            if new_rej < old_rej:
+                lead = "Fewer wrong rejections at the same sensitivity"
+            elif new_rej > old_rej:
+                lead = "Wrong rejections at most 10% with errors caught about the same"
+            else:
+                lead = "Same wrong rejections at the same sensitivity"
+            text = (f"{lead}: new rejects {new_rej} of {n_correct} correct flights "
+                    f"(old {old_rej} of {n_correct}), 80% caught at "
                     f"{_fmt_share(new_share)} (old {_fmt_share(old_share)}).")
             statements.append(text)
             abstract.append(text)
@@ -1110,20 +1227,41 @@ def _table_a_lines(pop: dict, sizes: list[float], title: str) -> list[str]:
     return lines
 
 
-def _share_table_lines(t: dict, title: str) -> list[str]:
-    if t.get("empty") or not t.get("by_share"):
-        return []
-    bins = t["by_share"]
+def _table_share_a_lines(pop: dict, cfg: dict, title: str) -> list[str]:
+    edges = cfg["share_edges"]
     labels = []
-    for b in bins:
-        hi = b["hi"]
-        labels.append(f"{b['lo']:g}+%" if math.isinf(hi) else f"{b['lo']:g}-{hi:g}%")
-    lines = [f"| {title} | " + " | ".join(labels) + " | Smallest share at 80% |",
-             "|---|" + "---|" * (len(labels) + 1)]
-    lines.append(f"| new | " + " | ".join(
-        _rate_cell({"n": b["n"], "caught": b["caught"], "lo": b["lo_ci"], "hi": b["hi_ci"]})
-        for b in bins) + " | " + _share_text(t["smallest_share"]) + " |")
+    for lo_e, hi_e in zip(edges, edges[1:]):
+        labels.append(f"{lo_e:g}+%" if math.isinf(hi_e) else f"{lo_e:g}-{hi_e:g}%")
+    lines = [f"| {title} | Check | Wrong rejections at 0 deg | Unsure at 0 deg | "
+             "Path not followed | Smallest share at 80% | "
+             + " | ".join(labels) + " |",
+             "|---|---|---|---|---|---|" + "---|" * len(labels)]
+    names = list(TILT_ROWS) + [k for k in pop if k not in TILT_ROWS]
+    for key in names:
+        entry = pop.get(key)
+        if not entry:
+            continue
+        for check in ("new", "old"):
+            t = entry.get(check)
+            if not t or t.get("empty"):
+                continue
+            z = t["zero"]
+            by_bin = {(b["lo"], b["hi"]): b for b in t.get("by_share", [])}
+            cells = []
+            for lo_e, hi_e in zip(edges, edges[1:]):
+                b = by_bin.get((lo_e, hi_e))
+                if not b or not b["n"]:
+                    cells.append("—")
+                else:
+                    cells.append(_rate_cell({"n": b["n"], "caught": b["caught"],
+                                             "lo": b["lo_ci"], "hi": b["hi_ci"]}))
+            lines.append(
+                f"| {key} | {CHECK_LABELS[check]} | "
+                f"{_rate_cell({'n': z['n'], 'caught': z['caught'], 'lo': z['lo'], 'hi': z['hi']})} | "
+                f"{z['unsure']}/{z['n']} | {z['path_not_followed']} | "
+                f"{_share_text(t['smallest_share'])} | " + " | ".join(cells) + " |")
     return lines
+
 
 
 def _late_offset_lines(rows: list[dict], title: str, note_col: bool = False) -> list[str]:
@@ -1177,6 +1315,9 @@ def render_report(summary: dict, cfg: dict) -> str:
               f"{mr['versions']} (reader {mr['reader_missing']}, camera "
               f"{mr['camera_missing']}). Missing readings are rejected at size 0 and missed "
               f"at other sizes.", ""]
+    lines += ["Path-not-followed clips are not in the main correct-flights table; in the "
+              "all-eligible table they are counted apart and not in the denominator of caught.",
+              ""]
     if summary["refused"]:
         lines += [f"Versions that could not be made (re-tilt refused), not in the denominator: "
                   f"{len(summary['refused'])}.", ""]
@@ -1211,18 +1352,36 @@ def render_report(summary: dict, cfg: dict) -> str:
     lines += ["", "### All eligible clips", ""]
     lines += _table_a_lines(a["populations"].get("eligible", {}), sizes, "Required tilt")
     lines += ["", "### Shares of required tilt, correct flights", ""]
-    pop_c = a["populations"].get("correct", {})
-    for check in ("new", "old"):
-        t = pop_c.get("all", {}).get(check)
-        if t:
-            lines += [f"**{CHECK_LABELS[check]}**", ""]
-            lines += _share_table_lines(t, "Check")
-            lines.append("")
+    lines += _table_share_a_lines(a["populations"].get("correct", {}), cfg,
+                                  "Required tilt")
+    lines += ["", "### Shares of required tilt, all eligible clips", ""]
+    lines += _table_share_a_lines(a["populations"].get("eligible", {}), cfg,
+                                  "Required tilt")
     lines += ["### Too little and too much apart", ""]
     for kind, label in (("little", "too little"), ("much", "too much")):
         lines += [f"**{label}**", ""]
         bk = a["by_kind"].get(kind, {})
         lines += _table_a_lines(bk.get("subsets", {}), sizes, "Required tilt")
+        lines.append("")
+    n3 = summary.get("old_night3_correct") or {}
+    if n3.get("differs"):
+        t = n3["table"]
+        z = t.get("zero", {"n": 0, "caught": 0, "lo": None, "hi": None})
+        lines += ["### Old check on night 3's own correct set", "",
+                  f"Night 3's own correct set differs from the amendment-1 correct set "
+                  f"({n3['n_night3_correct']} clips): only new correct "
+                  + (", ".join(n3["only_new_correct"]) or "none") + "; only night 3 correct "
+                  + (", ".join(n3["only_night3_correct"]) or "none") + ".", "",
+                  "| Check | Wrong rejections at 0 deg | Unsure at 0 deg | "
+                  "Path not followed | Smallest size at 80% (deg) | "
+                  + " | ".join(f"{s:g} deg" for s in sizes) + " |",
+                  "|---|---|---|---|---|" + "---|" * len(sizes)]
+        lines.append(
+            f"| old S3 on night 3 set | "
+            f"{_rate_cell({'n': z['n'], 'caught': z['caught'], 'lo': z['lo'], 'hi': z['hi']})} | "
+            f"{z['unsure']}/{z['n']} | {z['path_not_followed']} | "
+            f"{_size_text(t['smallest_size'])} | "
+            + " | ".join(_rate_cell(c) for c in t["cells"]) + " |")
         lines.append("")
     lines += ["### Variants shown, not the claim", "",
               "All on the correct flights, same clips.", "",
@@ -1517,16 +1676,16 @@ def run(cfg: dict, out: Path, report: Path, rehearsal: bool = False) -> dict:
         series_cache = {}
     else:
         path_arrays = load_path_arrays(cfg["paths_npz"])
-        mad_map = compute_mad_map(a_records + b_records, cfg)
+        mad_map = compute_motion_map(a_records + b_records, cfg)
         _, a_rows, a_info, a_ref, a_cache = build_config_rows(
             cfg, "A", path_arrays, mad_map)
         clip_info_all.update(a_info)
         refused_all.extend(a_ref)
-        series_cache = a_cache
         _, b_rows_raw, b_info, b_ref, b_cache = build_config_rows(
             cfg, "B", path_arrays, mad_map)
         refused_all.extend(b_ref)
         clip_info_all.update(b_info)
+        series_cache = {**a_cache, **b_cache}
         # pair each B row with the A zero_0 version of its correct clip
         for row in b_rows_raw:
             rec = {"model": row["model"], "path": row["path"],
@@ -1553,7 +1712,7 @@ def run(cfg: dict, out: Path, report: Path, rehearsal: bool = False) -> dict:
                             ss["motion_root"] / f"{rec['model']}__{rec['tag']}__{rec['clip_id']}__{lv}.npz").exists():
                         present = True
             if present:
-                ss_mad = compute_mad_map(ss_recs, cfg, ss["clip_root"])
+                ss_mad = compute_motion_map(ss_recs, cfg, ss["clip_root"])
                 ss_rows, _, ss_ref, _ = build_rows(ss_recs, cfg, "second_seed", path_arrays,
                                                    ss_mad, ss["read_root"], ss["motion_root"])
                 for r in ss_rows:
@@ -1562,9 +1721,10 @@ def run(cfg: dict, out: Path, report: Path, rehearsal: bool = False) -> dict:
                 rows.extend(ss_rows)
                 refused_all.extend(ss_ref)
     b_summary = summarise_b(b_rows, cfg)
-    eval_rows = [r for r in rows if r.get("part") != "B"]
+    eval_rows = [r for r in rows if r.get("part") == "A"]
     summary = evaluate(eval_rows, cfg, clip_info_all, refused_all,
-                       "rehearsal" if rehearsal else "test", b_summary, b_rows)
+                       "rehearsal" if rehearsal else "test", b_summary, b_rows,
+                       all_rows=rows)
     summary["reading"] = reading_statements(summary, cfg)
     out.mkdir(parents=True)
     _write_csv(out / "versions.csv", rows)

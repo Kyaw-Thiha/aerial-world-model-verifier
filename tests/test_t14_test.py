@@ -10,9 +10,9 @@ import pytest
 import yaml
 
 from experiments.t14_test import (
-    _annotate_verdicts, _group_statement, build_rows, check_frozen_git_clean,
-    load_config, main as cli_main, reading_statements, run, table_for,
-    verify_paths_sha)
+    _annotate_verdicts, _group_statement, _old_night3_set_tables, build_rows,
+    check_frozen_git_clean, evaluate, load_config, main as cli_main,
+    reading_statements, render_report, run, table_for, verify_paths_sha)
 from src.depicted.retilt import target_lean
 from src.generation.attitude import body_rotation
 from src.perception.frames import camera_to_body_pitched
@@ -410,8 +410,8 @@ def test_commanded_errors_outcomes(tmp_path):
     mad = {(r["model"], r["tag"], r["clip_id"]): r["mad_median"] for r in records}
     a_rows, _, _, a_cache = build_rows(cfg["clips"]["A"], cfg, "A", arrays, mad,
                                        cfg["read_root"]["A"], cfg["motion_root"]["A"])
-    b_rows, _, _, _ = build_rows(cfg["clips"]["B"], cfg, "B", arrays, mad,
-                                 cfg["read_root"]["B"], cfg["motion_root"]["B"])
+    b_rows, _, _, _b_cache = build_rows(cfg["clips"]["B"], cfg, "B", arrays, mad,
+                                        cfg["read_root"]["B"], cfg["motion_root"]["B"])
     for row in a_rows:
         _annotate_verdicts(row, cfg)
     for row in b_rows:
@@ -421,12 +421,18 @@ def test_commanded_errors_outcomes(tmp_path):
         if pair is not None:
             row["_pair"] = ("A", pair["model"], pair["tag"], pair["clip_id"], "zero_0")
         _annotate_verdicts(row, cfg)
-    add_command_stats(b_rows, cfg["clips"]["A"], arrays, a_cache)
+    add_command_stats(b_rows, cfg["clips"]["A"], arrays, {**a_cache, **_b_cache})
     by_arm = {r["arm"]: r for r in b_rows}
     assert by_arm["none"]["new_verdict"] == "fail"
     assert by_arm["none"]["b_outcome"] == "caught"
     assert by_arm["mirrored"]["new_verdict"] == "pass"
     assert by_arm["mirrored"]["b_outcome"] == "missed_ignored"
+    for r in b_rows:
+        assert math.isfinite(r["commanded_change_gain_cam"])
+        assert math.isfinite(r["commanded_change_gain_reader"])
+        assert r["camera_shows_change"] in (True, False)
+    assert by_arm["none"]["camera_shows_change"] is True
+    assert by_arm["mirrored"]["camera_shows_change"] is False
 
 
 def test_refuses_pending_and_paths_sha_mismatch(tmp_path):
@@ -464,3 +470,166 @@ def test_frozen_git_clean_refuses_modified_or_untracked(tmp_path):
     (tmp_path / files[0]).write_text("changed\n")
     with pytest.raises(SystemExit):
         check_frozen_git_clean(tmp_path)
+
+
+def test_run_merges_b_cache_for_command_stats(tmp_path):
+    cfg_path = _fixture(tmp_path)
+    out = tmp_path / "out_cache"
+    assert cli_main(["--rehearsal", "--config", str(cfg_path), "--out", str(out),
+                     "--report", str(tmp_path / "report_cache.md")]) == 0
+    summary = json.loads((out / "summary.json").read_text())
+    rows = [r for r in summary["B"]["rows"] if r["model"] == "solarwm"]
+    assert {r["arm"] for r in rows} == {"none", "mirrored"}
+    for r in rows:
+        assert r["camera_gain_median"] is not None
+        assert r["reader_gain_median"] is not None
+    by_arm = {r["arm"]: r for r in rows}
+    assert by_arm["none"]["camera_gain_median"] > 0.5
+    assert by_arm["mirrored"]["camera_gain_median"] == pytest.approx(0.0)
+
+
+def test_command_stats_missed_shown_with_cache(tmp_path):
+    from experiments.t13_test import load_path_arrays
+    from experiments.t14_test import _command_lean, add_command_stats
+
+    cfg = load_config(_fixture(tmp_path))
+    arrays = load_path_arrays(cfg["paths_npz"])
+    path_m1 = arrays["m1"]
+    lean = np.asarray(path_m1["lean_req"], float)
+    n = len(lean)
+    cmd_diff = _command_lean(path_m1, "none")[:n] - lean[:n]
+    zeros = np.zeros((n, 2))
+    row = {"part": "B", "model": "solarwm", "tag": "synB", "path": "m1",
+           "picture": "p1", "clip_id": "wrongpass", "arm": "none", "kind": "zero",
+           "size": 0.0, "level": "zero_0", "tilt_group": "medium",
+           "required_tilt_deg": 15.0, "path_not_followed": False,
+           "s3_gain_whole": 0.93, "_pair": ("A", "solarwm", "synA", "corr", "zero_0")}
+    _annotate_verdicts(row, cfg)
+    assert row["new_verdict"] == "pass"
+    cache = {
+        ("B", "solarwm", "synB", "wrongpass", "zero_0"):
+            ({"whole": cmd_diff}, cmd_diff, 16.0),
+        ("A", "solarwm", "synA", "corr", "zero_0"):
+            ({"whole": zeros}, zeros, 16.0),
+    }
+    add_command_stats([row], cfg["clips"]["A"], arrays, cache)
+    assert row["camera_shows_change"] is True
+    assert row["reader_shows_change"] is True
+    assert row["commanded_change_gain_cam"] >= 0.5
+    assert row["b_outcome"] == "missed_shown"
+
+
+def test_second_seed_rows_stay_out_of_main_tables(tmp_path):
+    cfg_path = _fixture(tmp_path)
+    cfg = load_config(cfg_path)
+    from experiments.t13_test import load_path_arrays
+
+    arrays = load_path_arrays(cfg["paths_npz"])
+    mad = {(r["model"], r["tag"], r["clip_id"]): r["mad_median"] for r in cfg["clips"]["A"]}
+    a_rows, info, refused, _ = build_rows(cfg["clips"]["A"], cfg, "A", arrays, mad,
+                                          cfg["read_root"]["A"], cfg["motion_root"]["A"])
+    for r in a_rows:
+        _annotate_verdicts(r, cfg)
+    zero_main = [r for r in a_rows if r["kind"] == "zero" and r["correct"] is True]
+    ss_row = dict(zero_main[0])
+    ss_row.update({"part": "second_seed", "tag": "t14A43", "clip_id": "ss__p1__correct",
+                   "path": "zz_second", "new_verdict": "fail", "old_verdict": "fail",
+                   "old_rejected": True, "correct": True, "night3_correct": True})
+    all_rows = a_rows + [ss_row]
+    summary = evaluate(a_rows + [ss_row], cfg, info, refused, "test",
+                       {"rows": []}, [], all_rows=all_rows)
+    rate_a = [r for r in a_rows if r["kind"] in ("zero", "little", "much")]
+    expected_correct = len({(r["model"], r["tag"], r["clip_id"]) for r in rate_a
+                            if r.get("correct") is True})
+    assert summary["counts"]["correct"] == expected_correct
+    assert summary["missing_readings"]["versions"] == len(rate_a)
+    correct_table = summary["A"]["populations"]["correct"]["all"]["new"]
+    assert correct_table["zero"]["n"] == len(zero_main)
+    assert summary["second_seed"]["available"] is True
+    assert any(r["model"] == "solarwm" for r in summary["second_seed"]["rows"])
+
+
+def test_path_not_followed_counted_apart(tmp_path):
+    cfg = load_config(_fixture(tmp_path))
+    rows = []
+    for i in range(4):
+        rows.append({"model": "solarwm", "path": f"p{i}", "clip_id": f"clip{i}",
+                     "kind": "zero", "size": 0.0, "required_tilt_deg": 20.0,
+                     "correct": True, "eligible": True,
+                     "new_verdict": "path not followed" if i == 0 else ("fail" if i == 1 else "pass")})
+        rows.append({"model": "solarwm", "path": f"p{i}", "clip_id": f"clip{i}e",
+                     "kind": "little", "size": 5.0, "required_tilt_deg": 20.0,
+                     "correct": True, "eligible": True,
+                     "new_verdict": "path not followed" if i == 0 else ("fail" if i < 3 else "pass")})
+    t = table_for(rows, "new_verdict", [0.0, 5.0], cfg)
+    assert t["zero"]["n"] == 3 and t["zero"]["caught"] == 1
+    assert t["zero"]["path_not_followed"] == 1
+    assert t["cells"][0]["n"] == 3 and t["cells"][0]["path_not_followed"] == 1
+    assert t["cells"][1]["n"] == 3 and t["cells"][1]["caught"] == 2
+    assert t["cells"][1]["path_not_followed"] == 1
+
+
+def test_empty_correct_set_renders_without_crash(tmp_path):
+    cfg = load_config(_fixture(tmp_path))
+    summary = {
+        "mode": "test",
+        "counts": {"correct": 0, "correct_solarwm": 0, "correct_sana": 0,
+                   "eligible": 0, "path_not_followed": 0},
+        "missing_readings": {"versions": 0, "missing": 0, "reader_missing": 0,
+                             "camera_missing": 0},
+        "refused": [], "excluded": [],
+        "A": {"sizes": [0.0, 2.0, 5.0, 10.0],
+              "populations": {"correct": {}, "eligible": {}},
+              "by_kind": {"little": {"subsets": {}, "n": 0},
+                          "much": {"subsets": {}, "n": 0}},
+              "variants": {"new": {"empty": True}, "old": {"empty": True}}},
+        "old_night3_correct": {"differs": False},
+        "late_offset": {"late": [], "offset": []},
+        "B": {"rows": [], "missed_shown": [], "missed_ignored": [],
+              "path_not_followed": [], "unsure": []},
+        "second_seed": {"available": False, "reason": "none"},
+        "groups": [], "config": cfg,
+    }
+    rs = reading_statements(summary, cfg)
+    assert rs["several_clips"]["holds"] is False
+    summary["reading"] = rs
+    text = render_report(summary, cfg)
+    assert "No correct flights in this run." in text
+
+
+def test_reading_rule_relative_threshold_and_truthful_wording(tmp_path):
+    cfg = load_config(_fixture(tmp_path))
+    # new share only 2% smaller relative: about the same, not improved
+    s = reading_statements(_summary_for_rules(2, 5, 40, 49.0, 50.0), cfg)
+    text = " ".join(s["statements"])
+    assert "Improved" not in text
+    assert "Fewer wrong rejections at the same sensitivity" in text
+    # new share 12% smaller relative: improved
+    s = reading_statements(_summary_for_rules(2, 5, 40, 44.0, 50.0), cfg)
+    assert any("Improved" in x for x in s["statements"])
+    # new rejects more correct flights than old: never say fewer
+    s = reading_statements(_summary_for_rules(3, 1, 40, 51.0, 50.0), cfg)
+    text = " ".join(s["statements"])
+    assert "fewer" not in text.lower()
+    assert "new rejects 3 of 40" in text and "old 1 of 40" in text
+    # clearly less sensitive and new rejects more: no "Lower wrong rejections"
+    s = reading_statements(_summary_for_rules(3, 1, 40, 90.0, 50.0), cfg)
+    text = " ".join(s["statements"])
+    assert "Lower wrong rejections" not in text
+    assert "More wrong rejections" in text and "clearly less" in text
+    assert "fewer" not in text.lower()
+
+
+def test_old_night3_correct_set_only_when_it_differs(tmp_path):
+    cfg = load_config(_fixture(tmp_path))
+    base = {"part": "A", "model": "solarwm", "tag": "t", "kind": "zero", "size": 0.0,
+            "required_tilt_deg": 20.0, "eligible": True, "correct": True,
+            "s3_gain_whole": 0.93, "path_not_followed": False}
+    r1 = dict(base, clip_id="c1", path="p1", night3_correct=True)
+    r2 = dict(base, clip_id="c2", path="p2", night3_correct=False)
+    n3 = _old_night3_set_tables([r1, r2], cfg)
+    assert n3["differs"] is True and n3["n_night3_correct"] == 1
+    assert n3["only_new_correct"] == ["solarwm__t__c2"]
+    assert n3["table"]["zero"]["n"] == 1 and n3["table"]["zero"]["caught"] == 0
+    r2["night3_correct"] = True
+    assert _old_night3_set_tables([r1, r2], cfg)["differs"] is False
