@@ -94,7 +94,7 @@ def fig_t12_agreement():
     fig.legend(handles=handles, loc="lower center", ncol=4, frameon=False,
                fontsize=6.3, handletextpad=0.2, columnspacing=0.7)
     fig.subplots_adjust(left=0.12, right=0.98, top=0.90, bottom=0.29, wspace=0.13)
-    fig.savefig(OUT / "fig_t12_agreement.pdf")
+    fig.savefig(OUT / "fig_agreement.pdf")
     plt.close(fig)
 
 
@@ -173,7 +173,29 @@ def fig_t13_sensitivity():
     fig.legend(loc="lower center", ncol=2, fontsize=6.2, frameon=False,
                handlelength=1.6, columnspacing=1.0, bbox_to_anchor=(0.5, -0.02))
     fig.tight_layout(rect=(0, 0.17, 1, 1))
-    fig.savefig(OUT / "fig_t13_sensitivity.pdf")
+    fig.savefig(OUT / "fig_first_sensitivity.pdf")
+    plt.close(fig)
+
+
+def fig_t14_share():
+    pop = json.loads((ROOT / "results/t14/test/summary.json").read_text())["A"]["populations"]["correct"]["all"]
+    fig, ax = plt.subplots(figsize=(3.4, 2.0))
+    for check, label, color, marker, ls in (
+        ("new", "New check", "#1f77b4", "o", "-"),
+        ("old", "Old S3", "#d62728", "s", "--"),
+    ):
+        bins = [b for b in pop[check]["by_share"] if b["n"] > 0]
+        ax.plot([b["mean_share"] for b in bins], [100 * b["rate"] for b in bins],
+                color=color, ls=ls, marker=marker, ms=3, lw=1.1, label=label)
+    ax.axhline(80, color="0.5", lw=0.6, ls=":")
+    ax.set_xlim(-5, 145)
+    ax.set_ylim(-3, 103)
+    ax.set_xlabel("Tilt error as share of required tilt (%)")
+    ax.set_ylabel("Share of clips caught (%)")
+    ax.spines[["top", "right"]].set_visible(False)
+    fig.legend(loc="center right", fontsize=6.5, frameon=False)
+    fig.tight_layout()
+    fig.savefig(OUT / "fig_second_share.pdf")
     plt.close(fig)
 
 
@@ -181,3 +203,4 @@ fig_h04_arms()
 fig_t12_agreement()
 fig_t5_h04()
 fig_t13_sensitivity()
+fig_t14_share()

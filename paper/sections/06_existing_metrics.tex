@@ -71,18 +71,24 @@ are post hoc. Dotted line is AUROC 0.5.}
 \label{fig:t5auroc}
 \end{figure}
 
-\paragraph{Equal-footing comparison on the new test clips.}
-Table~\ref{tab:t13equal} compares existing scores on the same 36 correct test flights and 242
-re-tilted versions, each limit set on the test's own zero-size clips so at most 5\% are rejected
+\paragraph{Equal-footing comparison on the first test.}
+Table~\ref{tab:firstequal} compares existing scores on the same 36 correct first-test
+flights and 242 re-tilted versions, each limit set on the test's own zero-size clips so at most 5\% are rejected
 (1 of 36). None reaches 80\% at 10 degrees over all levels: our check catches 17 of 29, rotation
 error 5 of 29, AUC@30 6 of 29 and MUSIQ 0 of 29.
 
+On the second test (39 correct flights, 186 versions), existing scores with in-sample limits capped
+at 1 of 39 wrong rejections catch 0 to 2 of 32 errors at 10 degrees: rotation error 1, AUC@30
+2, AUC@30 translation 0 and AUC@30 rotation 1, against 24 of 32 for the frozen check. No
+existing score reaches 80\% at any tested size; MUSIQ was skipped because it needs GPU
+features on the second-test frames. These are descriptive numbers, not a frozen baseline run.
+
 \begin{table}[t]
 \centering
-\caption{Existing scores on the same 36 correct test flights and 242 re-tilted versions, each
+\caption{Existing scores on the same 36 correct first-test flights and 242 re-tilted versions, each
 limit set on the test's own zero-size clips so at most 5\% are rejected (descriptive; 1 of 36).
 Cells are wrong rejections at 0$^\circ$ and clips caught at 5$^\circ$ and 10$^\circ$.}
-\label{tab:t13equal}
+\label{tab:firstequal}
 \footnotesize
 \begin{tabular}{lccc}
 \toprule

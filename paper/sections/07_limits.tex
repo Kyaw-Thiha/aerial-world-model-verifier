@@ -8,12 +8,14 @@
   model's own mistake.
 
 \item \textbf{Known answers come from one generator.} H04 used SolarWM-5B only, with ANWM Unreal
-  city frames, Blender renders, one sunlit-city prompt and stretched edges. The re-tilt test uses
-  real photographs and two generators, but SANA-WM has commanded errors only up to half tilt.
+  city frames, Blender renders, one sunlit-city prompt and stretched edges. The first re-tilt
+  test uses real photographs and two generators, but SANA-WM has commanded errors only up to
+  half tilt. The second test adds commanded none and mirrored errors for both models, not the
+  other error arms for SANA-WM.
 
 \item \textbf{The held-out groups are small.} Only 28 of the 100 clips need enough tilt to be
   tested: 12 correct, 5 tilt removed, 4 mirrored (one left out by rule), 5 scaled and 2 partial.
-  The same clips were also scored once in November with an earlier version of the score.
+  The same clips were also scored once earlier with an earlier version of the score.
 
 \item \textbf{A low gain has more than one cause.} It can mean wrong tilt, a path that was not
   flown, or a still picture. The gain must be read together with a test that the camera followed
@@ -25,10 +27,12 @@
   two views.
 
 \item \textbf{The check is not a precise amount measurement.} On single clips small errors are
-  caught reliably only in gentle flights; steep flights do not reach 80\% at 10 degrees, and 6 of
-  36 correct flights (17\%) are wrongly rejected. A constant tilt offset (0 of 6 in development)
-  and a 0.25\,s delay (0 of 6) are not detected. On level first frames of \texttt{s\_20} the
-  reader reports about 41 degrees of pitch.
+  caught reliably only in gentle flights; a 10 degree error is only 33 to 50\% of a steep
+  flight's required tilt, so the check does not reach 80\% there. On first-test clips
+  6 of 36 correct flights (17\%) are wrongly rejected. On the second test the limits reject 1 of
+  39 correct flights and reach 80\% at 65.5\% share (earlier shared limits 53.5\%). A constant tilt offset
+  (0 of 6 in development) and a 0.25\,s delay (0 of 6) are not detected. On level first frames
+  of \texttt{s\_20} the reader reports about 41 degrees of pitch.
 
 \item \textbf{The two methods agree for one model only.} They agree for SolarWM-5B on the clean
   paths and narrowly miss for SANA-WM; both take required tilt from the command, and camera
@@ -40,3 +44,17 @@
   results; an earlier clip set used commands with a sudden half turn. No number from either is
   used here. ANWM is not tested because its stored clips are black.
 \end{itemize}
+
+\paragraph{Who can use the check.}
+The check covers models that take a commanded path. A user needs the commanded path (time,
+position and heading), the horizontal field of view of the video, and limits for the model.
+Limits fitted on our clips cover SolarWM and SANA-WM. For a new model, fit limits on
+about 10 to 15 correct clips: in development the mean wrong rejection fell to at most 10\% at
+10 clips for SolarWM and 15 for SANA-WM. The readings (GeoCalib and DPVO) need a GPU; saved
+readings run on a CPU. The command and its limits are in \texttt{docs/USE\_THE\_CHECK.md}. The
+check cannot see a constant tilt offset: in development, roll at 10 degrees caught 155 of 192
+clips (80.7\%) but pitch at 10 degrees caught 36 of 192 (18.8\%), and together they never
+reach 80\%. A late tilt is a note only: at 0.25\,s the camera delay check catches 154 of 192
+(80.2\%), but adding it raises wrong rejections above 5\%, and the S3 delay check catches 73
+of 192 (38.0\%). A still picture or a heading error over 15 degrees gives \texttt{path not
+followed} and no tilt verdict. It judges tilt, not position, speed, altitude or scene content.

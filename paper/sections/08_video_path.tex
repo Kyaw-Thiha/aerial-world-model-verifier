@@ -1,0 +1,57 @@
+\section{Can the path come from the video?}
+\label{sec:videopath}
+
+An earlier study tried to recover the path from the video alone. On 8 real clips with DPVO
+poses, the shooting statistic flagged 1 of 8 correct clips and caught 6 of 8 tilt removals and
+4 of 8 mirrored rolls; with the truth path it caught 8 of 8 and 7 of 8, so the path was the
+obstacle. ViPE passed the trajectory bake-off 10 of 10 (median direction error 4.0 degrees
+against DPVO's 4.2) but gave the same verdict failure (2 of 8 wrong rejections, 6 of 8
+removals, 4 of 8 mirrors). An essential-matrix travel direction gave 1.78 degrees median error
+at 8 m/s or more on real outdoor flights, but 18.36 degrees on simulated forest. A frame-time
+mistake also matters: the earlier code assumed uniform frame spacing or reduced real timestamps
+to a median step, so dropped-frame gaps in UZH (133\,ms instead of 66\,ms) were not
+represented; the code alone does not say how much this contributed.
+
+We scored 25 windows from 8 UZH-FPV flights (primary 23 windows with measured RMS
+angle at most 4 degrees). Table~\ref{tab:videorungs} walks the ladder from the measured path
+to the video path, first with measured tilt and then with the S3 tilt reading. The measured
+path and the video path both work when tilt is measured: rung 1 catches 23 of 23 none and 23
+of 23 mirrored with 1 of 23 untouched rejected, and rung 3 catches 23 of 23 and 22 of 23 with
+2 of 23 untouched rejected. The S3 tilt reading breaks both rungs: rung 2 catches 14 of 23
+and 15 of 23 with 3 of 23 untouched rejected, and rung 4 catches 12 of 23 and 12 of 23 with 2
+of 23 untouched rejected. So the path from the video is good enough and the tilt reading is
+the weak part. On all 25 windows rung 4 catches 21 of 25 none and 21 of 25 mirrored with 2 of
+25 untouched rejected, but that rests on two take-off windows and on where the limit falls.
+The earlier shooting statistic (V0) passes rung 4 on the primary set (23 of 23 none, 22
+of 23 mirrored, 1 of 23 untouched rejected) but is not deployable: it fits its scale on the
+untouched version of the same window. At the amount level no error size reaches 80\%; with
+exact speed at rung 3 it catches 18 of 23 mirrored, 2 of 23 at 5 degrees and 4 of 19 at 10
+degrees. We do not offer a video-only mode.
+
+On generated clips the direction of travel cannot be read from camera motion. On turning
+generated clips the DPVO body-frame travel angle is about plus or minus 80 degrees from the
+nose even when the heading follows, and with the median-absolute-deviation readability test
+only 10 of 57 correct clips are readable; even there the own-path gain is near 0 (-0.037 to
+0.114) against command gains 0.92 to 1.37. The check therefore needs the commanded path for
+generated video.
+
+\begin{table}[t]
+\centering
+\caption{Path ladder on the 25 UZH-FPV windows. Counts are for the primary 23 windows with
+measured RMS angle at most 4 degrees (variant V1). Values are counts of windows caught or
+wrongly rejected at the direction level. Rungs 1 and 3 use measured tilt; rungs 2 and 4 use the
+S3 tilt reading.}
+\label{tab:videorungs}
+\footnotesize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}lllcccc@{}}
+\toprule
+Rung & Path source & Tilt source & Untouched wrong & None & Mirrored & Result \\
+\midrule
+1 & measured & measured & 1/23 & 23/23 & 23/23 & works \\
+2 & measured & S3 reading & 3/23 & 14/23 & 15/23 & breaks \\
+3 & video (V1) & measured & 2/23 & 23/23 & 22/23 & works \\
+4 & video (V1) & S3 reading & 2/23 & 12/23 & 12/23 & breaks \\
+\bottomrule
+\end{tabular}
+\end{table}

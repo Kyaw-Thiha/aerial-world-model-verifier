@@ -19,8 +19,8 @@ was computed on these clips.
 
 A clip is eligible when it has at least 24 frames, at least 2 degrees of spread in required tilt,
 and at least 12 frames and 20\% of frames needing 10 degrees or more, on a commanded path inside
-preset limits. The new sensitivity test drops the 10-degree condition, because it would remove
-every gentle flight (Section~\ref{sec:sensitivity}). The unit of inference is the path: table
+preset limits. The first test drops the 10-degree condition, because it would remove every gentle
+flight (Section~\ref{sec:sensitivity}). The unit of inference is the path: table
 values are medians over clips with path-clustered bootstrap intervals (5,000 resamples, seed 1).
 A clip fits when its gain is between 0.5 and 1.5. For the mirrored-roll test clips, a clip whose commanded path needs no
 roll (standard deviation of required roll lean below 2 degrees) is left out of the primary

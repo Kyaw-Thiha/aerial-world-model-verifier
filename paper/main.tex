@@ -7,7 +7,7 @@
 \newcommand{\GAP}[1]{\textbf{\textcolor{red}{[GAP: #1]}}}
 \newcommand{\OPEN}[1]{\begin{center}\fbox{\parbox{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}{\textbf{OPEN: Kevin decides.} #1}}\end{center}}
 
-\title{Tilt gain: does the camera tilt in a generated drone flight fit its commanded path?}
+\title{Tilt gain: does a drone video show the tilt its commanded path requires?}
 
 \author{\GAP{Author names and affiliations}}
 
@@ -16,19 +16,17 @@
 
 \begin{abstract}
 A drone must tilt to turn or brake. Aerial world models are judged on path following and
-sharpness, not on whether the camera tilts as motion requires. We define a tilt gain: the share
-of required tilt a video shows. A check combining a tilt reader and camera motion is frozen on
-development clips and tested on 48 generated clips from two models (eight real photographs, 24
-paths). Known errors come from re-tilting finished clips by an exact camera rotation. On 36
-correct flights it wrongly rejects 6 (17\%). It catches 80\% of 3.5-degree and larger errors in
-gentle flights and 9-degree and larger in medium; in steep flights it catches 6 of 10 at 10
-degrees and does not reach 80\%. With 5\% wrong rejections it still misses the 80\% mark at 10
-degrees over all levels. It detects no tilt in 20 of 20 commanded clips and mirrored tilt in 15
-of 17; on single clips only gentle flights catch small errors reliably. SANA-WM reaches 80\% at
-5.6 degrees over all levels, SolarWM not at 10. A correct command can hide a tilt mistake.
-Constant tilt offset and 0.25 second delay are not detected. An earlier version (the
-reader alone) accepted 12 of 12 correct held-out simulated flights and caught 5 of 5 with tilt
-removed.
+sharpness, not on tilt. We define tilt gain: the share of required tilt a video shows. The
+method covers models that take a commanded path. Recommended use: comparing models with
+several clips, not judging one video. A check combining a tilt reader and camera motion uses
+one centre per model. For several clips of one model, it finds a shared tilt error of 5 degrees
+in at least 92\% of draws of 5 flights, while wrongly flagging 12\% (SolarWM) and 21\%
+(SANA-WM) of correct draws. For one clip, new limits reject 1 of 39 correct flights instead of
+9, and 5 of 21 instead of 8 with a second seed, but the error must reach 66\% of the required
+tilt to be caught in 80\% of clips, against 54\% with earlier shared limits. This is a trade:
+fewer wrong rejections, less sensitive; 24 correct clips per model cannot prove a 5\% rate.
+Missing tilt was caught in 12 of 12 flights, mirrored tilt in 7 of 10. Constant tilt offset and
+0.25 second delay are not detected.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -40,9 +38,11 @@ aerial world models, camera tilt, quadrotor physics, evaluation, tilt gain
 \input{sections/03_score}
 \input{sections/04_reader_second_method}
 \input{sections/05b_sensitivity}
+\input{sections/05c_better_check}
 \input{sections/05_generators}
 \input{sections/06_existing_metrics}
 \input{sections/07_limits}
+\input{sections/08_video_path}
 
 \IfFileExists{references.bib}{\bibliographystyle{IEEEtran}\bibliography{references}}{}
 

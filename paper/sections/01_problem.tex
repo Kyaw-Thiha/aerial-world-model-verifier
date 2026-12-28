@@ -13,16 +13,27 @@ measure tilt as the direction of the thrust axis in the yaw-aligned camera frame
 roll together, and ask whether this physics-derived quantity can be measured on generated output,
 with stated limits. We do not claim that models break physics.
 
-\OPEN{The check detects missing tilt, mirrored tilt and large tilt errors in generated flights.
-On single clips, small errors are caught reliably only in gentle flights: it catches 80\% of
-errors of 3.5 degrees or more in gentle flights and 9 degrees or more in medium flights, 6 of 10
-at 10 degrees in steep flights, and wrongly rejects 6 of 36 correct flights (17\%). How often
-models make this mistake without being told remains open.}
+The method covers models that take a commanded path. On real flights the path itself can be
+read from the video: with measured tilt the check catches 23 of 23 none and 22 of 23 mirrored
+errors on 23 windows, but the tilt reading there is still too weak. On generated clips the
+direction of travel cannot be read, so the check needs the commanded path
+(Section~\ref{sec:videopath}).
+
+\noindent\textbf{The claim.} The recommended use is comparing models with several clips, not
+judging one video. For several clips of one model, the check finds a shared tilt error of 5
+degrees in at least 92\% of draws of 5 flights, while it wrongly flags 12\% (SolarWM-5B) and
+21\% (SANA-WM) of correct draws. For a single clip, limits for each model reject 1 of 39 correct
+flights instead of 9, and 5 of 21 instead of 8 with a second seed, but the error must reach 66\%
+of the required tilt to be caught in 80\% of clips, against 54\% with earlier shared
+limits. This is a trade: fewer wrong rejections, less sensitive. Missing tilt was caught in 12
+of 12 flights, mirrored tilt in 7 of 10. How often models make this mistake without being told
+remains open.
 
 Figure~\ref{fig:stills} shows one path (\texttt{s\_10}) in the three arms of the known-answer
-set (H04). The evidence has four parts: the exact re-tilt test on new real pictures and paths
-(Section~\ref{sec:sensitivity}), the known-answer set, an earlier separate run on held-out
-simulated clips, and a clean test on two generators (Section~\ref{sec:generators}).
+set (H04). The evidence has five parts: the second test on 24 new paths and 8 new pictures with
+the new limits (Section~\ref{sec:bettercheck}), the first test (Section~\ref{sec:sensitivity}),
+the known-answer set, an earlier separate run on held-out simulated clips, and a clean test on
+two generators (Section~\ref{sec:generators}).
 
 \begin{figure*}[t]
 \centering

@@ -1,0 +1,192 @@
+\section{A better check and a second test}
+\label{sec:bettercheck}
+
+\paragraph{Why one shared limit does not fit both models.}
+On the 95 correct development flights, the S3 gain has median 0.934 for SolarWM-5B and
+0.786 for SANA-WM, a gap of 0.148. The earlier shared limits, 0.810 plus or minus 0.260, reject 14
+of 95 correct flights: 14 of 66 SolarWM-5B and 0 of 29 SANA-WM. A limit fitted on SANA-WM and
+used on SolarWM-5B rejects 22 of 66 correct flights; a limit fitted on SolarWM-5B and used on
+SANA-WM rejects 0 of 29. We therefore fitted one centre per model and one shared width.
+
+\paragraph{The new limits and what they cost.}
+The new limits use the same S3 series and the whole-picture reader. Its limits are 0.934 plus
+or minus 0.460 for SolarWM-5B (0.474 to 1.394) and 0.786 plus or minus 0.460 for SANA-WM (0.327
+to 1.247). They were fitted on the 95 correct development flights with alpha 0.025 and no
+unsure outcome. A still picture (median frame difference under 1.0) or a heading error over 15
+degrees gives path not followed and no tilt verdict. On development paths held out, the new
+limits reject 3 of 95 correct flights (3.2\%), catch 80\% of errors at 66.7\% share of
+required tilt, and reach 80\% at no error size up to 10 degrees; the earlier shared limits
+reject 14 of 95 and reach 80\% at 55.3\% share and 9.5 degrees. The cost is lower sensitivity: the wider
+band leaves more wrong tilt inside it. On development at 10 degrees the earlier shared limits catch 70
+of 85 clips, the new limits 46 of 85; at 5 degrees 47 of 95 against 24 of 95. On the second test
+below, the new limits reject 1 of 39 correct flights and the earlier shared limits 9 of 39. This is a
+trade, not an improvement: fewer wrong rejections, less sensitive. For a model with 24
+correct clips, a rate of 5\% cannot be proved.
+
+\paragraph{Second test: 24 new paths and 8 new pictures.}
+Before any second-test clip was scored we froze the rule. The second test has 48 generated
+clips, 24 from SolarWM-5B
+and 24 from SANA-WM, on 24 new paths (8 gentle, 8 medium, 8 steep) and 8 new real pictures cut
+from open-licence 360-degree drone panoramas on Wikimedia Commons. Each clip is re-tilted by an
+exact camera rotation to errors 0, 2, 5, 7.5 and 10 degrees where the edit is possible. There
+were 39 correct flights (22 SolarWM-5B, 17 SANA-WM), 47 eligible clips, 9 path not followed
+clips, no missing readings and no refused edits. Intervals resample paths (5,000 draws, seed
+1). A clip that is still or has heading error over 15 degrees gives path not followed and is
+counted apart. Table~\ref{tab:seconddeg} gives scores by error size and each model;
+Table~\ref{tab:secondshare} gives the same correct flights by share of required tilt and
+Figure~\ref{fig:secondshare} plots caught against share.
+
+\begin{table*}[t]
+\centering
+\caption{Second test on 39 correct flights (48 clips, 24 paths, 8 pictures): exact re-tilted
+errors in degrees. Rows are required tilt and each model; new limits beside earlier shared
+limits S3. Cells are
+caught/total with 95\% path-bootstrap interval in percent; 0 degrees is correct flights
+wrongly rejected. Last column is the smallest share of required tilt caught in 80\% of clips
+(over 100\% means not reached at a tested error).}
+\label{tab:seconddeg}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}llccccc c@{}}
+\toprule
+Required tilt & Check & 0$^\circ$ wrong & 2$^\circ$ & 5$^\circ$ & 7.5$^\circ$ & 10$^\circ$ & 80\% at share \\
+\midrule
+gentle (5--10$^\circ$) & new & 0/15 (0--0) & 2/15 (0--31) & 11/15 (47--100) & 12/13 (75--100) & 8/8 (100--100) & 65.3\% [54.6, 79.0] \\
+ & earlier & 4/15 (8--44) & 10/15 (53--85) & 13/15 (69--100) & 13/13 (100--100) & 8/8 (100--100) & 60.7\% [22.8, 64.0] \\
+medium (10--20$^\circ$) & new & 1/14 (0--21) & 2/14 (0--31) & 2/14 (0--31) & 6/14 (19--69) & 13/14 (79--100) & 68.0\% [51.9, 83.9] \\
+ & earlier & 4/14 (8--44) & 6/14 (21--67) & 11/14 (62--94) & 10/14 (56--92) & 14/14 (100--100) & 27.1\% [21.4, 69.5] \\
+steep (20--30$^\circ$) & new & 0/10 (0--0) & 0/10 (0--0) & 1/10 (0--33) & 1/10 (0--33) & 3/10 (8--60) & over 100\% \\
+ & earlier & 1/10 (0--33) & 1/10 (0--33) & 2/10 (0--50) & 3/10 (8--60) & 6/10 (30--89) & 43.7\% [40.6, 45.2] \\
+all & new & 1/39 (0--8) & 4/39 (2--20) & 14/39 (18--54) & 19/37 (32--69) & 24/32 (56--91) & 65.5\% [56.8, 81.6] \\
+ & earlier & 9/39 (12--34) & 17/39 (29--58) & 26/39 (50--82) & 26/37 (54--84) & 28/32 (74--97) & 53.5\% [34.9, 63.4] \\
+SolarWM-5B & new & 1/22 (0--14) & 4/22 (5--36) & 8/22 (18--55) & 10/21 (27--70) & 14/19 (53--94) & 73.0\% [49.9, 100.1] \\
+ & earlier & 8/22 (18--55) & 12/22 (32--77) & 13/22 (36--77) & 13/21 (41--82) & 16/19 (67--100) & 58.9\% [18.6, 77.0] \\
+SANA-WM & new & 0/17 (0--0) & 0/17 (0--0) & 6/17 (12--59) & 9/16 (31--81) & 10/13 (50--100) & 64.5\% [56.7, 77.0] \\
+ & earlier & 1/17 (0--18) & 5/17 (12--53) & 13/17 (53--94) & 13/16 (60--100) & 12/13 (75--100) & 48.2\% [25.0, 60.5] \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[t]
+\centering
+\caption{The same 39 correct flights by share of required tilt (\%). Rows are required tilt;
+cells are caught/total in each bin. The first bin includes correct flights and small errors;
+a dash means no tested clip fell in that bin. New limits beside earlier shared limits.}
+\label{tab:secondshare}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}llccccccccc@{}}
+\toprule
+Required tilt & Check & 0--7.5 & 7.5--15 & 15--22.5 & 22.5--30 & 30--45 & 45--60 & 60--80 & 80--100 & 100+ \\
+\midrule
+gentle & new & 0/15 & --- & 0/4 & 2/9 & 0/2 & 3/6 & 8/9 & 10/11 & 10/10 \\
+ & earlier & 4/15 & --- & 2/4 & 7/9 & 1/2 & 4/6 & 9/9 & 11/11 & 10/10 \\
+medium & new & 1/14 & 1/10 & 1/4 & 1/5 & 2/12 & 7/12 & 7/9 & 4/4 & --- \\
+ & earlier & 4/14 & 4/10 & 2/4 & 4/5 & 9/12 & 10/12 & 8/9 & 4/4 & --- \\
+steep & new & 0/13 & 0/7 & 1/9 & 0/6 & 4/14 & 0/1 & --- & --- & --- \\
+ & earlier & 1/13 & 1/7 & 2/9 & 1/6 & 7/14 & 1/1 & --- & --- & --- \\
+all & new & 1/42 & 1/17 & 2/17 & 3/20 & 6/28 & 10/19 & 15/18 & 14/15 & 10/10 \\
+ & earlier & 9/42 & 5/17 & 6/17 & 12/20 & 17/28 & 15/19 & 17/18 & 15/15 & 10/10 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/fig_second_share.pdf}
+\caption{Share of correct-flight versions caught against tilt error as share of required tilt
+for the new limits and the earlier shared limits on the second test. The first bin includes
+correct flights at 0\% and small errors; dotted line 80\%.}
+\label{fig:secondshare}
+\end{figure}
+
+\paragraph{What the second test shows.}
+The new limits reject 1 of 39 correct flights (0 to 8\%), the earlier shared limits 9 of 39 (12
+to 34\%). The new limits reach 80\% caught at 65.5\% of the required tilt (95\% interval 56.8 to
+81.6); the earlier shared limits reach 80\% at 53.5\% (34.9 to 63.4). In degrees the new limits
+reach 80\% at no tested size up to 10 degrees; the earlier shared limits reach it at 8.9
+degrees (4.8 to 9.9). By group, the new limits reach 80\% at 5.9 degrees in gentle flights (4.3
+to 7.8), 9.4 in medium (8.5 to 9.9), and over 10 in steep; the earlier shared limits reach it
+at 4.0, 8.2 and over 10. By model, the new limits reject 1 of 22 SolarWM-5B flights and 0 of
+17 SANA-WM; the earlier shared limits reject 8 of 22 and 1 of 17. The new limits reach 80\% at
+73.0\% share for SolarWM-5B and 64.5\% for SANA-WM. On the second seed (SolarWM-5B, seed 43)
+the new limits reject 5 of 21 correct flights against 8 of 21 for the earlier shared limits;
+with the main test that is 6 of 60 (10\%) against 17 of 60. The low main count of 1 of 39 is
+therefore partly luck. The reading rules call this a
+trade: fewer wrong rejections, less sensitive; we do not call it improved. On commanded errors,
+missing tilt is caught in 12 of 12 flights and mirrored tilt in 7 of 10, with 10 path not
+followed clips counted apart (4 none, 6 mirrored). The mirrored misses are \texttt{nm1} in both
+models (the change is shown) and \texttt{nm3} in SANA-WM (the command is ignored).
+
+\paragraph{Steep flights by share.}
+A 10 degree error is 100 to 200\% of the required tilt of a gentle flight, 50 to 100\% of a
+medium flight, and only 33 to 50\% of a steep flight. The same number of degrees is therefore a
+much smaller share in a steep flight. In every group the correct flights scatter by about 10\%
+of the required tilt: median absolute deviation of S3 gain from the model centre, in percent
+of required tilt, is 11.8\% in gentle, 14.0\% in medium, 14.1\% in steep, and 13.3\% over all
+39 flights. Steep flights are not a failure by themselves: the tested 10 degree error is still
+only 33 to 50\% of their required tilt, near the scatter floor, so no 60 to 80\% or larger
+share bin is tested in steep. At 30 to 45\% share the new limits catch 4 of 14 steep clips,
+2 of 12 medium and 0 of 2 gentle; at 45 to 60\% it catches 0 of 1 steep, 7 of 12 medium and 3
+of 6 gentle. Table~\ref{tab:secondshare} and Figure~\ref{fig:secondshare} put the groups on one
+share axis.
+
+\paragraph{Several clips per model.}
+We recommend the check for comparing models with several clips, not for judging one video. The
+statement written before the run is: 5 paths of one model catch a shared error of 5 degrees or
+less in at least 80\% of draws. It does not hold as written, because at 2 degrees the check
+catches only 44\% of little errors and 66\% of much errors for SolarWM-5B, and 55\% and 100\%
+for SANA-WM. At 5 degrees, groups of 5 paths are caught in 92\% to 100\% of draws (Table~\ref{tab:secondgroups}).
+The smallest shared error caught in 80\% of draws is therefore between 2 and 5 degrees. At the
+same time the check wrongly flags 12\% of SolarWM-5B correct draws and 21\% of SANA-WM correct
+draws at 5 paths, not the 5\% aimed for; the SANA-WM wrong rate stays at 22\% with 10 or 20
+paths because its centre moved on the new pictures (0.79 to 0.82; SolarWM-5B 0.93 to 0.95).
+Table~\ref{tab:secondgroups} gives groups of 3, 5, 10 and 20 paths of one model, using the frozen
+limits. The limit is the 95th percentile of the absolute mean deviation when the centre is
+fitted on one random half of that model's development paths and draws come from the other half.
+
+\begin{table*}[t]
+\centering
+\caption{Groups of paths of one model with a shared tilt error: 5,000 draws, seed 1. Columns
+are the frozen limit, wrong flags at 0 degrees, caught at 5 degrees (little and much) and
+caught at 45 to 60\% share (little and much). Cells are draws caught or flagged / 5,000
+(percent), so both degrees and share of required tilt are shown.}
+\label{tab:secondgroups}
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\begin{tabular}{@{}llcccccc@{}}
+\toprule
+Model & paths & limit & wrong at 0$^\circ$ & 5$^\circ$ little & 5$^\circ$ much & 45--60\% little & 45--60\% much \\
+\midrule
+SolarWM-5B & 3 & 0.234 & 766/5000 (15\%) & 4108/5000 (82\%) & 4060/5000 (81\%) & 4273/5000 (85\%) & 5000/5000 (100\%) \\
+ & 5 & 0.196 & 606/5000 (12\%) & 4802/5000 (96\%) & 4595/5000 (92\%) & 4750/5000 (95\%) & 5000/5000 (100\%) \\
+ & 10 & 0.158 & 400/5000 (8\%) & 4997/5000 (100\%) & 4950/5000 (99\%) & 4993/5000 (100\%) & 5000/5000 (100\%) \\
+ & 20 & 0.134 & 231/5000 (5\%) & 5000/5000 (100\%) & 5000/5000 (100\%) & 5000/5000 (100\%) & 5000/5000 (100\%) \\
+SANA-WM & 3 & 0.120 & 982/5000 (20\%) & 4863/5000 (97\%) & 5000/5000 (100\%) & 5000/5000 (100\%) & 5000/5000 (100\%) \\
+ & 5 & 0.103 & 1048/5000 (21\%) & 4979/5000 (100\%) & 5000/5000 (100\%) & 5000/5000 (100\%) & 5000/5000 (100\%) \\
+ & 10 & 0.087 & 1082/5000 (22\%) & 5000/5000 (100\%) & 5000/5000 (100\%) & 5000/5000 (100\%) & 5000/5000 (100\%) \\
+ & 20 & 0.078 & 1108/5000 (22\%) & 5000/5000 (100\%) & 5000/5000 (100\%) & 5000/5000 (100\%) & 5000/5000 (100\%) \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\paragraph{Late tilt and constant offset.}
+The new limits caught 2 of 39 late clips (0.25\,s delay) and 4 of 39 constant 8 degree offset
+clips; the earlier shared limits caught 13 of 39 and 10 of 39. The late-tilt note caught 28 of 39 but is only a
+note and does not enter the verdict; for the offset the separate note is not an offset check.
+Late tilt and constant offset remain limits of the method.
+
+\paragraph{What the models do by themselves.}
+SolarWM-5B sometimes hardly moves on straight braking flights. Across 147 correct-command clips
+across the first and second tests (48 paths), 5 clips (3.4\%) and 4 paths (8.3\%) are nearly still
+(median frame difference under 1.0), all SolarWM-5B: 4 of 28 accel\_brake clips (3 of 9 paths)
+and 1 of 27 slalom clips (1 of 9 paths). Named cases include \texttt{s7} in seeds 43 and 44
+(first test), \texttt{nm6} in seed 43 and \texttt{ns6} in seed 42. The new still rule finds
+\texttt{nm6} seed 43 and \texttt{ns6} seed 42; the earlier \texttt{s7} clips had median frame
+difference 0.71 and 0.74. On \texttt{m1} and \texttt{s2}, SolarWM-5B tilts too much in 3 of 3
+seeds by both readings, but the speed cannot be checked from the video, so they stay
+\texttt{unsure}; we do not call them mistakes. One SANA-WM clip, \texttt{g1} seed 42, reads
+both gains low on the same side; this is exploratory and no path-level claim is made from one
+clip. Exploratory: over 12 arc paths (26 clips), SolarWM-5B shows a median gain of 1.25 [1.12,
+1.35], by the reader 1.22 and by camera motion 1.26, against 0.79 for SANA-WM; the speed is not
+checked.
