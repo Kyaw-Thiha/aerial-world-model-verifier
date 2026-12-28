@@ -104,10 +104,6 @@ def load_limits_file(path: Path | str) -> dict:
     return _normalise(raw, str(path))
 
 
-def known_models() -> list[str]:
-    return sorted(load_limits_file(PACKAGE_LIMITS)["centres"])
-
-
 def resolve_limits(model: str | None, limits_file: str | None) -> tuple[dict, str]:
     """Return (limits, model name) from a known model name or a limits file."""
     if limits_file is None:

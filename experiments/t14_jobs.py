@@ -1,7 +1,4 @@
-"""Build the T14 job lists for remote/t13_read.py and remote/t13_motion.py.
-
-    pixi run python experiments/t14_jobs.py test
-"""
+"""Build the T14 job lists for remote/t13_read.py and remote/t13_motion.py."""
 from __future__ import annotations
 
 import argparse
@@ -14,7 +11,7 @@ import numpy as np
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from experiments.t14_inputs import MODELS, test_b_clips, test_plan  # noqa: E402
+from experiments.t14_inputs import MODELS, SUMMARY_T14, test_b_clips, test_plan  # noqa: E402
 
 TEST_PATHS = ROOT / "results/t14/paths.npz"
 OUT = ROOT / "data/t14/jobs"
@@ -37,7 +34,7 @@ def constant_levels(all_paths: list[str], size_deg: float) -> dict[str, str]:
             for i, p in enumerate(sorted(all_paths))}
 
 
-def _error_levels(path: str, kind: str, peak: float, const_level: str) -> list[str]:
+def _error_levels(kind: str, peak: float, const_level: str) -> list[str]:
     levels = [f"{kind}_{s:g}" for s in TEST_SIZES
               if not (kind == "little" and s > peak + 1e-9)]
     return levels + ["late_4", const_level]
@@ -65,14 +62,14 @@ def test_jobs(paths_npz, const_offset_deg: float = DEFAULT_CONST_OFFSET_DEG) -> 
             path, pic = row["path"], row["picture"]
             clip_id = f"{path}__{pic}__correct"
             peak = float(np.nanmax(np.asarray(paths_npz[f"{path}__tilt_req"], float)))
-            errors = _error_levels(path, kinds[path], peak, const_a[path])
+            errors = _error_levels(kinds[path], peak, const_a[path])
             levels = ["orig", "zero_0"] + errors
             job = base(model, "t14A", clip_id, path, "t14_testA")
             out["testA_read"].append({**job, "levels": levels, "inputs": TEST_INPUTS})
             out["testA_motion"].append({**job, "levels": [lv for lv in levels if lv != "orig"]})
             out["testA_orig_motion"].append({**job, "levels": ["orig"]})
 
-    b_clips = test_b_clips(paths_npz_rows(paths_npz))
+    b_clips = test_b_clips(json.loads(SUMMARY_T14.read_text()))
     b_paths = sorted({path for path, _, _ in b_clips})
     b_kinds = path_kinds(b_paths)
     const_b = constant_levels(b_paths, float(const_offset_deg))
@@ -80,19 +77,13 @@ def test_jobs(paths_npz, const_offset_deg: float = DEFAULT_CONST_OFFSET_DEG) -> 
         for path, pic, arm in b_clips:
             clip_id = f"{path}__{pic}__{arm}"
             peak = float(np.nanmax(np.asarray(paths_npz[f"{path}__tilt_req"], float)))
-            errors = _error_levels(path, b_kinds[path], peak, const_b[path])
+            errors = _error_levels(b_kinds[path], peak, const_b[path])
             levels = ["orig", "zero_0"] + errors
             job = base(model, "t14B", clip_id, path, "t14_testB")
             out["testB_read"].append({**job, "levels": levels, "inputs": TEST_INPUTS})
             out["testB_motion"].append({**job, "levels": [lv for lv in levels if lv != "orig"]})
             out["testB_orig_motion"].append({**job, "levels": ["orig"]})
     return out
-
-
-def paths_npz_rows(paths_npz) -> list[dict]:
-    from experiments.t14_inputs import SUMMARY_T14
-
-    return json.loads(SUMMARY_T14.read_text())
 
 
 def write_test_jobs(paths_npz, out_dir: Path,

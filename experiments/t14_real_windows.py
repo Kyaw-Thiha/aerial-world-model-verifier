@@ -1,9 +1,4 @@
-"""T14: more real UZH-FPV forward windows, chosen from the full flights.
-
---prepare selects every eligible 81-frame window, applies the reading case and measured-gain
-rule of configs/t14_real_rule.yaml, and writes data/t14/real/windows.json and windows.npz
-plus the read and camera-motion job lists for remote/t13_read.py and remote/t13_motion.py.
-"""
+"""T14: eligible real UZH-FPV forward windows and their job lists (configs/t14_real_rule.yaml)."""
 from __future__ import annotations
 
 import argparse

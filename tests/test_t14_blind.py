@@ -10,7 +10,7 @@ from experiments.t13_score import combined_stats
 from experiments.t3_common import score
 from experiments.t14_blind import (
     ALPHAS, choose_joint_alpha, delay_s, fit_scalar, held_out_decisions,
-    offset_deg, s3_series, scalar_rejected, shift_error_series, union_decisions)
+    offset_deg, s3_series, scalar_rejected, shift_error_series)
 from src.depicted.retilt import target_lean
 
 

@@ -60,8 +60,6 @@ def test_fit_limits_variants_and_alphas():
                              clip_id=f"{model}_{i}", gain=centre + scale * rng.standard_normal()))
     fa = fit_limits(rows, "a", 0.05)
     assert centre_for(fa, "solarwm") == centre_for(fa, "sana")
-    for r in rows:
-        pass
     gains = np.array([r["s3_gain_whole"] for r in rows])
     assert fa["centre"] == pytest.approx(float(np.median(gains)))
     rejected = sum(abs(r["s3_gain_whole"] - fa["centre"]) > fa["width"] for r in rows)
@@ -77,8 +75,8 @@ def test_fit_limits_variants_and_alphas():
             assert rej <= int(np.floor(alpha * len(sub)))
         fc = fit_limits(rows, "c", alpha)
         assert centre_for(fc, "solarwm") != pytest.approx(centre_for(fc, "sana"))
-        cw = [abel for abel in (width_for(fc, "solarwm"), width_for(fc, "sana"))]
-        assert cw[0] == pytest.approx(cw[1])
+        widths = [width_for(fc, "solarwm"), width_for(fc, "sana")]
+        assert widths[0] == pytest.approx(widths[1])
         total = sum(abs(r["s3_gain_whole"] - centre_for(fc, r["model"])) > width_for(fc, r["model"])
                     for r in rows)
         assert total <= int(np.floor(alpha * len(rows)))

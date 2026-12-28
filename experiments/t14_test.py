@@ -1,9 +1,4 @@
-"""T14 step 6 test: frozen check on the new paths and pictures, with a development rehearsal mode.
-
-Rule and clips come from a frozen yaml config (default configs/t14_test_frozen.yaml).
-Rehearsal runs the same tables on the development clips; its output defaults to
-results/t14/dev_rehearsal.
-"""
+"""T14 frozen test on the new paths and pictures (configs/t14_test_frozen.yaml), with a rehearsal mode."""
 from __future__ import annotations
 
 import argparse
@@ -25,14 +20,12 @@ from experiments.t13_score import (  # noqa: E402
     RATE_KINDS, camera_lean, level_spec, reader_leans, realized_error_deg,
     version_statistics)
 from experiments.t13_test import (  # noqa: E402
-    _boot_weights, _ci_interval, _command_lean, _lean_spread_deg, _num, _pair_correct,
-    _shown_change, _smallest_ci, heading_error, load_path_arrays, orig_pose_for,
-    path_level)
+    _command_lean, _lean_spread_deg, _num, _pair_correct, _shown_change, heading_error,
+    load_path_arrays, orig_pose_for, path_level)
 from experiments.t14_blind import _pose_fps, delay_s, offset_deg, s3_series  # noqa: E402
 from experiments.t14_check import (  # noqa: E402
-    OLD_LIMITS, _cross, _group_classes, _interval, _load_b_rows, bootstrap_metrics,
-    choice_metrics, held_out_verdicts, old_verdict, _load_dev_rows,
-    share_pct as check_share_pct)
+    _group_classes, _load_b_rows, bootstrap_metrics, choice_metrics, held_out_verdicts,
+    old_verdict, _load_dev_rows, share_pct as check_share_pct)
 from experiments.t3_common import score  # noqa: E402
 from src.depicted.retilt import target_lean  # noqa: E402
 
@@ -170,10 +163,7 @@ def _clip_file_for(rec: dict, cfg: dict, clip_root: Path | None = None) -> Path:
 
 def compute_motion_map(records: list[dict], cfg: dict,
                        clip_root: Path | None = None) -> dict:
-    """Image-motion numbers per clip: mad_median and moving_pair_fraction.
-
-    Explicit values in the record win; otherwise the clip video is measured.
-    """
+    """Image-motion numbers per clip: record values win, else the clip video is measured."""
     out: dict[tuple, dict] = {}
     todo: dict[tuple, str] = {}
     for rec in records:
@@ -205,12 +195,6 @@ def compute_motion_map(records: list[dict], cfg: dict,
                 "moving_pair_fraction": mov if math.isfinite(mov) else None,
             }
     return out
-
-
-def compute_mad_map(records: list[dict], cfg: dict, clip_root: Path | None = None) -> dict:
-    """Median frame change per clip as a plain number map (compatibility wrapper)."""
-    motion = compute_motion_map(records, cfg, clip_root)
-    return {k: v.get("mad_median") for k, v in motion.items()}
 
 
 def _read_version(read_root: Path | None, motion_root: Path | None, model: str,
@@ -458,14 +442,6 @@ def _annotate_verdicts(row: dict, cfg: dict) -> None:
         row["note_late_verdict"] = "pass"
 
 
-def verdict_row(row: dict, cfg: dict) -> str:
-    """Full frozen verdict for one version row: pass, fail, unsure or path not followed."""
-    base = {"kind": "zero", "size": 0.0, "path_not_followed": False}
-    base.update(row)
-    _annotate_verdicts(base, cfg)
-    return base["new_verdict"]
-
-
 # ------------------------------------------------------------------ commanded errors
 def add_command_stats(b_rows: list[dict], a_records: list[dict], path_arrays: dict,
                       series_cache: dict) -> None:
@@ -576,7 +552,6 @@ def _subset_rows(rows: list[dict], name: str) -> list[dict]:
 def _with_correct_copy(rows: list[dict]) -> list[dict]:
     # bootstrap_metrics keys its zero block on correct; the subset is already the population
     return [{**r, "correct": True} for r in rows]
-
 
 
 def table_for(rows: list[dict], verdict_key: str, sizes: list[float],
@@ -1063,7 +1038,6 @@ def reading_statements(summary: dict, cfg: dict) -> dict:
     new = correct_all["new"]
     old = correct_all["old"]
     new_rate = (new["zero"]["caught"] / new["zero"]["n"]) if new["zero"]["n"] else float("nan")
-    old_rate = (old["zero"]["caught"] / old["zero"]["n"]) if old["zero"]["n"] else float("nan")
     new_share = new["smallest_share"].get("value")
     old_share = old["smallest_share"].get("value")
     rules = cfg["reading_rules"]
@@ -1208,7 +1182,6 @@ def _share_text(d: dict) -> str:
     return text
 
 
-
 def _table_a_lines(pop: dict, sizes: list[float], title: str) -> list[str]:
     lines = [f"| {title} | Check | Wrong rejections at 0 deg | Unsure at 0 deg | "
              "Path not followed | Smallest size at 80% (deg) | "
@@ -1267,7 +1240,6 @@ def _table_share_a_lines(pop: dict, cfg: dict, title: str) -> list[str]:
                 f"{z['unsure']}/{z['n']} | {z['path_not_followed']} | "
                 f"{_share_text(t['smallest_share'])} | " + " | ".join(cells) + " |")
     return lines
-
 
 
 def _late_offset_lines(rows: list[dict], title: str, note_col: bool = False) -> list[str]:
@@ -1477,10 +1449,6 @@ def render_report(summary: dict, cfg: dict) -> str:
     st = rs["several_clips"]
     lines += [f"Statement: {st.get('statement', '5 paths catch a shared error of 5 degrees or less in at least 80% of draws.')} "
               f"Result: {'holds' if st['holds'] else 'does not hold'}.", ""]
-    for g in summary["groups"]:
-        if g["measure"] != "size":
-            continue
-        pass
     models = [m for m in cfg["models"] if any(g["model"] == m for g in summary["groups"])]
     for model in models:
         lines += [f"### {model}, degrees", "",

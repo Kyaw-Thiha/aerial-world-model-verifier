@@ -1,9 +1,4 @@
-"""T14 blind spots: late tilt from stored series and constant offset from reader lean.
-
-Implements configs/t14_blind_prereg.yaml. The reusable scoring functions delay_s and
-offset_deg take arrays only; the rest builds error variants on stored series, fits
-held-out path limits and writes tables.
-"""
+"""T14 blind spots: late tilt and constant offset variants fitted from stored series (configs/t14_blind_prereg.yaml)."""
 from __future__ import annotations
 
 import argparse
@@ -216,14 +211,6 @@ def _gain(required: np.ndarray, shown: np.ndarray | None, tilt: np.ndarray) -> f
     if n < 2:
         return float("nan")
     return _num(score(required[:n], shown[:n], tilt[:n]).get("gain"))
-
-
-def _peak_tilt(path_arrays: dict, path: str) -> float:
-    arr = path_arrays.get(path)
-    if arr is None:
-        return float("nan")
-    tilt = np.asarray(arr["tilt_req"], dtype=float)
-    return float(np.nanmax(tilt)) if np.isfinite(tilt).any() else float("nan")
 
 
 def _realized_late_deg(required: np.ndarray, seconds: float, fps: float) -> float:
@@ -539,13 +526,12 @@ def _correct_zero_wrong(rows: list[dict], decisions: list[bool]) -> dict:
             "missing": missing}
 
 
-def _s3_price(rows: list[dict], variant: str, alpha: float) -> float | None:
+def _s3_price(variant: str, alpha: float) -> float | None:
     """Smallest error share caught in 80% by the S3 check at alpha, using all t13 rate rows."""
     all_rows = _load_dev_rows()
     rate_rows = [r for r in all_rows
                  if is_correct(r) and r.get("kind") in RATE_KINDS
                  and math.isfinite(_num(r.get("size")))]
-    # Attach the same series rows to zero rate rows? S3 price only needs scalar s3_gain_whole.
     zero = [r for r in rate_rows if r.get("kind") == "zero"]
     paths = sorted({str(r.get("path")) for r in zero})
     by_path = {}
@@ -564,7 +550,6 @@ def _s3_price(rows: list[dict], variant: str, alpha: float) -> float | None:
 
 
 def evaluate(rows: list[dict]) -> dict:
-    zero_rows = [r for r in rows if r.get("kind") == "zero"]
     tables: dict = {"solo": [], "late": [], "offset": [], "joint": [], "reading": []}
 
     # Solo checks at alpha 0.05.
@@ -628,12 +613,12 @@ def evaluate(rows: list[dict]) -> dict:
 
     # Joint rules: every variant, late method, member set, plus S3 price.
     for variant in VARIANTS:
-        price_before = _s3_price(rows, variant, 0.05)
+        price_before = _s3_price(variant, 0.05)
         for late_name in LATE_NAMES:
             for members in (("s3", "late", "offset"), ("s3", "late"), ("s3", "offset")):
                 alpha, dec, wrong, n_zero, met = choose_joint_alpha(
                     rows, variant, late_name, members)
-                price_after = _s3_price(rows, variant, alpha)
+                price_after = _s3_price(variant, alpha)
                 tables["joint"].append({
                     "variant": variant, "late_method": late_name,
                     "members": "+".join(members), "alpha": float(alpha),
@@ -688,8 +673,7 @@ def evaluate(rows: list[dict]) -> dict:
             for size in sizes:
                 cells = []
                 for sign in (("early", "late") if family == "late" else ("plus", "minus")):
-                    axis = None if family == "late" else None
-                    cells.append(_rate_cells(rows, solo, family, size, sign, axis,
+                    cells.append(_rate_cells(rows, solo, family, size, sign, None,
                                              lambda r: True))
                 n = sum(c["n"] for c in cells)
                 k = sum(c["caught"] for c in cells)
@@ -766,11 +750,6 @@ def write_jobs(out_dir: Path = JOB_DIR) -> dict:
             "clips": [f"{j['model']}__{j['clip_id']}" for j in read_jobs]}
 
 
-def _load_confirmation_series(model: str, clip_id: str, level: str, required: np.ndarray,
-                              read_root: Path, motion_root: Path):
-    return _series_for_stem(read_root, motion_root, model, "testA", clip_id, level, required)
-
-
 def confirmation_table(read_root: Path | None = None,
                        motion_root: Path | None = None) -> list[dict]:
     """Compare late and offset changes measured on real re-tilted frames with stored-series changes."""
@@ -803,8 +782,8 @@ def confirmation_table(read_root: Path | None = None,
 
             if not _has("zero_0"):
                 continue
-            base_real = _load_confirmation_series(
-                model, clip_id, "zero_0", req, read_root, motion_root)
+            base_real = _series_for_stem(read_root, motion_root, model, "testA",
+                                         clip_id, "zero_0", req)
             base_stat = _base_statistics(base_real)
             stored_base = _series_for_stem(ROOT / "results/t13/read/testA",
                                            ROOT / "data/t13/motion/testA",
@@ -814,8 +793,8 @@ def confirmation_table(read_root: Path | None = None,
             for level in ("late_4", "constr_5", "constp_5", "constr_8", "constp_8"):
                 if not _has(level):
                     continue
-                real = _load_confirmation_series(model, clip_id, level, req,
-                                                 read_root, motion_root)
+                real = _series_for_stem(read_root, motion_root, model, "testA",
+                                        clip_id, level, req)
                 real_stat = _base_statistics(real)
                 if level == "late_4":
                     for method in LATE_NAMES:

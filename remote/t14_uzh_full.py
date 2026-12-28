@@ -1,16 +1,5 @@
-"""T14: full UZH-FPV forward flights on awmv-t-results, truth and window clips.
-
-Writes under ``/t14/uzh_full/<seq>/`` on awmv-t-results:
-  truth.npz   t, pos, quat, t_unix, gt, gt_t0 for every stride-2 frame inside the truth interval
-  meta.json   intrinsics, frame names and timestamps, Kalibr chains and provenance
-and, for a json list of windows, under ``/t14/real/clips/<window_id>/clip.mp4``:
-  81 pinhole-undistorted grey frames start..start+80, libx264 crf 10 yuv420p.
-
-Zips are read from the cached copies on awmv-e-data or awmv-c-data; neither volume is written.
-All other state comes from awmv-t-results.
-
-    pixi run modal run remote/t14_uzh_full.py --seqs indoor_forward_3 --offsets indoor_forward_3=0
-    pixi run modal run remote/t14_uzh_full.py --windows data/t14/real/windows.json
+"""T14: full UZH-FPV forward flights on awmv-t-results, truth arrays and 81-frame window clips.
+Usage: `pixi run modal run remote/t14_uzh_full.py --seqs ...` or `--windows data/t14/real/windows.json`.
 """
 from __future__ import annotations
 
@@ -232,7 +221,7 @@ def clips(windows: list[dict]) -> str:
         if not todo:
             continue
 
-        stem, rig = SEQUENCES[seq][0], SEQUENCES[seq][1]
+        stem = SEQUENCES[seq][0]
         zpath = _local_or_fetch(f"{stem}.zip", e_zip_dir)
         with zipfile.ZipFile(zpath) as z:
             for w in todo:
@@ -266,13 +255,6 @@ def clips(windows: list[dict]) -> str:
                        "written": written})
 
 
-def _estimate_clips(windows: list[dict]) -> dict:
-    n_flights = len({w["seq"] for w in windows})
-    seconds = 25.0 * n_flights + 12.0 * len(windows)
-    return {"n_windows": len(windows), "n_flights": n_flights,
-            "est_seconds": seconds, "est_cost_usd": seconds * 0.00005}
-
-
 @app.local_entrypoint()
 def main(seqs: str = "", offsets: str = "", windows: str = "", dry: bool = False):
     import json
@@ -286,7 +268,12 @@ def main(seqs: str = "", offsets: str = "", windows: str = "", dry: bool = False
         job = [{"id": w.get("id") or w["clip_id"], "seq": w["seq"],
                 "start": int(w["start"])} for w in items]
         if dry:
-            print(json.dumps(_estimate_clips(job), indent=1))
+            # cost estimate: 25 s per flight plus 12 s per window
+            n_flights = len({w["seq"] for w in job})
+            seconds = 25.0 * n_flights + 12.0 * len(job)
+            print(json.dumps({"n_windows": len(job), "n_flights": n_flights,
+                              "est_seconds": seconds, "est_cost_usd": seconds * 0.00005},
+                             indent=1))
             return
         print("clips", clips.remote(job), flush=True)
         return

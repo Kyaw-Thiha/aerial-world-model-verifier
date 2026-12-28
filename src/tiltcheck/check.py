@@ -26,10 +26,6 @@ class Refusal(Exception):
     """The check cannot run on this input; the message says why."""
 
 
-def _f_px_from_fov(width: int, fov_deg: float) -> float:
-    return (float(width) / 2.0) / math.tan(math.radians(fov_deg) / 2.0)
-
-
 def _series_error_deg(reader: np.ndarray | None, camera: np.ndarray | None,
                       lean: np.ndarray, tilt: np.ndarray) -> float | None:
     """RMS angle in degrees between the combined shown lean and the required lean."""
@@ -97,7 +93,8 @@ def measure_clip(video: Path | None, path_csv: Path | str, fov: float | None,
             raise Refusal(str(e)) from e
         if info["width"] <= 0:
             raise Refusal(f"cannot read the frame width of {video}; --fov needs the width")
-        f_px = _f_px_from_fov(info["width"], fov)
+        # pinhole focal length from the horizontal field of view
+        f_px = (float(info["width"]) / 2.0) / math.tan(math.radians(fov) / 2.0)
         try:
             readings = readings_mod.run_local(Path(video), f_px)
         except readings_mod.ReadingsError as e:

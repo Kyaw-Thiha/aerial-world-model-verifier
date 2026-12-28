@@ -1,7 +1,4 @@
-"""T14 own path: did the generated clips fly their commanded path?
-
-Rule in configs/t14_own_path_rule.yaml. Writes results/t14/own_path/.
-"""
+"""T14 own path: did the generated clips fly their commanded path (configs/t14_own_path_rule.yaml)?"""
 from __future__ import annotations
 
 import argparse
@@ -38,14 +35,6 @@ SEED44_READ = ROOT / "results/t14/read/seed44"
 SEED44_MOTION = ROOT / "data/t14/motion/seed44"
 JOBS_DIR = ROOT / "data/t14/jobs"
 
-
-def _read_dir(job: str) -> Path:
-    return SEED44_READ if job == SEED44_JOB else READ_ROOT / job
-
-
-def _motion_dir(job: str) -> Path:
-    return SEED44_MOTION if job == SEED44_JOB else MOTION_ROOT / job
-
 R_CB = camera_to_body_pitched(0.0)
 E3 = np.array([0.0, 0.0, 1.0])
 UP_CAM_START = R_CB.T @ E3
@@ -68,7 +57,6 @@ SEED44_TAG = "t14S44"
 SEED44_CLIPS_SPEC = (("s7", "p08"), ("m1", "p08"), ("s2", "p16"))
 SUSPECT_PATHS = ("s7", "m1", "s2")
 COMPARE_PATHS = ("m7", "g7")
-PERCENT = (5.0, 95.0)
 
 
 def _num(value) -> float:
@@ -261,7 +249,7 @@ def image_summary(mads: np.ndarray, flows: np.ndarray) -> dict:
     }
 
 
-def _read_gray(path: Path):
+def _read_frames(path: Path):
     import cv2
 
     cap = cv2.VideoCapture(str(path))
@@ -279,7 +267,7 @@ def image_series(video: Path, with_full_frames: bool = False) -> dict:
     """Per-pair MAD, Farneback flow and (optionally) the full color frames."""
     import cv2
 
-    frames_full = _read_gray(video)
+    frames_full = _read_frames(video)
     small = [cv2.resize(cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY), (160, 90),
                        interpolation=cv2.INTER_AREA).astype(float)
              for fr in frames_full]
@@ -343,10 +331,6 @@ def expansion_series(frames: list) -> np.ndarray:
 
 
 # ------------------------------------------------------------------ decisions and limits
-def percentile() -> float:
-    return float(PERCENT[0])
-
-
 def path_limits(ref_rows: list[dict], path: str) -> dict:
     """Leave-one-path-out limits from the correct reference clips on other paths."""
     other = [r for r in ref_rows if r.get("path") != path]
@@ -458,7 +442,7 @@ def verdict_for(path_status: str, tilt_wrong_command: bool, tilt_wrong_own_path:
                 two_agree: bool) -> str:
     """Exploratory verdict from path status and both tilt judgements."""
     if path_status != "path flown":
-        return path_status if path_status != "path not followed" else "path not followed"
+        return path_status
     if tilt_wrong_command and tilt_wrong_own_path:
         return "mistake by the model" if two_agree else "unsure"
     if bool(tilt_wrong_command) != bool(tilt_wrong_own_path):
@@ -817,11 +801,13 @@ def run(out_dir: Path = OUT_DIR) -> dict:
     for r in rows:
         cmd = paths[r["path"]]
         stem = _stem(r["model"], r["tag"], r["clip_id"], "orig")
-        motion_file = _motion_dir(r["job"]) / f"{stem}.npz"
-        read_file = _read_dir(r["job"]) / f"{stem}.json"
+        motion_root = SEED44_MOTION if r["job"] == SEED44_JOB else MOTION_ROOT / r["job"]
+        read_root = SEED44_READ if r["job"] == SEED44_JOB else READ_ROOT / r["job"]
+        motion_file = motion_root / f"{stem}.npz"
+        read_file = read_root / f"{stem}.json"
         if not read_file.exists():
             # testA43 has no orig reading; zero_0 is the untouched clip and the same frames
-            alt = _read_dir(r["job"]) / f"{_stem(r['model'], r['tag'], r['clip_id'], 'zero_0')}.json"
+            alt = read_root / f"{_stem(r['model'], r['tag'], r['clip_id'], 'zero_0')}.json"
             if alt.exists():
                 read_file = alt
         c2w = motion_poses(motion_file) if motion_file.exists() else None

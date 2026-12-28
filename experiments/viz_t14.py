@@ -1,7 +1,5 @@
 """Night 4 overlay videos and page: suspect seeds, real flights and the video-path test.
-
-    pixi run -e gpu python -m experiments.viz_t14 videos
-    pixi run -e gpu python -m experiments.viz_t14 index
+Run with `pixi run -e gpu python -m experiments.viz_t14 videos` or `index`.
 """
 from __future__ import annotations
 
@@ -126,10 +124,6 @@ def pick_real_windows(windows: list[dict]) -> list[dict]:
             raise ValueError(f"no {group} window")
         picked.extend(pool[:1] if group == "indoor" else pool[:2])
     return picked
-
-
-def real_file_name(window_id: str) -> str:
-    return f"real_{window_id}.mp4"
 
 
 def selected_real_windows() -> list[dict]:
@@ -572,7 +566,7 @@ def render_videos(overwrite: bool = False) -> list[Path]:
         truth = np.asarray(w["truth_lean"], dtype=float)
         req_tilt, truth_tilt, shown_tilt = _tilt_deg(req), _tilt_deg(truth), _tilt_deg(shown)
         fps = float(w["fps"])
-        out = CLIPS / real_file_name(w["id"])
+        out = CLIPS / f"real_{w['id']}.mp4"
 
         def make(k, w=w, frames=frames, shown=shown, req=req, truth=truth,
                  shown_tilt=shown_tilt, req_tilt=req_tilt, truth_tilt=truth_tilt, fps=fps):
@@ -620,7 +614,7 @@ def video_entries() -> list[dict]:
         line = (f"Real {kind} flight {w['id']}: measured gain "
                 f"{float(w['measured_gain']):.3f}, RMS angle {float(w['rms_angle_deg']):.2f} "
                 "deg between thrust axes. Measured, required and shown tilt lie close together.")
-        entries.append({"file": real_file_name(w["id"]), "kind": "real",
+        entries.append({"file": f"real_{w['id']}.mp4", "kind": "real",
                         "kind_label": "Real flights", "result": "measured gain near 1",
                         "line": line, "badge_class": "good"})
     w = next((x for x in meta if x["id"] == PATH_FLIGHT), None)

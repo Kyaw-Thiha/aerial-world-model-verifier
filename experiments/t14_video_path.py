@@ -1,9 +1,4 @@
-"""T14 video-only required tilt: path from video poses, statistics, limits and ladder.
-
-Implements configs/t14_video_only_prereg.yaml.  The functions are reusable: path_from_poses,
-nose_from_poses, direction_statistics, gain_statistics, leave-one-flight-out limits and the
-scoring tables.
-"""
+"""T14 video-only required tilt: path from video poses, statistics, limits and ladder."""
 from __future__ import annotations
 
 import argparse
@@ -13,7 +8,6 @@ import sys
 from pathlib import Path
 
 import numpy as np
-import yaml
 from scipy.ndimage import gaussian_filter1d
 from scipy.signal import savgol_filter
 
@@ -23,9 +17,8 @@ sys.path.insert(0, str(ROOT))
 from experiments.q_common import ang_lean  # noqa: E402
 from experiments.t3_common import score  # noqa: E402
 from src.depicted.retilt import retilt_maps  # noqa: E402
-from src.pathrec.pathverdict import (G0, KD_DEFAULT, complex_correlation,  # noqa: E402
-                                     horizontal_basis, longest_finite_run, shooting_fit,
-                                     unit)
+from src.pathrec.pathverdict import (G0, KD_DEFAULT, horizontal_basis,  # noqa: E402
+                                     shooting_fit, unit)
 from src.verdict.lean import depicted_lean_from_gravity, world_to_yaw_frame  # noqa: E402
 
 FPS_DEFAULT = 15.07
@@ -318,11 +311,6 @@ def measured_pose_c2w(window: dict) -> np.ndarray | None:
 
 
 # ------------------------------------------------------------------ statistics
-def _centered(a: np.ndarray) -> np.ndarray:
-    a = np.asarray(a, dtype=np.float64)
-    return a - np.mean(a, axis=0)
-
-
 def direction_statistics(shown: np.ndarray, forcing: np.ndarray,
                          turn_rate: np.ndarray | None,
                          usable: np.ndarray | None = None) -> dict:
@@ -339,8 +327,8 @@ def direction_statistics(shown: np.ndarray, forcing: np.ndarray,
                                      "roll_energy", "roll_spread_deg", "shown_var_deg")}
     if mask.sum() < 5:
         return out
-    a = _centered(shown[mask])
-    b = _centered(forcing[mask])
+    a = shown[mask] - np.mean(shown[mask], axis=0)
+    b = forcing[mask] - np.mean(forcing[mask], axis=0)
     na, nb = float(np.sum(a ** 2)), float(np.sum(b ** 2))
     if na <= 1e-18 or nb <= 1e-18:
         out["C"] = 0.0
@@ -600,11 +588,6 @@ def _rate_stats(dec: np.ndarray, flights: np.ndarray) -> dict:
 
 
 # ------------------------------------------------------------------ scoring helpers
-def _tilt_deg(lean: np.ndarray) -> np.ndarray:
-    lean = np.asarray(lean, dtype=np.float64)
-    return np.degrees(np.arcsin(np.clip(np.hypot(lean[:, 0], lean[:, 1]), 0.0, 1.0)))
-
-
 def _row_base(w: dict, variant: str, rung: int, condition: str, level: str,
               size: float, kind: str) -> dict:
     return {"window": w["id"], "seq": w["seq"], "start": int(w["start"]),
@@ -633,10 +616,6 @@ def _error_fields(shown: np.ndarray | None, lean_req: np.ndarray,
     return {"err_deg_max": mx, "err_deg_median": md, "err_share_peak": share}
 
 
-def _available(path: Path) -> bool:
-    return path.exists()
-
-
 def build_rows(windows: list[dict], smoothing_s: float,
                read_root: Path = ROOT / "results/t14/read/real",
                motion_root: Path = ROOT / "data/t14/motion/real",
@@ -660,8 +639,6 @@ def build_rows(windows: list[dict], smoothing_s: float,
         h_meas, turn_meas = measured_forcing(w, smoothing_s)
         base_meas = lean_req
 
-        # measured-path c2w for V0
-        c2w_meas = measured_pose_c2w(w)
         up_meas = E3
         e1m, e2m = horizontal_basis(up_meas)
         P_meas = np.asarray(w["pos"], dtype=np.float64)
@@ -698,14 +675,11 @@ def build_rows(windows: list[dict], smoothing_s: float,
                                           smoothing_s, V_true, t=t)
         v2_available = v2_zero is not None
 
-        # condition containers per rung: list of (condition, level, size, kind, shown_base,
-        #   measured_shown, motion_level_path, s3_level, tilt_extra)
-        conds = []
         # untouched / none / mirrored at level zero_0, plus re-tilted levels
         levels_only = [
             lv for lv in w.get("levels", []) if lv != "zero_0"
-            and (_available(motion_root / f"uzh__forward__{wid}__{lv}.npz")
-                 or _available(read_root / f"uzh__forward__{wid}__{lv}.json"))]
+            and ((motion_root / f"uzh__forward__{wid}__{lv}.npz").exists()
+                 or (read_root / f"uzh__forward__{wid}__{lv}.json").exists())]
         # all conditions: untouched + none + mirror on zero_0; re-tilted levels
         cond_specs = [("zero", "zero_0", 0.0, "zero")]
         cond_specs += [("none", "zero_0", 0.0, "none"), ("mirrored", "zero_0", 0.0, "mirrored")]
@@ -853,7 +827,8 @@ def build_rows(windows: list[dict], smoothing_s: float,
                         continue
                     ds = direction_statistics(shown, forcing_v, turn_v, usable_v)
                     row.update(ds)
-                    tilt = _tilt_deg(vpath["lean"])
+                    lean = np.asarray(vpath["lean"], dtype=np.float64)
+                    tilt = np.degrees(np.arcsin(np.clip(np.hypot(lean[:, 0], lean[:, 1]), 0.0, 1.0)))
                     for tag, factor in (("exact", 1.0), ("plus", 1.10), ("minus", 0.90)):
                         if variant == "V3":
                             Vuse = V_true * factor
@@ -896,9 +871,7 @@ def _rescaled_lean_v1(vpath: dict, w: dict, factor: float) -> np.ndarray:
 # ------------------------------------------------------------------ scoring and limits
 def add_decisions(rows: list[dict], budget: float = 0.05) -> list[dict]:
     """Add leave-one-flight-out direction, amount and V0 decisions to rows."""
-    # group keys differ by metric type
     flights = sorted({r["flight"] for r in rows})
-    by_flight = {f: [r for r in rows if r["flight"] == f] for f in flights}
 
     def untouched(r):
         return r.get("condition") == "zero" and r.get("level") == "zero_0" and r.get("size") == 0.0
@@ -1387,12 +1360,6 @@ def score_command(out_dir: Path = ROOT / "results/t14/video",
             "decision": decision_primary, "speed_summary": speed_summary,
             "speed_decision": speed_decision}
 
-
-
-def _pct(x: float) -> str:
-    if not np.isfinite(x):
-        return "n/a"
-    return f"{100.0 * x:.0f}%"
 
 
 def _rate_text(block: dict | None) -> str:

@@ -143,13 +143,6 @@ def test_b_clips(rows: list[dict] | dict[str, dict],
     return clips
 
 
-def test_a_clips(pictures: dict[str, dict] | None = None) -> list[tuple[str, str, str]]:
-    if pictures is None:
-        pictures = load_pictures()
-    return [(r["path"], r["picture"], "correct")
-            for r in test_plan(sorted(pictures))]
-
-
 def _parse_clips(spec: str) -> list[tuple[str, str, str]]:
     out = []
     for chunk in spec.split(","):

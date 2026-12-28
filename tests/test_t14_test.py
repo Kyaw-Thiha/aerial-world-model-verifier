@@ -14,7 +14,6 @@ from experiments.t14_test import (
     build_late_offset_tables, build_rows, check_frozen_git_clean, evaluate,
     load_config, main as cli_main, reading_statements, render_report, run,
     summarise_b, table_for, verify_paths_sha)
-from src.depicted.retilt import target_lean
 from src.generation.attitude import body_rotation
 from src.perception.frames import camera_to_body_pitched
 from src.verdict.lean import lean_to_roll_pitch
@@ -106,8 +105,6 @@ def _fixture(tmp_path: Path):
             rec = {"model": model, "tag": tag, "path": name, "picture": "p1",
                    "arm": "correct", "clip_id": f"{name}__p1__correct",
                    "levels": levels, "mad_median": 5.0}
-            if model == "solarwm" and name == "m2":
-                pass
             records_a.append(rec)
             a = paths[name]
             for level in levels:

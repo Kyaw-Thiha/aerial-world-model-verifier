@@ -1,7 +1,4 @@
-"""T14: 24 new hover-start paths in three required-tilt bands (gentle, medium, steep).
-
-    pixi run python experiments/t14_paths.py
-"""
+"""T14: 24 new hover-start paths in three required-tilt bands (gentle, medium, steep)."""
 from __future__ import annotations
 
 import argparse

@@ -1,8 +1,4 @@
-"""T14 extra: descriptive analyses on stored results.
-
-Baseline scores on the new test, share-binned night 3 tables, model-only motion by path
-family, and the calibration sample-size plot. Nothing here changes the check.
-"""
+"""T14 extra: descriptive analyses on stored results (scores, shares, still clips, calibration plot)."""
 from __future__ import annotations
 
 import csv
@@ -189,12 +185,6 @@ def load_t14_test_rows(versions: Path = ROOT / "results/t14/test/versions.csv",
     return rows
 
 
-def _score_value(row: dict, name: str) -> float:
-    if name.startswith("s3_"):
-        return _num(row.get("s3_gain_whole"))
-    return _num(row.get(name))
-
-
 def analyse_task1(rows: list[dict], n_boot: int = N_BOOT, seed: int = SEED) -> dict:
     zero = [r for r in rows if r["kind"] == "zero"]
     infos = {}
@@ -214,7 +204,8 @@ def analyse_task1(rows: list[dict], n_boot: int = N_BOOT, seed: int = SEED) -> d
     for name, info in infos.items():
         for population in ("all", "solarwm", "sana"):
             sub = [r for r in rows if population == "all" or r["model"] == population]
-            flags = [is_rejected(_score_value(r, name), r["kind"], info,
+            flags = [is_rejected(_num(r.get("s3_gain_whole")) if name.startswith("s3_")
+                                 else _num(r.get(name)), r["kind"], info,
                                  str(r.get("model", ""))) for r in sub]
             deg_cells = bootstrap_cells(
                 sub, flags, lambda r: float(r["size"]), sizes, n_boot, seed)

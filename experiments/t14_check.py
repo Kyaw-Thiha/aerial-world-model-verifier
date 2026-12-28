@@ -1,8 +1,4 @@
-"""T14 check: S3 gain limits per model, unsure verdicts, held-out evaluation and tables.
-
-Implements configs/t14_check_prereg.yaml with amendment 1 (still when mad_median < 1.0).
-The reusable functions work on row dicts in memory.
-"""
+"""T14 check: S3 gain limits, unsure verdicts and held-out tables (configs/t14_check_prereg.yaml, amendment 1)."""
 from __future__ import annotations
 
 import argparse
@@ -720,8 +716,6 @@ def new_model_clips(rows: list[dict], counts=(3, 5, 8, 10, 15, 20),
     for mi, model in enumerate(models):
         mr = [r for r in correct if str(r.get("model")) == model]
         paths = sorted({str(r.get("path")) for r in mr if is_zero(r)})
-        zero_paths = {p for p in paths if any(is_zero(r) and str(r.get("path")) == p for r in mr)}
-        paths = sorted(zero_paths)
         for ni, n_cal in enumerate(counts):
             for vi, variant in enumerate(("b", "c")):
                 rng = np.random.default_rng(seed + 100000 * mi + 1000 * ni + 100 * vi)
@@ -1087,7 +1081,6 @@ def _populations(rows: list[dict]) -> list[tuple[str, list[dict]]]:
 
 def build_dev_tables(rows: list[dict], new_verdicts: list[str]) -> tuple[list[dict], list[dict], list[dict]]:
     """Tables over populations and breakdowns, old check beside the chosen new check."""
-    rate = [r for r in rows if is_rate(r)]
     vmap = {id(r): v for r, v in zip(rows, new_verdicts)}
     summary_rows: list[dict] = []
     cell_rows: list[dict] = []
