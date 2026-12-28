@@ -1,4 +1,48 @@
-# Morning report, 28 December 2026
+# Quick run report, 28 December 2026 (T15, 0 USD)
+
+**1. Would a drone company use this today? No.** On real flights with a 45 degree camera the new reader refused to read 14 of 16 windows.
+
+**2. The tests** (rule committed first, scored once)
+
+| Test A: real flights | Count | |
+|---|---|---|
+| Tilt within 2 degrees (at least 9 of 10) | 1 of 2 | fail |
+| Correct bank read below 0.2 (at most 1 in 20) | 0 of 2 | pass, too few to mean much |
+| Mirrored bank caught / no bank caught (at least 9 of 10) | 2 of 2 / 1 of 2 | pass / fail |
+| Windows refused (at most 1 in 4) | 14 of 16 | **fail** |
+
+| Test B: generated video | Count | |
+|---|---|---|
+| Clips refused (at most 1 in 4) | 10 of 20 | **fail** |
+| Bank gain within 0.25 of the marks (at least 9 of 10) | 3 of 9 | fail, but **the marks are unusable** |
+
+The blind marker drew level lines on tilted horizons (103 of 129 within 1.5 degrees of level). Its repeat check passed anyway. Nothing from these marks, including "17 of 18 clips lack bank", should be used.
+
+**3. Still missing, most important first**
+
+1. A tilt reader that survives fast turning and sloping ground. The camera reader only did well on the forward-camera windows it was developed on.
+2. Any trustworthy outdoor test. Test A had one outdoor window, and it was refused.
+3. A second outdoor place: every outdoor flight so far seems to come from one meadow.
+4. A way to check generated video: good hand marks, by a person or a much stronger marker.
+5. Limits for the new reader. It gives no pass or fail.
+
+**4. Data for a second place:** [INSANE](https://arxiv.org/abs/2210.09114), outdoor flights at a model airfield and in a desert. Tilt from two RTK receivers and a magnetometer, stated as sub-degree. Camera: forward fisheye, 848x800 at 30 Hz, described as tilted 60 degrees towards the ground, sees the horizon. [Licence](https://www.aau.at/en/smart-systems-technologies/control-of-networked-systems/datasets/insane-dataset): BSD-2-Clause, **no commercial use**. Size: over 600 GB in all; per flight not checked. **Caution:** at most 6 m/s, so many windows may tilt under the 5 degrees our rule needs. Nothing was downloaded.
+
+**5. Cheaper runs**
+
+- Tested: reading tilt on your laptop GPU works (485 MB, about 35 s per clip, within 0.4 degrees of Modal's).
+- Tested locally only: the frame picking and gap filling for reading every 3rd frame.
+- Untested: `remote/t15_sana.py`, `remote/t15_solarwm.py`, `remote/t15_read.py`. Before trusting them, remake one old clip with the same seed and compare.
+
+**6. Choices and what needs you** (choices in `docs/STATUS.md`)
+
+1. Do you want to drop the camera reader, or fix it for fast turns and test it on new flights? These 45 degree flights are now seen.
+2. Who marks the generated video next? I suggest you mark a sample yourself.
+3. The first paid use of the new Modal scripts.
+
+---
+
+# Earlier: night 4
 
 **1. The six problems**
 

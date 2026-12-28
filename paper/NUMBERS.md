@@ -9,6 +9,7 @@ repository root unless shown as absolute, and every source file listed here exis
 
 | Number / value in paper | Paper location | Source file | How obtained |
 | --- | --- | --- | --- |
+| Outdoor windows: tilt reader 7 to 11 degrees off (12 windows); camera reader refused 14 of 16 windows | Sec. VII | `results/t15/kit/camera_motion_real_flights.csv`; `results/t15/testA.json` | column `tilt_error_reader_deg`, outdoor rows: 6.97 to 11.33; `summary.all.refused` |
 | H04 control: 72 clips, 20 paths per arm | Sec. V; Table `tab:h04`; Fig. `fig:h04arms` | `results/t3/control.json` | `arms.*.n_clips` = 72 and `n_paths` = 20 for A_flatness, B_level, C_mirrored_roll. |
 | H04 start: V0 = 2.8 m/s; T0 = 1.0 s; frame 0 drag pitch about 4.8 degrees; g = 9.81; k_d = 0.295 | Sec. II; Sec. VII | `experiments/h04_paths.py`; `src/physics/flatness.py` | Constants `V0 = 2.8`, `T0 = 1.0`, `G0 = 9.81`, `K_D = 0.295`; start drag pitch is `degrees(atan(k_d V0 / g))` = 4.8129 deg. |
 | Fig. `fig:h04arms`: per-clip combined gain (top) and roll gain (bottom) by arm, 72 eligible clips per arm | Sec. V; Fig. `fig:h04arms` | `results/t3/control.csv`; `paper/figures/make_figures.py` | `eligible == True` rows grouped by `arm`; scatter of `gain` (top) and finite `roll_gain` (bottom), horizontal bar = median, annotations = medians (negative zero printed as 0.00). |

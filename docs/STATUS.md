@@ -1,5 +1,32 @@
 # Status
 
+## T15 quick run, 28 December 2026 (0 USD)
+
+| Step | State | Main number |
+|---|---|---|
+| 0. Preflight | done | 25 of 25 windows reproduced |
+| 1. Rule | committed before testing | old+camera: 63 of 85 frames |
+| 2. Test A | **failed** | 14 of 16 windows refused |
+| 3. Test B | **failed**; marks unusable | 10 of 20 clips refused |
+| 4. Tool | `--reader camera`, marked experimental | no pass or fail |
+| 5. Cheaper runs | laptop reading works; Modal scripts untested | 485 MB, about 35 s per clip |
+
+Details: `reports/T15_quick_run.md`.
+
+**First paid use of the new scripts (Kevin decides):** make one old clip again with the same seed using `remote/t15_sana.py` or `remote/t15_solarwm.py`, compare it with the saved video, and stop if they differ.
+
+### Choices made for Kevin
+
+- Sub-agents ran on DeepSeek V4.1 Flash, in a new herdr tab. The marker was too weak a choice: its horizon marks are unusable.
+- No cleanup agent, to stay within the two approved sub-agents. Temporary files of the run stay outside the repo.
+- "Tilt error" means the median over a window's frames, the definition behind the kit's numbers.
+- The night 4 gain filter was applied as written (only if over a quarter of windows are outside 0.8 to 1.2). It left out none.
+- Test B left out the 12 marked clips, not every seed of their paths, and used the saved level-0 readings of the old reader.
+- The GeoCalib environment is `~/.venvs/awmv-geocalib`, outside the repo, built from cached PyTorch wheels.
+- The kit folder and zip are ignored locally (`.git/info/exclude`), not committed.
+
+## Night 4
+
 As of 28 December 2026, after the fourth overnight run. The short version is `docs/MORNING_REPORT.md`.
 
 | Step | State | Main number | File |

@@ -41,6 +41,13 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     ap.add_argument("--limits", dest="limits_file", help="limits yaml file to use")
     ap.add_argument("--readings", action="append", metavar="FOLDER|FILE",
                     help="saved readings folder or file; repeat for the reader json and DPVO npz")
+    ap.add_argument("--reader", choices=["default", "camera"], default="default",
+                    help="camera: tilt from camera motion, no GPU, no pass or fail")
+    ap.add_argument("--start-roll", type=float, help="camera reader: roll at the first frame, deg, right wing down +")
+    ap.add_argument("--start-pitch", type=float, help="camera reader: pitch at the first frame, deg, nose down +")
+    ap.add_argument("--start-level", action="store_true", help="camera reader: the drone starts level")
+    ap.add_argument("--camera-pitch", type=float,
+                    help="camera reader: mounting angle, deg, 0 straight ahead, negative looks down")
     ap.add_argument("--out", help="output json (check) or yaml (calibrate)")
     ap.add_argument("--calibrate", metavar="FOLDER",
                     help="fit limits for a new model from one subfolder per correct clip")
@@ -60,8 +67,13 @@ def main(argv: list[str] | None = None) -> int:
             if res["warning"]:
                 print("warning: " + res["warning"])
             return 0
-        result = run_check(
-            video=args.video, path_csv=args.path, fov=args.fov, model=args.model,
+        if args.reader == "camera":
+            from src.tiltcheck.camera_reader import run_camera
+            result = run_camera(args.video, args.path, args.fov, args.start_roll,
+                                args.start_pitch, args.start_level, args.camera_pitch)
+        else:
+            result = run_check(
+                video=args.video, path_csv=args.path, fov=args.fov, model=args.model,
             limits_file=args.limits_file, readings_values=args.readings)
     except Refusal as e:
         print(f"cannot check: {e}", file=sys.stderr)

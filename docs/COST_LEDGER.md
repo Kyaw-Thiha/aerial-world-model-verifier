@@ -577,3 +577,7 @@ from `modal billing report --start 2026-12-25 --end 2026-12-31 --resolution h`.
 | 2026-12-28 | 1, 7 | `awmv-t14-uzh`, `awmv-t13-level` | CPU, A10 | 9 full UZH flights, level test of photos | **0.02** |
 
 **Spend: 15.35 USD.** Total since 25 December: **58.71 USD**. New outputs on the volume `awmv-t-results`: `t14/`, `t13/read/t14_*`, `t13/motion/t14_*`.
+
+## T15 quick run (2026-12-28)
+
+**0.00 USD.** No Modal compute. Only `modal volume ls` and `modal volume get`. Total since 25 December stays **58.71 USD**.

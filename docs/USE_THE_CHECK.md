@@ -110,3 +110,40 @@ pixi run python -m src.tiltcheck --calibrate clips_folder --model newmodel \
 `--fov` is needed when a clip has a video without saved readings. Each clip is checked for a valid path, spread at least 2 degrees, at least 24 usable frames, and path followed. Clips that fail are listed as skipped. The command fits one centre for the new model and one shared width (variant c, alpha 0.025) and writes a limits yaml you can pass back with `--limits newmodel_limits.yaml`.
 
 With fewer than 15 usable clips it prints a warning: wrong rejections stay under 10% on average from 10 clips for SolarWM and 15 for SANA-WM (`reports/T14_check_dev.md`).
+
+## `--reader camera` (experimental)
+
+**It failed its test. Do not rely on it.** On real flights with a 45 degree camera it refused 14 of 16 windows, and 1 of the 2 it read was within 2 degrees (`reports/T15_quick_run.md`).
+
+It works out how the camera turned by following points from frame to frame, starting from a tilt you give. It needs no GPU, and took about 25 seconds per 81-frame clip on a busy laptop.
+
+```bash
+pixi run -e vision python -m src.tiltcheck VIDEO --path PATH.csv --fov 90 \
+  --reader camera --start-level --camera-pitch 0
+```
+
+- `--start-level`, or both `--start-roll` (right wing down is positive) and `--start-pitch` (nose down is positive), in degrees: the drone's tilt at the first frame. Without them it refuses.
+- `--camera-pitch`: the camera's mounting angle. 0 looks straight ahead, -45 looks 45 degrees down.
+- It prints the tilt gain and the bank gain (1 means the video shows what the path requires), or `can't read` with the reason, and a note on whether the video started on time. **It gives no pass or fail**: the limits above were fitted on the other reader.
+
+Worked example (the clip is in `data/`, which is not on GitHub):
+
+```bash
+pixi run -e vision python -m src.tiltcheck data/t13/clips/solarwm/testA/m3__p12__correct/clip.mp4 \
+  --path src/tiltcheck/example/path.csv --fov 90 --reader camera --start-level --camera-pitch 0
+```
+
+```text
+tilt gain 0.934; bank gain 0.941; no pass or fail with this reader; starts on time (ratio 1.08); experimental: failed its test on real 45-degree flights (refused 14 of 16 windows, 1 of the 2 read within 2 degrees).
+```
+
+On two other clips it gave `bank gain not enough bank to judge` (SolarWM `ng1`) and `can't read: reading every 2nd frame differs by 7.8 degrees` (SolarWM `nm5`).
+
+What it cannot see:
+
+- A wrong starting tilt. It has no way to notice it.
+- Fast turning: it lost the drone's rotation on most 45 degree windows.
+- Sometimes a wrong answer passes its own self-check (18 degrees wrong on one real window).
+- Generated video: a scene that changes shape looks like camera turning.
+- Dropped frames: the path is matched to the video at a fixed frame rate.
+- The "starts late" note needs a path that turns early, and its margin is thin.
