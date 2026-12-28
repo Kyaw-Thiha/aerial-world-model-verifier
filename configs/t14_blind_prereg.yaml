@@ -1,0 +1,161 @@
+# T14 Unit B5: two blind spots of the S3 gain check, late tilt and constant offset.
+# Written before any late-tilt or constant-offset number was computed.
+version: 1
+date: 2026-12-28
+
+development_data: >
+  Development clips with readings: job dev (T12 clips, paths in results/t12/paths.npz),
+  testA, testA43 and testB (paths in results/t13/paths.npz). Readings are in
+  results/t13/read/<job> and camera motion in data/t13/motion/<job>. The main correct-flight
+  fits and rates use the same rows as experiments/t14_check.py::_load_dev_rows: jobs dev,
+  testA and testA43. Job testB is not used for these correct-flight fits. All are
+  development clips; no held-out simulated clip and no TII flight is used.
+
+correct_flight: >
+  As in experiments/t14_check.py: at least 24 frames, at least 2 degrees of spread in required
+  tilt, not a still picture, and heading error at most 15 degrees on the untouched clip.
+  The correct flag from experiments/t14_check.py::load_versions is reused.
+
+series:
+  required: >
+    Required lean of the path: key solarwm__<path>__lean_req from results/t12/paths.npz for
+    job dev, and <path>__lean_req from results/t13/paths.npz for testA and testA43. Non-finite
+    required-lean rows are set to 0, as the re-tilt job does.
+  reader: "Reader lean of input whole from experiments/t13_score.py::reader_leans."
+  camera: "Camera-motion lean from experiments/t13_score.py::camera_lean of the seed 0 pose file."
+  s3: >
+    S3 series of experiments/t13_score.py::combined_stats with input whole: camera motion plus
+    a Gaussian filter (sigma 16 frames, reflect mode) of reader minus camera. Missing finite
+    rows are linearly interpolated over frame index with edge values held before smoothing,
+    as in combined_stats.
+  finite_frames: >
+    All series are cut to the common frame count: the minimum length of required, reader and
+    camera (when a series is used). Missing values in a shown series are linearly interpolated
+    over frame index, with the first and last finite values held at the ends. A series with
+    fewer than 2 finite frames is missing.
+  fps: "Frames per second from the pose npz field fps. It is used for every series of that clip."
+
+delay:
+  definition: >
+    delay_s(required, shown, fps) is the shift in seconds, on a grid from -1 to +1 s in steps
+    of 0.005 s, that maximises the centred correlation of the 2-axis lean series. At a trial
+    delay d the shown series is sampled at t + d * fps by linear interpolation inside the
+    series, with the first and last values held constant outside it. Each axis has its mean
+    removed over all n frames, then r(d) = sum over frames and both axes of a*b divided by
+    sqrt((sum a*a) * (sum b*b)); r is 0 when a denominator is 0. The first maximum in
+    increasing delay wins, ties going to the smallest absolute delay. Positive delay means
+    the shown series is late: shown(t + delay) matches required(t).
+  levels_s: [0.12, 0.25, 0.5]
+  signs: [early, late]
+  error_making: >
+    Errors are made on the stored shown series by shifting it with the same linear
+    interpolation inside and endpoint hold outside. A late error of size tau replaces shown(t)
+    by shown(t - tau * fps). An early error of size tau replaces shown(t) by shown(t + tau * fps).
+    The check is computed on the shifted series of its own method: camera delay on the shifted
+    camera series, S3 delay on the shifted S3 series, and reader delay on the shifted reader
+    series.
+  series_names: [camera, s3, reader]
+
+offset:
+  definition: >
+    offset_deg(required, shown) returns two signed values in degrees, roll and pitch apart:
+    the mean roll of shown minus the mean roll of required, and the mean pitch of shown minus
+    the mean pitch of required, over frames where both leans are finite. Lean to roll and pitch
+    follows src/depicted/retilt.py::_lean_to_roll_pitch: roll = -asin(lean_y) and
+    pitch = asin(lean_x / cos(roll)). Shown is the reader lean of input whole.
+  sizes_deg: [3, 5, 8, 10]
+  axes: [roll, pitch]
+  signs: [plus, minus]
+  error_making: >
+    Errors are made on the stored reader-whole series by an exact change of attitude using
+    src/depicted/retilt.py::target_lean on the shown series: constr_<size> adds size degrees to
+    roll, constp_<size> adds size degrees to pitch, and a minus sign uses constr_-<size> or
+    constp_-<size>. This changes roll and pitch of the attitude, not by simply adding to lean.
+
+limits:
+  fit_rows: "The level zero_0 versions of the correct flights in the fit paths."
+  centre: "Median of the statistic over the fit rows with a finite statistic."
+  width: >
+    Smallest non-negative w such that at most floor(alpha * n_fit) fit rows have a finite
+    statistic farther than w from the centre. n_fit is the number of fit rows in the fit,
+    including rows with a missing statistic. A missing statistic is not rejected and is
+    counted and shown apart.
+  offset_axes: >
+    Roll and pitch offsets have separate centres and widths. Each axis uses alpha / 2 in its
+    width, so that the two axes together allow at most floor(alpha * n_fit) fit rows outside.
+    An offset check fails when either axis is outside its width.
+  variants:
+    shared: "One centre and one width for both models."
+    per_model: "One centre and one width for each model, fitted on that model's fit rows."
+    centre_per_model: >
+      One centre for each model and one width shared by both models, fitted on the centred values
+      (limits (c) of configs/t14_check_prereg.yaml, the variant chosen there).
+  held_out:
+    unit: path
+    rule: >
+      Leave one path name out at a time, fit every limit on the correct zero_0 flights of the
+      other paths, and apply to all clips of the left-out path. Both seeds of a path
+      (testA, testA43) and both models of a path always leave together.
+  solo_alpha: 0.05
+  solo_read: >
+    Each check alone is fitted with alpha 0.05 and reported with its held-out wrong rejection
+    count and share on correct zero_0 flights.
+
+joint_rule:
+  members: "S3 gain check (s3_gain_whole), one late-tilt check and the offset check together."
+  s3_check: >
+    The S3 gain (s3_gain_whole) with the same centre and width fitting as the other checks,
+    not the frozen night 3 limits. A version fails when its gain is outside the width.
+  late_names: [camera, s3, reader]
+  tightening: >
+    One alpha is used for all three checks of the union (roll and pitch each use alpha / 2).
+    Start at 0.05 and step down through 0.04, 0.03, 0.025, 0.02, 0.015, 0.01, 0.005, 0.0.
+    The chosen alpha is the first at which the union rejects at most floor(0.05 * n_correct)
+    correct zero_0 flights on held-out paths. Every joint variant (limits variant and late
+    series name) is reported, including any that cannot meet the limit at alpha 0.
+  variants: "All three limits variants and all three late series names. Each check may be joined alone too: S3 with late only, S3 with offset only."
+  price: "For every joint variant, also show what the tightening costs the S3 check: smallest error share caught in 80% of clips, before and after."
+
+reading:
+  caught_80: >
+    For each late-tilt check and the offset check, a tested size reaches 80% when the
+    held-out caught share is at least 80% over correct flights with that error family at that
+    magnitude: for late tilt, early and late signs together at size 0.12, 0.25 or 0.5 s; for
+    offset, roll and pitch and both signs together at size 3, 5, 8 or 10 degrees. The
+    smallest such size is stated when one exists.
+  added: >
+    A check that reaches 80% at some tested size and whose joint rule (S3 gain, late tilt and
+    offset at the tightened alpha) rejects at most 5% of correct flights on held-out paths is
+    added to the verdict, with that size stated.
+  note: "A check that reaches 80% only when the joint wrong rejections are above 5% is a note only, not in the verdict."
+  limit: "A check that fails to reach 80% at every tested size is recorded as a limit of the method."
+
+confirmation:
+  why: "Check that changes measured on real re-tilted frames agree with changes made on the stored series."
+  clips:
+    selection: >
+      From the correct level zero_0 flights of job testA in results/t13/test/versions.csv,
+      sorted by path within tilt group: take the first 2 gentle paths, 2 medium paths and
+      1 steep path for each model.
+    chosen:
+      solarwm: [g1__p03__correct, g2__p04__correct, m1__p08__correct, m2__p10__correct, s1__p12__correct]
+      sana: [g1__p03__correct, g2__p04__correct, m1__p08__correct, m3__p12__correct, s3__p17__correct]
+  levels: [zero_0, late_4, constr_5, constp_5, constr_8, constp_8]
+  job: "t14_blind; reader inputs center and whole; files under data/t14/jobs/blind_*.json"
+  expected_from_series: >
+    For each clip, make the same level on its stored zero_0 series with the rules in delay and
+    offset. For late_4 the expected change is delay_s(required, shifted stored series, fps)
+    minus delay_s(required, stored zero_0 series, fps). For constr or constp the expected
+    change is offset_deg(required, target_lean(stored zero_0 shown, level)) minus offset_deg
+    of the stored zero_0 shown, in the named axis. The measured change is the same statistic
+    from results/t14/blind readings and motion at the level minus at zero_0.
+  agreement: >
+    Report per clip and overall median and maximum absolute difference between measured and
+    expected change, and counts within 0.02 s for late_4 and within 0.2 degrees for constr and
+    constp 5 and 8. Late is checked with camera, S3 and reader delay; offset with reader whole.
+
+tables:
+  every_variant: "Every limits variant, late series, error size and sign tried, including losing ones, with caught, total and rate."
+  breakdowns: "Overall, per model and per tilt group (gentle under 10, medium 10 to 20, steep 20 or more)."
+  units: "Every table shows errors in degrees and as a share of the clip peak required tilt, beside counts k of n and rates."
+  outputs: "results/t14/blind/*.csv and *.json, and reports/T14_blind_dev.md."
