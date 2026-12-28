@@ -269,3 +269,43 @@ outputs:
   report: "reports/T14_video_only.md with all variants, all rungs, both levels, errors in degrees and as a share of required tilt, k of n beside every rate, every losing variant reported"
   script: "experiments/t14_video_path.py"
   tests: "tests/test_t14_video_path.py: synthetic banked turn within 1 degree, constant position scale changes nothing, signs right for left and right turns"
+
+amendment_1:
+  date: 2026-12-28
+  written_before: "the second run; the first run with the time bug is retained in results/t14/video/run1_time_bug/"
+  seen_in_first_run: >
+    The first full run showed weak V1 direction agreement on many windows. The coordinator
+    checked the UZH timestamps and found 8 to 29 dropped-frame steps per window: 133 ms
+    instead of 66 ms. Constant-fps derivatives made step speed jump by about 2x. The first
+    run also showed 2 windows with measured rms angle above 4 degrees: outdoor_forward_1_000
+    at 5.04 degrees and outdoor_forward_3_000 at 4.45 degrees; all other windows are at most
+    3.1 degrees.
+  changes:
+    real_times: >
+      Every video path function V1, V2 and V3 uses the frame timestamps t from
+      data/t14/real/uzh_full/<seq>/truth.npz t_unix, sliced start through start+80. Step speed
+      is |dP| / dt, relative speed is normalized from that speed, and direction times relative
+      speed is resampled at even times, smoothed and differentiated there, then interpolated
+      back to the original frame times. Nose yaw is resampled, smoothed and differentiated at
+      the same even times. If t is not provided for evenly spaced generated clips, fps remains
+      the default. V0 shooting_fit receives arrays resampled to an even time grid spanning
+      the real window. The S3 slow residual is also smoothed on an even time grid with sigma
+      16 grid frames, then interpolated back.
+    measured_path_quality: >
+      The primary scored population excludes windows whose measured rms_angle_deg is over
+      4 degrees, using the pre-existing measured field in data/t14/real/windows.json only.
+      Always show the full 25-window population beside the filtered 23-window population.
+      This rule is applied before fitting limits and is not based on reader, camera-motion or
+      video-path scores.
+    missing_little_10: >
+      little_10 re-tilt frames do not exist for indoor_forward_3_000, indoor_forward_9_162,
+      outdoor_forward_3_081 and outdoor_forward_3_810 because the re-tilt tool refused the
+      crop. These four windows are omitted from the 10 degree denominator, not counted as
+      misses.
+  diagnostics_added:
+    true_pose_check: >
+      Report V1 built from the measured truth poses against lean_req on the same real times
+      (rung 2b). This checks the formula apart from DPVO path error.
+  time_audit: >
+    State which earlier F01 to F06 pipelines used real timestamps and which assumed a uniform
+    frame interval, with the file and implementation location.
