@@ -149,3 +149,18 @@ tables:
   commanded_errors: "job testB by arm and model, caught, unsure and missed; old check beside."
   intervals: "95% intervals from path resampling, 5000 draws, seed 1."
   requested_outputs: "results/t14/check/*.csv and *.json, and reports/T14_check_dev.md. The final rule and its limits fitted on all correct development clips go to results/t14/check/choice.json."
+
+amendment_1:
+  date: 2026-12-28
+  written: >
+    After the first development run (reports/T14_check_dev.md) and after looking at SolarWM path s7, seed 43. Its scene hardly moves
+    (median frame change 0.71), and the night 3 still rule missed it because it also asks for few moving pairs. The new still rule was chosen
+    by the written selection rule in configs/t14_own_path_rule.yaml, before the limits below were fitted again. No clip of tonight's test had been read.
+  still_rule: "A clip is a still picture when its median frame change (mad_median of image_motion_one) is below 1.0. The moving-pair condition is dropped."
+  effect: >
+    A clip that hardly moves is not a correct flight, and the check gives it the outcome "path not followed" instead of a tilt verdict.
+    The heading rule (heading error over 15 degrees) gives the same outcome. Neither counts as a wrong rejection or as an error caught.
+  refit: "Everything else is unchanged: same variants, same choice rule, fitted again on the correct flights that remain. Both runs are reported."
+  groups: >
+    Several clips: the first run flagged 9 to 28% of correct draws because the limit left out the uncertainty of the centre. New limit for n clips: 95th percentile of
+    |mean of n draws - centre| with the centre fitted on one random half of the model's development paths and the draws taken from the other half.
