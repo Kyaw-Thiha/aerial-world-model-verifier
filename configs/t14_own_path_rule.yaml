@@ -183,3 +183,87 @@ outputs:
   report: "reports/T14_own_path.md with simple English, counts k of n beside every rate, every variant tried"
   script: "experiments/t14_own_path.py"
   tests: "tests/test_t14_own_path.py on synthetic paths and clips"
+
+amendment_1:
+  date: 2026-12-28
+  written_after:
+    first_run_seen: true
+    files: "results/t14/own_path/run1/ (clips.csv, paths.csv, still_rules.csv, limits.json, suspects.json, summary.json)"
+    note: >
+      The first run had been seen before this amendment was written. It showed that
+      the DPVO travel direction is not usable on turning generated clips: in the
+      body frame the travel direction is about +85 or -85 degrees from the nose on
+      turning paths (SolarWM g1, g2, g8, m1, m5, m8, s1, s6) even when the heading
+      follows the command. Only on straight braking paths (g7, m7, partly s7) is it
+      near 0 degrees. The scene is far and the flight slow, so the camera turn is
+      read as a sideways move.
+  finding: >
+    The DPVO direction of travel and the own-path required lean cannot decide
+    whether a turning clip flew its commanded path. The first run's path not
+    followed decisions and own-path gains from DPVO positions are replaced below.
+  body_frame_travel_angle:
+    definition: >
+      For each moving frame (the moving_frame mask of the main rule) the signed
+      angle in degrees, wrapped to -180 to 180, from the recovered body nose
+      heading to the recovered horizontal travel direction, both from the same
+      DPVO pose sequence in the recovered body yaw frame:
+      angle = wrap_deg(atan2 of horizontal direction in the recovered basis minus
+      body_yaw of path_from_poses). The per-clip median signed angle and its
+      spread are the median and the population standard deviation of that signed
+      angle over moving frames.
+    usable_rule: >
+      The recovered path is usable only when the absolute median angle to the
+      nose is under 20 degrees and its spread is under 20 degrees. On every
+      commanded path the nose and the travel direction agree within these limits.
+      No other tuning.
+    unreadable: >
+      A clip whose recovered path is not usable has own_path_readable false. Its
+      own-path required lean and own-path gain are not judged and are marked
+      "own path not readable". Path statistics from DPVO (direction error, turn
+      correlation, speed correlation) are still written to clips.csv for the
+      record only and do not decide the path outcome.
+  path_outcome_from_readable_facts:
+    still_rule_chosen: >
+      C2 of the main rule: the picture is nearly still when mad_median < 1.0.
+      It was chosen by the written selection rule: among the candidates that flag
+      s7 seed 43, C2 flags the fewest night 3 correct clips (1 of 57) and ties go
+      to C2 before C4.
+    nearly_still: >
+      Picture hardly moves while motion is commanded: the chosen still rule C2
+      holds (mad_median < 1.0), or the video is missing.
+    path_not_followed: >
+      Not nearly still and the night 3 heading error on the untouched clip is
+      over 15 degrees.
+    unsure: "Not nearly still and the heading error is unavailable."
+    path_flown: "Otherwise: heading error at most 15 degrees and the picture moves."
+    precedence: "nearly still first, then path not followed, then unsure, then path flown."
+  suspect_judgement:
+    inputs: >
+      Heading followed (heading error at most 15 degrees), picture moves (not
+      nearly still by C2), picture amount and expansion over time, and the reader
+      gain and camera-motion gain alone against the commanded required lean. Both
+      readings must be outside the 5th to 95th percentile of the same statistic
+      on the model's own correct reference clips on other paths and on the same
+      side (the two_readings rule above).
+    mistake_by_the_model: >
+      Path flown (heading followed and picture moves) AND the reader gain and the
+      camera-motion gain both wrong on the same side by two_readings.
+    path_not_followed_or_still: "The path outcome above decides the verdict."
+    unsure: >
+      Path flown but the two readings do not agree, or the speed question below
+      cannot be excluded.
+    own_path_gain: >
+      Reported beside for every clip with own_path_readable true, using the speed
+      scale assumption of the main rule. When own_path_readable is false it is
+      marked "own path not readable".
+    speed_question_m1_s2: >
+      On the turning paths m1 and s2 the heading checks the turn, not the speed.
+      A true speed 25 to 35 percent higher than commanded would need more tilt
+      by about the same share. Expansion and optical flow over time are compared
+      with the commanded speed profile. Expansion has no depth scale, so it gives
+      no upper bound on speed in metres per second and cannot exclude a speed 25
+      to 35 percent above the command for a clip that moves. Where that is the
+      case the outcome is "unsure", stated plainly.
+  still_rule_recount: >
+    The chosen still rule C2 is applied to the night 3 correct flights of testA
+    and testA43 and the changed counts are reported. No night 3 file is changed.
