@@ -1,0 +1,324 @@
+{
+ "n_clips": 75,
+ "n_correct": 57,
+ "clips_by_job": {
+  "t14_seed44": 3,
+  "testA": 48,
+  "testA43": 24
+ },
+ "path_status_correct": {
+  "path flown": 56,
+  "path not followed": 0,
+  "nearly still": 1,
+  "unsure": 0
+ },
+ "own_path_readable_correct": 3,
+ "dpvo_path_status_correct": {
+  "path flown": 45,
+  "path not followed": 8,
+  "nearly still": 4,
+  "unsure": 0
+ },
+ "verdict_correct": {
+  "mistake by the model": 1,
+  "path not followed": 0,
+  "nearly still": 1,
+  "unsure": 17,
+  "tilt agrees": 38
+ },
+ "still_rule_chosen": "C2",
+ "still_rules": [
+  {
+   "candidate": "C1",
+   "flagged_correct": 0,
+   "n_correct": 57,
+   "s7_seed43_flagged": false,
+   "flagged_clips": [],
+   "chosen": false
+  },
+  {
+   "candidate": "C3",
+   "flagged_correct": 0,
+   "n_correct": 57,
+   "s7_seed43_flagged": false,
+   "flagged_clips": [],
+   "chosen": false
+  },
+  {
+   "candidate": "C2",
+   "flagged_correct": 1,
+   "n_correct": 57,
+   "s7_seed43_flagged": true,
+   "flagged_clips": [
+    "testA43/solarwm/s7/s7__p08__correct"
+   ],
+   "chosen": true
+  },
+  {
+   "candidate": "C4",
+   "flagged_correct": 4,
+   "n_correct": 57,
+   "s7_seed43_flagged": true,
+   "flagged_clips": [
+    "testA/solarwm/m8/m8__p05__correct",
+    "testA43/solarwm/s3/s3__p17__correct",
+    "testA43/solarwm/s4/s4__p03__correct",
+    "testA43/solarwm/s7/s7__p08__correct"
+   ],
+   "chosen": false
+  }
+ ],
+ "night3_recount": {
+  "C1": {
+   "flagged": 0,
+   "kept_correct": 57,
+   "n_correct": 57,
+   "flagged_clips": []
+  },
+  "C3": {
+   "flagged": 0,
+   "kept_correct": 57,
+   "n_correct": 57,
+   "flagged_clips": []
+  },
+  "C2": {
+   "flagged": 1,
+   "kept_correct": 56,
+   "n_correct": 57,
+   "flagged_clips": [
+    "testA43/solarwm/s7/s7__p08__correct"
+   ]
+  },
+  "C4": {
+   "flagged": 4,
+   "kept_correct": 53,
+   "n_correct": 57,
+   "flagged_clips": [
+    "testA/solarwm/m8/m8__p05__correct",
+    "testA43/solarwm/s3/s3__p17__correct",
+    "testA43/solarwm/s4/s4__p03__correct",
+    "testA43/solarwm/s7/s7__p08__correct"
+   ]
+  }
+ },
+ "s3_command_max_abs_diff_vs_stored": 0.0,
+ "suspects": {
+  "testA/solarwm/testA/g7__p16__correct": {
+   "job": "testA",
+   "model": "solarwm",
+   "tag": "testA",
+   "path": "g7",
+   "clip_id": "g7__p16__correct",
+   "mad_median": 14.397013888888889,
+   "moving_pair_fraction": 0.9,
+   "motion_seen_share": 0.9814814814814815,
+   "flow_median": 0.5661612451076508,
+   "still": false
+  },
+  "testA/solarwm/testA/m1__p08__correct": {
+   "job": "testA",
+   "model": "solarwm",
+   "tag": "testA",
+   "path": "m1",
+   "clip_id": "m1__p08__correct",
+   "mad_median": 8.358298611111111,
+   "moving_pair_fraction": 0.9125,
+   "motion_seen_share": 1.0,
+   "flow_median": 2.9731475114822388,
+   "still": false
+  },
+  "testA/solarwm/testA/m7__p04__correct": {
+   "job": "testA",
+   "model": "solarwm",
+   "tag": "testA",
+   "path": "m7",
+   "clip_id": "m7__p04__correct",
+   "mad_median": 15.486145833333333,
+   "moving_pair_fraction": 0.9,
+   "motion_seen_share": 1.0,
+   "flow_median": 1.2070611715316772,
+   "still": false
+  },
+  "testA/solarwm/testA/s2__p16__correct": {
+   "job": "testA",
+   "model": "solarwm",
+   "tag": "testA",
+   "path": "s2",
+   "clip_id": "s2__p16__correct",
+   "mad_median": 24.400104166666665,
+   "moving_pair_fraction": 0.9375,
+   "motion_seen_share": 1.0,
+   "flow_median": 2.2786598205566406,
+   "still": false
+  },
+  "testA/solarwm/testA/s7__p08__correct": {
+   "job": "testA",
+   "model": "solarwm",
+   "tag": "testA",
+   "path": "s7",
+   "clip_id": "s7__p08__correct",
+   "mad_median": 12.471458333333334,
+   "moving_pair_fraction": 0.9,
+   "motion_seen_share": 0.9836065573770492,
+   "flow_median": 1.771983563899994,
+   "still": false
+  },
+  "testA/sana/testA/g7__p16__correct": {
+   "job": "testA",
+   "model": "sana",
+   "tag": "testA",
+   "path": "g7",
+   "clip_id": "g7__p16__correct",
+   "mad_median": 8.423090277777778,
+   "moving_pair_fraction": 0.9125,
+   "motion_seen_share": 0.9814814814814815,
+   "flow_median": 0.3744576722383499,
+   "still": false
+  },
+  "testA/sana/testA/m1__p08__correct": {
+   "job": "testA",
+   "model": "sana",
+   "tag": "testA",
+   "path": "m1",
+   "clip_id": "m1__p08__correct",
+   "mad_median": 7.671319444444444,
+   "moving_pair_fraction": 0.9625,
+   "motion_seen_share": 1.0,
+   "flow_median": 3.1529568433761597,
+   "still": false
+  },
+  "testA/sana/testA/m7__p04__correct": {
+   "job": "testA",
+   "model": "sana",
+   "tag": "testA",
+   "path": "m7",
+   "clip_id": "m7__p04__correct",
+   "mad_median": 10.574166666666667,
+   "moving_pair_fraction": 0.9625,
+   "motion_seen_share": 1.0,
+   "flow_median": 0.874884307384491,
+   "still": false
+  },
+  "testA/sana/testA/s2__p16__correct": {
+   "job": "testA",
+   "model": "sana",
+   "tag": "testA",
+   "path": "s2",
+   "clip_id": "s2__p16__correct",
+   "mad_median": 23.374791666666667,
+   "moving_pair_fraction": 0.9875,
+   "motion_seen_share": 1.0,
+   "flow_median": 2.912864327430725,
+   "still": false
+  },
+  "testA/sana/testA/s7__p08__correct": {
+   "job": "testA",
+   "model": "sana",
+   "tag": "testA",
+   "path": "s7",
+   "clip_id": "s7__p08__correct",
+   "mad_median": 10.084965277777778,
+   "moving_pair_fraction": 0.9625,
+   "motion_seen_share": 1.0,
+   "flow_median": 1.5457254648208618,
+   "still": false
+  },
+  "testA43/solarwm/testA43/g7__p16__correct": {
+   "job": "testA43",
+   "model": "solarwm",
+   "tag": "testA43",
+   "path": "g7",
+   "clip_id": "g7__p16__correct",
+   "mad_median": 13.8234375,
+   "moving_pair_fraction": 0.9375,
+   "motion_seen_share": 1.0,
+   "flow_median": 0.5256794095039368,
+   "still": false
+  },
+  "testA43/solarwm/testA43/m1__p08__correct": {
+   "job": "testA43",
+   "model": "solarwm",
+   "tag": "testA43",
+   "path": "m1",
+   "clip_id": "m1__p08__correct",
+   "mad_median": 7.352465277777778,
+   "moving_pair_fraction": 0.8875,
+   "motion_seen_share": 1.0,
+   "flow_median": 2.2353708744049072,
+   "still": false
+  },
+  "testA43/solarwm/testA43/m7__p04__correct": {
+   "job": "testA43",
+   "model": "solarwm",
+   "tag": "testA43",
+   "path": "m7",
+   "clip_id": "m7__p04__correct",
+   "mad_median": 17.588055555555556,
+   "moving_pair_fraction": 0.9125,
+   "motion_seen_share": 1.0,
+   "flow_median": 1.3209736347198486,
+   "still": false
+  },
+  "testA43/solarwm/testA43/s2__p16__correct": {
+   "job": "testA43",
+   "model": "solarwm",
+   "tag": "testA43",
+   "path": "s2",
+   "clip_id": "s2__p16__correct",
+   "mad_median": 24.513993055555552,
+   "moving_pair_fraction": 0.925,
+   "motion_seen_share": 1.0,
+   "flow_median": 2.273259997367859,
+   "still": false
+  },
+  "testA43/solarwm/testA43/s7__p08__correct": {
+   "job": "testA43",
+   "model": "solarwm",
+   "tag": "testA43",
+   "path": "s7",
+   "clip_id": "s7__p08__correct",
+   "mad_median": 0.708576388888889,
+   "moving_pair_fraction": 0.25,
+   "motion_seen_share": 0.3114754098360656,
+   "flow_median": 0.06703851744532585,
+   "still": false
+  },
+  "t14_seed44/solarwm/t14S44/s7__p08__correct": {
+   "job": "t14_seed44",
+   "model": "solarwm",
+   "tag": "t14S44",
+   "path": "s7",
+   "clip_id": "s7__p08__correct",
+   "mad_median": 0.7426388888888888,
+   "moving_pair_fraction": 0.4,
+   "motion_seen_share": 0.4098360655737705,
+   "flow_median": 0.07704005390405655,
+   "still": false
+  },
+  "t14_seed44/solarwm/t14S44/m1__p08__correct": {
+   "job": "t14_seed44",
+   "model": "solarwm",
+   "tag": "t14S44",
+   "path": "m1",
+   "clip_id": "m1__p08__correct",
+   "mad_median": 8.483472222222222,
+   "moving_pair_fraction": 0.9,
+   "motion_seen_share": 1.0,
+   "flow_median": 2.7795684337615967,
+   "still": false
+  },
+  "t14_seed44/solarwm/t14S44/s2__p16__correct": {
+   "job": "t14_seed44",
+   "model": "solarwm",
+   "tag": "t14S44",
+   "path": "s2",
+   "clip_id": "s2__p16__correct",
+   "mad_median": 23.957708333333333,
+   "moving_pair_fraction": 0.9125,
+   "motion_seen_share": 1.0,
+   "flow_median": 2.5129621028900146,
+   "still": false
+  }
+ },
+ "seed44_present": true
+}
