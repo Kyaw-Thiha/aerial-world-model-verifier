@@ -1,0 +1,151 @@
+# T14 Unit B4: a check for shown tilt with fewer wrong rejections. Development clips only.
+# Written before any new check statistic was computed. Only night 3's own S3 numbers (already reported)
+# and the share definition check below were computed before writing.
+version: 1
+date: 2026-12-28
+
+development_data: >
+  All night 2 and night 3 clips with readings: job dev (the T12 clips), job testA, and job testA43
+  (SolarWM seed 43). Job testB has commanded errors and is used only for the commanded-error table.
+  Readings are in results/t13/read/<job> and camera motion in data/t13/motion/<job>.
+  All of these clips are development clips now. No held-out simulated clip and no TII flight is used.
+
+correct_flight: >
+  As in night 3: at least 24 frames, at least 2 degrees of spread in required tilt, not a still picture
+  (experiments/t3_followup.py::image_motion_one: median frame difference below 1.0 and moving pair
+  fraction below 0.25), and heading error at most 15 degrees on the untouched clip. A correct clip
+  enters the fits and the main numbers. The same numbers over all eligible clips are shown beside.
+
+fit_clips: "The zero-size versions (level zero_0) of the correct flights."
+
+share: >
+  100 times the nominal error size in degrees divided by the peak required tilt of the clip
+  (max tilt_req). At size 0 the share is 0. Checked on night 3 testA correct flights with the old S3:
+  shares 15 to 30% catch 6 of 15 gentle, 8 of 20 medium, 5 of 15 steep; shares 30 to 45% catch
+  11 of 15 gentle, 6 of 9 medium, 8 of 13 steep. Bins are lower inclusive, upper exclusive.
+
+statistic:
+  name: S3 gain
+  definition: >
+    The S3 gain of experiments/t13_score.py::combined_stats with reader input whole: camera motion plus
+    a Gaussian smoothed (sigma 16 frames) reader minus camera series, then experiments/t3_common.py::score
+    against the required lean. Stored as s3_gain_whole. The gain is computed once per version before this rule.
+
+old_check:
+  check: S3 from configs/t13_test_frozen.yaml
+  reader_input: whole
+  limits: {m: 0.8104684988368249, w: 0.2600507310152309}
+  note: "0.550 to 1.071. Shown beside the new check for comparison."
+
+limits:
+  centre: "Median of the S3 gain over the correct fit clips."
+  width: >
+    Smallest non-negative w such that at most floor(alpha * n_fit) correct fit clips have
+    |gain - centre| > w. A clip with |gain - centre| > w is rejected. alpha is one of 0.05, 0.025, 0.
+  variants:
+    a: "One centre and one width shared by both models."
+    b: "One centre and one width for each model, each fitted on that model's correct fit clips."
+    c: >
+      One centre for each model (median of that model's correct fit clips), and one width shared by
+      both models, fitted on the centred values |gain - centre_model| of both models together with
+      n_fit the total number of correct fit clips.
+  unsure:
+    disagreement: >
+      Unsure when |reader gain (whole) - camera gain| is greater than a limit. The limit is none,
+      or the 95th, 90th or 80th percentile of |reader gain (whole) - camera gain| over the correct
+      fit clips (all models together). Fitted inside every fold.
+    too_few_frames: >
+      Unsure when there are fewer than 24 usable frames. A usable frame has a finite reader lean
+      (whole), a finite camera lean, and a finite required lean; a missing reading has 0 usable frames.
+    hardly_moves: >
+      Unsure when the picture is a still picture by the night 3 still rule (image_motion_one still).
+  thresholds_are_fitted: "The centre, width and disagreement percentile are fitted on the correct fit clips of each fit."
+
+building_order: >
+  Limits are fitted first. The unsure parts are then considered in the order disagreement limit,
+  too few usable frames, hardly moves. All combinations of limit variant, alpha and unsure parts
+  are evaluated with held-out decisions. A part is kept only when the rule with it ranks strictly
+  better by the choice rule below than the same rule without it; a rule that ties is simpler without it.
+
+held_out:
+  unit: path
+  rule: >
+    Leave one path out at a time, fit every limit on the correct fit clips of the other paths, and
+    apply to all clips of the left-out path. Both seeds of a path (testA and testA43) and both models
+    of a path always leave together. The path key is the path name (for example g1, m1, s2).
+    All reported rates below the main table use these left-out decisions.
+
+verdict:
+  function: "verdict(row, limits, model) returns pass, fail or unsure."
+  fail: "|S3 gain - centre for the model| > width."
+  unsure: "Any unsure condition above holds; missing reading counts as too few usable frames."
+  pass: "Otherwise."
+  unsure_in_rates: "Unsure counts as NOT caught for an error and is never counted as rejected. Unsure is always shown beside the rejected count."
+
+choice:
+  constraints: >
+    At most 5% of correct flights rejected on held-out paths (zero-size correct versions with verdict fail),
+    and at most 25% of correct flights unsure.
+  objective: "Smallest error share caught in 80% of clips, over correct flights and all error versions."
+  smallest_share_at_80: >
+    Put every rate version (kinds zero, little, much) of correct flights in share bins with edges
+    0, 7.5, 15, 22.5, 30, 45, 60, 80, 100, infinity percent; lower inclusive, upper exclusive.
+    In each non-empty bin the point is (mean share of its versions, share caught in the bin), where
+    caught means verdict fail. Join the points in increasing x with straight lines and take the first
+    x where the line reaches 0.8. If the first point is at or above 0.8 take its x. If it never
+    reaches 0.8 the rule is not eligible.
+  smallest_size_deg: >
+    As in night 3: points (nominal size in degrees, caught share) over the sizes present among kinds
+    zero, little, much of correct flights, joined by straight lines, first size that reaches 80%.
+    Used for reporting, not for choosing.
+  ranking: >
+    Among eligible rules take the smallest share at 80%. If two rules are within 0.5 percentage points
+    of share at 80% they tie and the simpler rule wins. Simplicity order: limits (a) before (c) before
+    (b); then no unsure parts before fewer unsure parts, with disagreement option none before 95th,
+    90th, 80th percentile and a fixed condition before an added one; then alpha 0.05 before 0.025 before 0.
+  no_eligible_rule: >
+    If no rule meets both constraints and reaches 80% at some share, freeze limits variant (c) with
+    alpha 0.05 and no unsure parts, and say so.
+
+model_nobody_calibrated:
+  rule: >
+    Fit the shared limits (variant a) on the correct fit clips of one model, with the chosen alpha
+    and unsure settings, and test on all correct flights of the other model; then reverse the two
+    models. No fitting on the tested model.
+
+several_clips:
+  groups: [3, 5, 10, 20]
+  unit: "path name of one model; all clips of a drawn path stay together."
+  statistic: "Mean over the group's clips of (S3 gain - the model's centre). A group is caught when its absolute mean deviation exceeds the limit."
+  limit: >
+    The 95th percentile of the absolute mean deviation for correct (zero-size) draws of the same size.
+    The centre and the limit are fitted only on paths not in the drawn group (never on the drawn ones).
+    Draws are with replacement from the model's paths that have the version; correct draws use its
+    zero-size correct flights. Outer draws and limit draws are set by group_draws and group_limit_draws.
+  report: >
+    Share of draws caught per error size in degrees and per share bin, for each model and group size.
+  group_draws: 500
+  group_limit_draws: 1000
+  seed: 1
+
+new_model_clips:
+  counts: [3, 5, 8, 10, 15, 20]
+  rule: >
+    Draw N correct calibration paths of one model without replacement (all their clips and seeds stay
+    together), fit variant (b) and variant (c) on their correct fit clips with the chosen alpha, and
+    test on all correct flights of the remaining paths. Repeat calibration_draws times. Report mean
+    wrong rejection share and mean caught shares by size. N is the smallest N whose mean wrong rejection
+    share is at most 10%; if none, say so.
+  calibration_draws: 1000
+  seed: 1
+
+suspect_paths: [m1, s2]
+suspect_note: "The main tables keep m1 and s2 as correct. The same main table is shown without their clips."
+
+tables:
+  every_variant: "Every limits variant, alpha and unsure variant tried, including losing ones, with counts k of n and rate."
+  side_by_side: "Old check S3 and the new check on the same held-out decisions."
+  breakdowns: "Overall, per tilt group (gentle under 10, medium 10 to 20, steep 20 or more), per model, degrees and shares, with and without suspect paths."
+  commanded_errors: "job testB by arm and model, caught, unsure and missed; old check beside."
+  intervals: "95% intervals from path resampling, 5000 draws, seed 1."
+  requested_outputs: "results/t14/check/*.csv and *.json, and reports/T14_check_dev.md. The final rule and its limits fitted on all correct development clips go to results/t14/check/choice.json."
