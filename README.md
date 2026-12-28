@@ -12,6 +12,8 @@ First target: **ANWM**, an action-conditioned aerial world model whose actions a
 accelerate without tilting by construction. The dataset under test is **TII Race Against the
 Machine** (real fisheye video with mocap truth) and, for transfer, **UZH-FPV**.
 
+**To run the check on your own video, read `docs/USE_THE_CHECK.md`.** The newest results are in `docs/STATUS.md`.
+
 ## What the evidence says (as of 2026-11-14)
 
 * The **measurement floor is good enough**: the mocap-only physics floor is 1.24 deg (fitted drag)

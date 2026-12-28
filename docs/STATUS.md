@@ -4,7 +4,7 @@ As of 28 December 2026, after the fourth overnight run. The short version is `do
 
 | Step | State | Main number | File |
 |---|---|---|---|
-| 0. Preflight | done | 495 tests pass, push and Modal work | |
+| 0. Preflight | done | 495 tests passed at the start, 598 at the end | |
 | 1. More real windows | done, "counts only" case | 25 windows from 8 flights; measured gain 0.82 to 1.10 | `reports/T14_real_windows.md` |
 | 2. Required tilt from the video | done: only rung 3 passes | path from video with measured tilt: 23 of 23 none, 22 of 23 mirrored | `reports/T14_video_only.md` |
 | 3. Generated flights by their own path | done, exploratory | the direction of travel can't be read on turning generated clips; `s7` hardly moves | `reports/T14_own_path.md` |
@@ -16,7 +16,7 @@ As of 28 December 2026, after the fourth overnight run. The short version is `do
 | 9. Videos and draft | done | 7 videos | `data/viz/night4/` (not on GitHub), `paper/` |
 | Extra | done | existing scores, shares, what the models do by themselves | `reports/T14_extra.md` |
 
-GPU cost: 15.34 USD tonight, 58.70 USD since 25 December (`docs/COST_LEDGER.md`).
+GPU cost: 15.35 USD tonight, 58.71 USD since 25 December (`docs/COST_LEDGER.md`).
 Corrections to older results: items 5 and 6 of `docs/ERRATA.md`.
 
 ## Before the test was scored

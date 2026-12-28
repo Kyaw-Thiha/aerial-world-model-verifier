@@ -576,4 +576,4 @@ from `modal billing report --start 2026-12-25 --end 2026-12-31 --resolution h`.
 | 2026-12-28 | 1, 3, 5, 7 | `awmv-t13-motion` | A10 | 647 camera-motion runs | **0.92** |
 | 2026-12-28 | 1, 7 | `awmv-t14-uzh`, `awmv-t13-level` | CPU, A10 | 9 full UZH flights, level test of photos | **0.02** |
 
-**Spend: 15.34 USD.** Total since 25 December: **58.70 USD**. New outputs on the volume `awmv-t-results`: `t14/`, `t13/read/t14_*`, `t13/motion/t14_*`.
+**Spend: 15.35 USD.** Total since 25 December: **58.71 USD**. New outputs on the volume `awmv-t-results`: `t14/`, `t13/read/t14_*`, `t13/motion/t14_*`.

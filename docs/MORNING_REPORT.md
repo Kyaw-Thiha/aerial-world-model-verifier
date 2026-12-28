@@ -42,7 +42,7 @@ I call it "unsure", because we can't check the speed: a faster flight would need
 **5. Who can use the check today.** Someone with a model that takes a commanded path. They need the video, the path as a CSV file, the field of view, and a CUDA GPU for the two readings (or saved readings).
 A new model needs about 15 correct clips first. Best use: compare models with several clips each. A "pass" for one clip only means "no gross error seen".
 
-**6. Spend.** 15.34 USD tonight, **58.70 USD** since 25 December. Nothing is running on Modal.
+**6. Spend.** 15.35 USD tonight, **58.71 USD** since 25 December. Nothing is running on Modal.
 
 **7. Where things are**
 - Guide: `docs/USE_THE_CHECK.md`. Command: `pixi run python -m src.tiltcheck VIDEO --path PATH.csv --fov 90 --model solarwm`
@@ -55,3 +55,6 @@ A new model needs about 15 correct clips first. Best use: compare models with se
 2. **The claim.** I suggest: "finds shared tilt errors of 5 degrees with 5 clips of one model; for one clip, only gross errors".
 3. **A lead.** Does SolarWM really overtilt in arcs? A model that also outputs its speed, or clips with near objects, would settle it.
 4. **Author names.**
+
+**Checks at the end:** 598 tests pass. After a review pass that only made the code easier to read, the frozen test gives exactly the same files again,
+and the tool gives the same verdicts on the 6 clips. Everything is pushed. No project file, clip or data was deleted. The disk has 14 GB free.
