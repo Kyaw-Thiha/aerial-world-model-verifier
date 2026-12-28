@@ -78,6 +78,14 @@ The check refuses politely with exit code 2 when it cannot judge: no path, no fi
 
 The limits in `src/tiltcheck/limits.yaml` come from `configs/t14_test_frozen.yaml`: one centre per model and one shared width, alpha 0.025. The limit source is printed with every result.
 
+## How well it works
+
+One test on 24 new flights and 8 new drone photos, scored once (`reports/T14_test.md`):
+
+- Best use: compare models with several clips each. With 5 flights, a shared tilt error of 5 degrees is found in at least 92% of draws. But 12% (SolarWM) and 21% (SANA-WM) of correct groups are flagged too. The command judges one clip at a time; for a group, compare the mean of the printed gains with the model's centre. The limits for a mean of 3, 5, 10 or 20 flights are under `group_limits` in `configs/t14_test_frozen.yaml`.
+- One clip: 1 of 39 correct flights was wrongly rejected, and 5 of 21 with a second seed. An error must reach about 66% of the required tilt to be caught in 80% of clips. So a `pass` means "no gross error seen", not "the tilt is right".
+- Missing tilt was caught in 12 of 12 flights, mirrored tilt in 7 of 10.
+
 ## What it cannot see
 
 - A constant roll or pitch offset is not detected. It reaches 80% caught at no tested size in development.
