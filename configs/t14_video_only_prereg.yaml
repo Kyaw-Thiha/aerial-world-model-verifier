@@ -1,0 +1,271 @@
+# T14 video-only required tilt: pre-registration of variants, levels, limits and decisions.
+# Written before any window of data/t14/real was scored. Development used only the eight
+# windows of data/t13/real and synthetic flights; no t14 number enters this file.
+version: 1
+date: 2026-12-28
+owner: cw-video
+status: ready for coordinator commit
+
+question: >
+  Can the required tilt of a real UZH-FPV window be recovered from the video alone, and does
+  the resulting check catch gross wrong flights (none and mirrored roll) and small tilt errors
+  (5 and 10 degrees) at the same false-reject level as the measured-path check?
+
+units_and_conventions:
+  lean: >
+    The project convention of src/verdict/lean.py: the horizontal part of the unit thrust axis
+    in the yaw-aligned body frame, l = (cos(phi) sin(theta), -sin(phi)); tensors are (n, 2).
+  world_up: "world z axis e3 in the measured UZH frame; DPVO and ViPE get world up from the start attitude carried by their own rotations"
+  gravity: 9.80665
+  drag: 0.295
+  fps: "window json fps; dt = 1 / fps"
+  clip_average_speed: >
+    V_true = mean over the 81 window frames of the horizontal speed norm of the measured path
+    velocity (windows.npz vel). One number per window. Never fitted.
+
+variants:
+  V0:
+    name: "F01 integrated shooting baseline"
+    what: >
+      src/pathrec/pathverdict.py::shooting_fit applied to the window. Observed horizontal path
+      X_h and heading yaw come from the rung's path source; the lean series comes from the
+      rung's tilt source. The scale and yaw offset psi are fitted on the window's untouched
+      zero_0 condition and held fixed for all its wrong conditions (F01 amendment 1 scale
+      rule). Statistic rho = sqrt(SSE/SST); higher is more suspicious.
+    primary: false
+  V1:
+    name: "direction of travel from DPVO positions"
+    what: >
+      DPVO per-window motion poses (data/t14/motion/real/uzh__forward__<id>__<level>.npz).
+      P is the c2w position (n, 3); R is the c2w rotation (n, 3, 3). Step vectors dP_i =
+      P_{i+1} - P_i (n-1); unit direction dir_i = dP_i / |dP_i|; relative speed s_rel_i =
+      |dP_i| / mean_j |dP_j|. The unit direction components are smoothed with a
+      Savitzky-Golay filter (polyorder 3, window from the chosen smoothing window, mode
+      interp; window is the odd sample count nearest window_s * fps, at least 5, at most n-1
+      adjusted to odd). v_rel = s_rel * dir_smoothed; a_rel = d/dt(v_rel) by the same
+      Savitzky-Golay filter with deriv 1 and delta dt. v = V * v_rel; a = V * a_rel (units
+      m/s and m/s^2). The (n-1) midpoint values are padded at the end to length n by
+      repeating the last value. World up in the DPVO frame is up_w = R[0] @ u0_cam with
+      u0_cam = up_cam_start of the window (moved by the exact retilt map for a re-tilted
+      level); body orientation is R_wb = R @ R_cb.T; body yaw psi is the unwrapped angle of
+      the horizontal projection of R_wb[:, :, 0] in the horizontal basis perpendicular to
+      up_w. q = a + g * up_w + k_d * v; required lean l_req =
+      world_to_yaw_frame(unit(q)[:, :2], psi).
+    primary: true
+  V2:
+    name: "V1 with stored ViPE poses"
+    what: >
+      Same construction as V1 with poses from data/pathrec/poses/vipe/<sequence>.npz sliced
+      [start : start + n] when the window lies inside the stored first 150 frames of the
+      flight. Windows outside that slice have no V2 reading and are excluded from V2 and
+      listed. For wrong flights none and mirrored roll the stored path is used unchanged;
+      levels 5 and 10 degrees have no stored ViPE run and are missing (counted as missed at
+      5 and 10 degrees). No new ViPE run is made in this pre-registration.
+    primary: false
+  V3:
+    name: "nose yaw rate from camera rotation alone"
+    what: >
+      DPVO per-window rotations R (same pose file as V1). Body orientation R_wb = R @
+      R_cb.T; body forward x axis projected horizontally gives the nose heading psi
+      (unwrapped). Smooth psi with the chosen Savitzky-Golay window, differentiate once with
+      the same filter to get yaw rate omega (rad/s). Sideways acceleration a_side = V * omega
+      toward body left. q = (k_d * V, V * omega, g) in the yaw frame (forward, left, up);
+      required sideways lean only is l_req = (0, V * omega / ||q||). World up as in V1.
+    primary: false
+  rule: "These four variants are compared and no others."
+
+smoothing_window:
+  candidates_s: [0.35, 0.5, 0.7]
+  used_for: "the Savitzky-Golay smoothing of direction, relative speed product and derivative in V1 and V2, and of yaw and yaw rate in V3"
+  selection: >
+    Leave one flight out on the untouched zero_0 windows. For each candidate s, for every
+    flight f, the candidate is scored on the frames of all flights except f that are usable
+    by the motion rule and have measured horizontal speed at least 2 m/s: median angular
+    error in degrees between the smoothed DPVO travel direction and the measured horizontal
+    velocity direction, after mapping DPVO directions to the measured world by the first
+    frame camera orientation R_wc0 = R_bw[0] @ R_cb. The per-flight held-out error is the
+    median over windows of flight f using the candidate chosen on the other flights (smallest
+    median error, ties smaller s). The single s for all variants is the candidate with the
+    smallest median across flights of these held-out errors, ties smaller s.
+  frame_usable: >
+    A frame is usable when the tracker step length is finite and positive and its relative
+    speed s_rel >= 0.1 (the camera moves at least 10 % of its clip mean frame step). A
+    window is usable for a video-path variant when at least 50 % of its frames (ceil(0.5 n))
+    are usable and all required arrays are finite there; otherwise it is excluded and listed.
+    No measured speed enters the usability rule.
+
+rungs:
+  defines: "path source x tilt source; each rung is scored for every variant and both levels"
+  1: "measured path (windows.npz required lean and pos/vel/acc/yaw) + measured tilt (truth attitude)"
+  2: "measured path + tilt from reader and camera motion (S3 series)"
+  3: "path from video (variant V1, V2 or V3 required lean; V0 from its pose path) + measured tilt"
+  4: "path from video + tilt from reader and camera motion (S3 series)"
+  measured_tilt: >
+    truth_lean from windows.npz for the untouched window. For a re-tilted level (5 or 10
+    degrees) the exact attitude of the re-tilted frames: reconstruct up_cam from windows.npz
+    R_bw and the clipped R_cb (up_body = R_bw^T e3, up_cam = R_cb^T up_body), apply the exact
+    retilt camera map M = retilt_maps(lean_req, level, R_cb) as up_cam' = M^T up_cam, then
+    depicted_lean_from_gravity(up_cam', R_cb).
+  s3_series: >
+    reader input whole from results/t14/read/real/uzh__forward__<id>__<level>.json mapped
+    with the clip's R_cb; camera lean from data/t14/motion/real/uzh__forward__<id>__<level>.npz
+    by carrying the level's start attitude (up_cam_start moved by the exact retilt map for
+    that level) through the DPVO rotations, as experiments/t13_score.py::camera_lean;
+    s3 = camera + gaussian_filter1d(reader - camera, sigma=16 frames, mode=reflect), as
+    experiments/t13_score.py::combined_stats. Reader input whole is the frozen S3 input
+    (limits 0.550 to 1.071 shown beside every amount table).
+
+wrong_flights:
+  untouched: "zero_0: the original frames and baseline shown tilt series"
+  measured_lean: "truth_lean from windows.npz (the measured truth attitude lean)"
+  none: >
+    The shown tilt series keeps the reading error and removes only the true tilt: shown_none
+    = shown_baseline - measured_lean, with measured_lean = truth_lean. At rungs 1 and 3
+    the baseline shown series is truth_lean, so this is exactly zeros; at rungs 2 and 4 it
+    is the S3 series minus truth_lean, which keeps the reader and camera-motion error.
+    Path and required lean unchanged. Video frames are not re-rendered; the path from video
+    uses the zero_0 motion run.
+  mirrored: >
+    Shown tilt series roll component shifted by twice the measured roll:
+    shown_mirrored[:, 0] = shown_baseline[:, 0],
+    shown_mirrored[:, 1] = shown_baseline[:, 1] - 2 * truth_lean[:, 1]. At rungs 1 and 3
+    this negates the measured roll exactly; at rungs 2 and 4 it mirrors the true roll and
+    keeps the reading error. Path and required lean unchanged; no re-rendering.
+  sizes_5_10: >
+    Re-tilted frames at levels little_5, much_5, little_10, much_10 from the t14 job lists.
+    Path from video uses the per-level DPVO motion pose file for V1/V3 and V0 rung 3/4 (the
+    level re-tilt is a pure camera rotation about the optical centre; positions are expected
+    to be near unchanged and rotations follow the re-tilt); V2 uses the stored slice only and
+    is missing at these levels. Shown tilt for measured_tilt is the exact mapped truth above;
+    for s3_series it is the S3 series from the level's reader json and motion npz. Required
+    lean is the measured lean_req at rung 1/2 and the variant's video required lean at rung
+    3/4, built from the level's path where applicable.
+  sizes_listed: [0, 5, 10]
+
+direction_level:
+  meaning: >
+    Direction and timing, no scale V. Decides gross wrong flights (none and mirrored).
+  required_for_direction: >
+    The scale-free horizontal forcing h in the yaw frame, used for C and R instead of the
+    unit-normalized lean: h = world_to_yaw_frame(a_h + k_d * v_h, yaw) with V set to 1 in
+    V1/V2/V3 (V REPLACES a and v, so it cancels in correlations). For V3 h = (0, V * omega)
+    with V = 1 (sideways only). For the measured path at rungs 1 and 2, h =
+    world_to_yaw_frame(acc[:, :2] + k_d * vel[:, :2], yaw) from windows.npz. For a unit
+    lean l_req built for the amount level, the direction of h equals the direction of
+    l_req; only the magnitude differs.
+  statistics:
+    C: >
+      Real part of the complex correlation between the centered shown lean and the centered
+      required forcing h over valid frames: C = max(0, Re(sum(conj(a_c) b_c) /
+      sqrt(sum|a_c|^2 sum|b_c|^2))), with a_c, b_c complex series x + i y after subtracting
+      each series' mean. Both series are in the same yaw frame, so there is no yaw
+      ambiguity and the real part is used, clipped below at 0. The absolute value
+      |complex correlation| is reported as an extra only. C = 0 when either centered series
+      is zero.
+    R: >
+      0.5 * (1 + r_roll), where r_roll is the Pearson correlation of the roll (second)
+      components of the centered shown and required lean, clipped to [0, 1] after the
+      transform; set to 1 when the required roll energy fraction
+      var(required_roll) / (var(required_pitch) + var(required_roll)) is below 0.05 (roll
+      sign not testable) or when the required roll spread is below 0.5 degrees in lean units;
+      when the shown roll has zero variance the correlation is -1 and R = 0.
+    H: >
+      min(1, shown_variation_deg / 0.5), where shown_variation_deg is the root mean square
+      of the angle in degrees of the shown lean deviation from its mean over frames whose
+      smoothed required travel-direction turning rate magnitude is at least its median over
+      the window (all usable frames when the maximum turning rate is below 0.5 deg/s). The
+      turning rate is the time derivative of the unwrapped travel-direction heading from
+      the smoothed positions (V1/V2) or of the measured horizontal velocity heading (rungs
+      1 and 2); V3 uses the nose yaw rate. This asks whether the clip shows any tilt change
+      while direction turns.
+    D: "min(C, R, H). The scalar that decides the direction level is D; C, R and H are also reported per window."
+  decision: "reject when D < lower_limit; lower_limit comes from leave-one-flight-out untouched zero_0 windows"
+  primary_variant: V1
+
+amount_level:
+  meaning: >
+    Amount, with V = clip average speed: exact, and with V multiplied by 1.10 and by 0.90.
+  statistic: >
+    Gain of shown lean on required lean from experiments/t3_common.py::score with
+    x = required lean, y = shown lean (gain = sum centered product over sum centered required
+    squared). For V1/V2/V3 the required lean is rebuilt for each speed setting V, 1.10 V,
+    0.90 V. At rung 1/2 the measured path required lean is used as is (V is measured; the
+    +/-10 % settings are not applicable). V0 uses its rho as before.
+  decision: >
+    reject when gain lies outside [m - w, m + w], with m and the smallest symmetric width w
+    fitted on untouched zero_0 windows of the other flights (leave one flight out) so that at
+    most floor(0.05 * n_train) training windows are rejected, one fit per rung, variant and
+    speed setting. The frozen S3 limits 0.550 to 1.071 are reported beside every amount
+    table.
+  extra_result: >
+    The amount level reaches 80 % caught at an error of 10 degrees or less with exact V;
+    smallest error from straight lines between the caught shares at 0, 5 and 10 degrees.
+
+limits_and_intervals:
+  untouched_budget: "at most 5 % of untouched windows may be rejected by the decision rule"
+  held_out: "one flight held out: limits for a window of flight f are fitted on untouched windows of all other flights only"
+  direction_lower: >
+    Sort the training untouched D values ascending v[0..n-1]. Set lower_limit = v[k] with
+    k = floor(0.05 * n); reject when D < lower_limit. If n = 0 the limit is NaN.
+  amount_band: >
+    m = median of training untouched gains; allowed = max(0, floor(0.05 * n)) minus the
+    number of non-finite values; w = distance from m to the furthest allowed training value
+    in the sorted absolute deviations (the _band rule of experiments/t13_score.py); reject
+    outside [m - w, m + w]. If no finite training value the limit is NaN.
+  v0_upper: >
+    Sort training untouched rho values ascending v[0..n-1]; allowed = floor(0.05 * n);
+    upper_limit = v[n - 1 - allowed]; reject when rho > upper_limit.
+  intervals: "95 % intervals from resampling flights with replacement (the flight is the unit), 2000 draws, seed 1; reported beside every rate and described as rough with 9 flights"
+  missing: >
+    A window without a usable untouched reading for a variant or rung is excluded from that
+    variant/rung population and listed. A missing reading at an error level counts as missed.
+    A window is excluded before limits only when untouched is missing; error-level missing
+    is never a rejection at size 0.
+
+decision_table:
+  primary: >
+    Evaluated on variant V1, direction level, at the four rungs in order.
+  works_for_gross_errors: >
+    Rung 4 catches at least 80 % of none and at least 80 % of mirrored, with untouched wrongly
+    rejected at most 10 %. Result: works for gross errors.
+  only_rung_3: >
+    Rung 4 fails the above but rung 3 passes both gross arms with untouched at most 10 %:
+    the tilt reading is the weak part.
+  only_rung_2: >
+    Rung 3 fails but rung 2 passes both gross arms with untouched at most 10 %: the path is
+    the obstacle. Then and only then one change is allowed: restrict windows to those whose
+    measured median horizontal speed is over 5 m/s (windows.json median_speed_mps), refit
+    limits and all rungs on that subset; report whether rung 3 or 4 then passes.
+  fails_rung_1: >
+    Rung 1 fails to catch at least 80 % of none and 80 % of mirrored with untouched at most
+    10 %: our statistic or pipeline has a bug; fix it before interpreting the other rungs.
+  amount_extra: >
+    Amount level with exact V reaches 80 % at 10 degrees or less at rung 3 or rung 4: report
+    as an extra result beside the decision table.
+
+population_and_inputs:
+  windows: "data/t14/real/windows.json and windows.npz (cw-real); ids <seq>_<start:03d>; 81 frames"
+  arrays: "<id>__lean_req (81,2), tilt_req (81,), truth_lean (81,2), pos (81,3), vel (81,3), acc (81,3), yaw (81,), R_bw (81,3,3)"
+  json_fields: "seq, start, peak_deg, spread_deg, kind, levels (zero_0 + little/much 5 and 10), f_px, fps, R_cb, up_cam_start, measured_gain, rms_angle_deg, gain_ok, median_speed_mps, min_speed_mps"
+  read: "results/t14/read/real/uzh__forward__<id>__<level>.json (inputs center and whole)"
+  motion: "data/t14/motion/real/uzh__forward__<id>__<level>.npz (DPVO c2w, t, n_input, n_pose, fps)"
+  vipe: "data/pathrec/poses/vipe/<seq>.npz (c2w, first 150 flight frames)"
+  development_only: "data/t13/real, data/t13/motion/real, results/t13/read/real may be used for code development; t13 numbers are not t14 results"
+
+diagnostics_required:
+  direction_error: >
+    DPVO smoothed direction of travel against the measured horizontal velocity direction on
+    the usable frames, median angular error in degrees overall and by measured speed bands
+    (<2, 2 to 5, >=5 m/s), overall and per flight.
+  nose_follows_travel: >
+    On measured data, angle between the measured body nose heading (truth R_bw first column
+    projected horizontally) and the measured horizontal velocity heading, median in degrees,
+    by speed band and overall.
+  nose_vs_direction_dpvo: >
+    Angle between the DPVO nose heading and the DPVO travel direction, same summary.
+
+outputs:
+  results: "results/t14/video/*.json and *.csv (per-window, per-rung, per-variant, per-condition rows and summaries)"
+  report: "reports/T14_video_only.md with all variants, all rungs, both levels, errors in degrees and as a share of required tilt, k of n beside every rate, every losing variant reported"
+  script: "experiments/t14_video_path.py"
+  tests: "tests/test_t14_video_path.py: synthetic banked turn within 1 degree, constant position scale changes nothing, signs right for left and right turns"
