@@ -1,0 +1,26 @@
+# Limits for the tilt check, copied from configs/t14_test_frozen.yaml (committed 2026-12-28).
+version: 1
+source: configs/t14_test_frozen.yaml
+provisional: false
+model: null
+variant: c
+alpha: 0.025
+disagreement: none
+disagreement_limit: null
+few_frames: false
+hardly_moves: false
+min_frames: 24
+min_spread_deg: 2.0
+max_heading_err_deg: 15.0
+reader_input: whole
+centres:
+  sana: 0.7864413987664952
+  solarwm: 0.9344483996202158
+width: 0.4599935577909562
+late:
+  variant: centre_per_model
+  alpha: 0.05
+  centres:
+    sana: -0.02
+    solarwm: -0.01
+  width: 0.19999999999999998
