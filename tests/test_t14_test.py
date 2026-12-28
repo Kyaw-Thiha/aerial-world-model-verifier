@@ -10,9 +10,10 @@ import pytest
 import yaml
 
 from experiments.t14_test import (
-    _annotate_verdicts, _group_statement, _old_night3_set_tables, build_rows,
-    check_frozen_git_clean, evaluate, load_config, main as cli_main,
-    reading_statements, render_report, run, table_for, verify_paths_sha)
+    _annotate_verdicts, _group_statement, _old_night3_set_tables, _table_a_lines,
+    build_late_offset_tables, build_rows, check_frozen_git_clean, evaluate,
+    load_config, main as cli_main, reading_statements, render_report, run,
+    summarise_b, table_for, verify_paths_sha)
 from src.depicted.retilt import target_lean
 from src.generation.attitude import body_rotation
 from src.perception.frames import camera_to_body_pitched
@@ -633,3 +634,85 @@ def test_old_night3_correct_set_only_when_it_differs(tmp_path):
     assert n3["table"]["zero"]["n"] == 1 and n3["table"]["zero"]["caught"] == 0
     r2["night3_correct"] = True
     assert _old_night3_set_tables([r1, r2], cfg)["differs"] is False
+
+
+def test_only_path_not_followed_subset_renders_without_crash(tmp_path):
+    cfg = load_config(_fixture(tmp_path))
+    row = {"part": "A", "model": "solarwm", "tag": "t", "path": "p1",
+           "clip_id": "c1", "kind": "zero", "size": 0.0,
+           "required_tilt_deg": 20.0, "correct": False, "eligible": True,
+           "new_verdict": "path not followed", "old_verdict": "path not followed",
+           "s0_verdict": "path not followed",
+           "variant_a_verdict": "path not followed",
+           "variant_b_verdict": "path not followed"}
+    t = table_for([row], "new_verdict", [0.0], cfg)
+    assert t["empty"] is True and t["path_not_followed"] == 1
+    pop = {"gentle": {"new": t, "old": t}}
+    lines = _table_a_lines(pop, [0.0], "only path not followed")
+    assert len(lines) == 2  # header and rule only, no crash
+    summary = {
+        "mode": "test",
+        "counts": {"correct": 0, "correct_solarwm": 0, "correct_sana": 0,
+                   "eligible": 1, "path_not_followed": 1},
+        "missing_readings": {"versions": 0, "missing": 0, "reader_missing": 0,
+                             "camera_missing": 0},
+        "refused": [], "excluded": [],
+        "A": {"sizes": [0.0], "populations": {"correct": {}, "eligible": pop},
+              "by_kind": {"little": {"subsets": {}, "n": 0},
+                          "much": {"subsets": {}, "n": 0}},
+              "variants": {"new": t, "old": t}},
+        "old_night3_correct": {"differs": False},
+        "late_offset": {"late": [], "offset": []},
+        "B": {"rows": [], "missed_shown": [], "missed_ignored": [],
+              "path_not_followed": [], "unsure": []},
+        "second_seed": {"available": False, "reason": "none"},
+        "groups": [], "config": cfg,
+    }
+    summary["reading"] = reading_statements(summary, cfg)
+    text = render_report(summary, cfg)
+    assert "Path-not-followed clips are not in the main" in text
+
+
+def test_b_summary_counts_path_not_followed_apart(tmp_path):
+    cfg = load_config(_fixture(tmp_path))
+    rows = [
+        {"arm": "none", "model": "solarwm", "clip_id": "a",
+         "new_verdict": "fail", "old_rejected": True, "b_outcome": "caught",
+         "commanded_change_gain_cam": 0.9, "commanded_change_gain_reader": 0.9},
+        {"arm": "none", "model": "solarwm", "clip_id": "b",
+         "new_verdict": "path not followed", "old_rejected": True,
+         "b_outcome": "path_not_followed",
+         "commanded_change_gain_cam": float("nan"),
+         "commanded_change_gain_reader": float("nan")},
+    ]
+    out = summarise_b(rows, cfg)
+    row = next(r for r in out["rows"] if r["arm"] == "none" and r["model"] == "all")
+    assert row["n"] == 1 and row["new_caught"] == 1 and row["new_rate"] == 1.0
+    assert row["new_path_not_followed"] == 1 and row["path_nf_ids"] == ["b"]
+    assert out["path_not_followed"] == ["b"]
+    # a group with only path-not-followed clips is reported apart with n=0
+    only_pnf = summarise_b([rows[1]], cfg)
+    row = next(r for r in only_pnf["rows"]
+               if r["arm"] == "none" and r["model"] == "all")
+    assert row["n"] == 0 and row["new_rate"] is None
+    assert row["new_path_not_followed"] == 1
+
+
+def test_late_offset_counts_path_not_followed_apart(tmp_path):
+    cfg = load_config(_fixture(tmp_path))
+    base = {"part": "A", "model": "solarwm", "tilt_group": "medium", "kind": "late",
+            "eligible": True, "realized_error_deg": 4.0, "share_pct": 20.0}
+    rows = [
+        {**base, "clip_id": "a", "new_verdict": "fail", "old_rejected": True,
+         "note_late_verdict": "fail"},
+        {**base, "clip_id": "b", "new_verdict": "path not followed",
+         "old_rejected": True, "note_late_verdict": "path not followed"},
+    ]
+    out = build_late_offset_tables(rows, cfg)
+    row = next(r for r in out["late"] if r["model"] == "all" and r["group"] == "all")
+    assert row["n"] == 1 and row["new_caught"] == 1 and row["mean_deg"] == 4.0
+    assert row["path_not_followed"] == 1 and row["old_caught"] == 1
+    only_pnf = build_late_offset_tables([rows[1]], cfg)
+    row = next(r for r in only_pnf["late"] if r["model"] == "all" and r["group"] == "all")
+    assert row["n"] == 0 and row["new_caught"] == 0 and row["path_not_followed"] == 1
+    assert row["mean_deg"] is None

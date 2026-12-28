@@ -531,10 +531,12 @@ def summarise_b(b_rows: list[dict], cfg: dict) -> dict:
                 sub = [r for r in b_rows if r["arm"] == arm and r["model"] == model]
             if not sub:
                 continue
+            # Path-not-followed clips are counted apart, not in the denominator.
+            pnf = [r for r in sub if r["new_verdict"] == "path not followed"]
+            sub = [r for r in sub if r["new_verdict"] != "path not followed"]
             n = len(sub)
             new_c = sum(r["new_verdict"] == "fail" for r in sub)
             new_u = sum(r["new_verdict"] == "unsure" for r in sub)
-            new_p = sum(r["new_verdict"] == "path not followed" for r in sub)
             old_c = sum(r["old_rejected"] for r in sub)
             missed = [r for r in sub if r["new_verdict"] == "pass"]
             shown = [r for r in missed if r["b_outcome"] == "missed_shown"]
@@ -543,16 +545,16 @@ def summarise_b(b_rows: list[dict], cfg: dict) -> dict:
             rd = np.asarray([_num(r.get("commanded_change_gain_reader")) for r in sub])
             out["rows"].append({
                 "arm": arm, "model": model, "n": n,
-                "old_caught": old_c, "new_caught": new_c, "new_rate": new_c / n,
-                "new_unsure": new_u, "new_path_not_followed": new_p,
+                "old_caught": old_c, "new_caught": new_c,
+                "new_rate": (new_c / n) if n else None,
+                "new_unsure": new_u, "new_path_not_followed": len(pnf),
                 "missed": len(missed), "missed_shown": len(shown),
                 "missed_ignored": len(ignored),
                 "camera_gain_median": float(np.nanmedian(cam)) if np.isfinite(cam).any() else None,
                 "reader_gain_median": float(np.nanmedian(rd)) if np.isfinite(rd).any() else None,
                 "missed_shown_ids": [r["clip_id"] for r in shown],
                 "missed_ignored_ids": [r["clip_id"] for r in ignored],
-                "path_nf_ids": [r["clip_id"] for r in sub
-                                if r["new_verdict"] == "path not followed"],
+                "path_nf_ids": [r["clip_id"] for r in pnf],
             })
     out["missed_shown"] = [r["clip_id"] for r in b_rows if r["b_outcome"] == "missed_shown"]
     out["missed_ignored"] = [r["clip_id"] for r in b_rows if r["b_outcome"] == "missed_ignored"]
@@ -708,12 +710,16 @@ def build_late_offset_tables(rows: list[dict], cfg: dict) -> dict:
             if not mrows:
                 continue
             for grp in ("gentle", "medium", "steep", "all"):
-                grows = mrows if grp == "all" else [r for r in mrows
-                                                    if r["tilt_group"] == grp]
-                if not grows:
+                all_grows = mrows if grp == "all" else [r for r in mrows
+                                                        if r["tilt_group"] == grp]
+                if not all_grows:
                     continue
-                degs = np.asarray([_num(r.get("realized_error_deg")) for r in grows])
-                shs = np.asarray([_num(r.get("share_pct")) for r in grows])
+                # Path-not-followed clips are counted apart, not in the denominator.
+                grows = [r for r in all_grows
+                         if r["new_verdict"] != "path not followed"]
+                degs = np.asarray([_num(r.get("realized_error_deg")) for r in grows],
+                                  dtype=float)
+                shs = np.asarray([_num(r.get("share_pct")) for r in grows], dtype=float)
                 n = len(grows)
                 out[label].append({
                     "model": model, "group": grp, "n": n,
@@ -725,7 +731,7 @@ def build_late_offset_tables(rows: list[dict], cfg: dict) -> dict:
                     "note_late_caught": sum(r.get("note_late_verdict") == "fail"
                                             for r in grows),
                     "path_not_followed": sum(r["new_verdict"] == "path not followed"
-                                             for r in grows),
+                                             for r in all_grows),
                     "unsure": sum(r["new_verdict"] == "unsure" for r in grows),
                 })
     return out
@@ -1214,7 +1220,7 @@ def _table_a_lines(pop: dict, sizes: list[float], title: str) -> list[str]:
             continue
         for check in ("new", "old"):
             t = entry.get(check)
-            if not t:
+            if not t or t.get("empty"):
                 continue
             z = t["zero"]
             cells = [_rate_cell(c) for c in t["cells"]]
