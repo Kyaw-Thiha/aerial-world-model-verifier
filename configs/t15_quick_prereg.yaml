@@ -1,0 +1,94 @@
+# T15 quick run: camera-motion tilt reader. Committed before any test video was opened
+# or any test score computed. Handoff: 28 December 2026.
+version: 1
+date: '2026-12-28'
+
+reader:
+  code: src/depicted/camera_tilt.py
+  settings: >
+    Unchanged from the handoff copy: CLAHE(3, 8x8), up to 1200 corners, LK window 25 with 5 levels,
+    forward-backward gap under 1 px, GAP_LIMIT_DEG 5.0, START_LIMIT 0.5, START_MIN_PX 50.
+  self_check: >
+    Read again with every 2nd frame. If the median gap between the two readings is over 5 degrees,
+    say "can't read".
+  preflight_seen: >
+    Reproduced on the 25 night-4 real clips: tilt error agrees within 0.5 degrees on 25 of 25
+    (results/t15/preflight_reproduce.json).
+
+generated_video:
+  choice: >
+    mean of the old reader (GeoCalib, whole picture) and the camera reader started level.
+    Frames within 2 degrees of the 85 hand marks on the 12 SolarWM turns: old reader 58, S3 59,
+    DPVO 56, camera 58, mean old+DPVO 61, mean old+camera 63
+    (results/t15/choice_generated_frames.csv). This is a choice made on seen clips, not a result.
+  cant_read: >
+    "can't read" when the self-check fails, or when the bank gains of the old and the camera reader
+    over all frames differ by over 0.25.
+  old_reader_readings: saved night 3 and night 4 readings, level zero_0 (nothing is read again).
+
+test_A:
+  flights: [outdoor_45_1, indoor_45_2, indoor_45_4, indoor_45_9, indoor_45_13]
+  data: data/uzh/<flight>/ (truth.npz, meta.json, frames_pinhole/)
+  windows: >
+    The night 4 rule, configs/t14_real_rule.yaml: 81 frames, no overlap (starts 0, 81, ...),
+    peak required tilt 5 to 45 degrees, required-lean spread at least 2 degrees, all 81 frames
+    finite; required lean from the 500 Hz truth, window 0.37 s, k_d 0.295; published mount R_cb;
+    frame times from truth.npz, never a fixed frame rate. Windows are left out only by that rule or
+    by its rule on the measured data (if over one quarter have measured gain outside 0.8 to 1.2,
+    keep only those inside), and the number left out is reported. The half-overlap fallback of that
+    rule is not used.
+  clips: lossless frames to mp4 (libx264, crf 10, yuv420p) as in night 4, then read as video.
+  start: the measured tilt of the window's first frame.
+  tilt_error: >
+    per window, the median over the 81 frames of the angle between the shown and the measured
+    thrust axis (the definition behind the handoff's numbers on the 25 windows).
+  gains: experiments/t3_common.py::score; tilt gain is "gain", bank gain is "roll_gain".
+  mirrored_and_no_bank: >
+    By calculation. Mirrored bank: required bank flipped, so the bank gain changes sign. No bank:
+    the measured bank is subtracted from the shown bank, which keeps only the reader's error.
+  pass_marks_on_windows_it_agrees_to_read:
+    - "Median tilt error within 2 degrees: at least 9 of 10 windows"
+    - "Bank gain below 0.2 on correct flights (windows with at least 2 degrees of bank spread): at most 1 in 20"
+    - "Mirrored bank and no bank, gain below 0.2: at least 9 of 10 each"
+    - "Windows refused: at most 1 in 4"
+  next:
+    all_four_pass: 'add to the tool, marked "tested on real flights, one drone type"'
+    only_refusals_fail: same, but say how often it refuses
+    tilt_error_fails_on_one_flight_only: look at the mount and report it as a fail anyway
+    fails_on_several_flights: >
+      not ready; say why with the window list; add to the tool only as "experimental"
+  flight_fails: fewer than 9 of 10 of its read windows are within 2 degrees.
+  mount_explanation: >
+    After scoring, fit one fixed rotation per flight between the camera's turning and the drone's
+    measured turning. Say so if it is over 3 degrees from the published mount. Never changes the score.
+  no_pass_mark: >
+    results by flight; start wrong by 2 and 5 degrees (roll or pitch, both signs, pooled);
+    outdoor_45_1 alone. outdoor_45_1 has about 3 windows, so test A cannot show that outdoor
+    reading is solved.
+
+test_B:
+  clips: >
+    20 correct clips, 10 SolarWM and 10 SANA-WM, from data/t13/clips and data/t14/clips (test sets,
+    not pilot), with saved old-reader readings, on paths with at least 5 degrees of peak required
+    bank. Left out: the 12 clips in horizon_marks_12_long_turns.csv and SolarWM paths m1 and s2.
+    Drawn at random with seed 0, at most one seed per path and model.
+  marking: >
+    8 frames per clip, evenly spaced from 1 second to the end, random names, key in a separate file.
+    A sub-agent that has not seen the key, the paths or any reading marks two points on the horizon
+    in each frame, clear upright lines if there is no horizon, "no mark" if neither. It marks 5 of
+    the clips twice in a new random order. If the two passes differ by over 2 degrees (median),
+    the marks are too rough to judge anything: report that and stop this step. Marks are saved and
+    committed before they are joined with the key.
+  bank_gain: >
+    regression of shown bank on required bank over the marked frames, for the marks and for the
+    reading at the same frames.
+  pass_mark: >
+    The bank gain is within 0.25 of the marks in at least 9 of 10 clips it agrees to read, with at
+    least 5 marks per clip. Refusing over 1 in 4 clips is a fail. SolarWM and SANA-WM are also given
+    apart. Under 15 clips that can be marked: counts only, no pass or fail.
+  also_count: from the marks alone, clips showing under half the required bank, per model.
+
+seen_before: >
+  The 45 degree flights were used in earlier work (E01, N01, S1 and others), but never with this
+  reader. The 25 night-4 windows and the 12 marked SolarWM turns were seen while the method was
+  being made, so they prove nothing.

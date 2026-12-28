@@ -27,9 +27,16 @@ opencv = "*"
 pytorch-cpu = "*"
 torchvision = "*"
 
+# Camera-motion tilt reader (src/depicted/camera_tilt.py). CPU only.
+[feature.vision.dependencies]
+opencv = "*"
+pillow = "*"
+ffmpeg = "*"
+
 [environments]
 default = { solve-group = "default" }
 gpu = { features = ["gpu"], solve-group = "default" }
+vision = { features = ["vision"] }
 
 [tasks]
 test = "pytest -q"
