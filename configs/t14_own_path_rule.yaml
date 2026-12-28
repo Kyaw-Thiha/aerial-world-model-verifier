@@ -267,3 +267,21 @@ amendment_1:
   still_rule_recount: >
     The chosen still rule C2 is applied to the night 3 correct flights of testA
     and testA43 and the changed counts are reported. No night 3 file is changed.
+
+amendment_2:
+  date: 2026-12-28
+  reason: >
+    Amendment 1 defined the spread of the body-frame travel angle as the
+    population standard deviation over moving frames. On the amended run this
+    was dominated by a few frames just above the speed floor and by wrap jumps,
+    so straight braking clips with a near zero median had spreads of 38 to 53
+    degrees and almost no clip was usable. The coordinator's own observation of
+    the same angle was "about +85 or -85 degrees with a small spread" on
+    turning clips, a robust spread.
+  change: >
+    The spread is the median absolute deviation of the signed angle around its
+    median over moving frames: median(|angle - median(angle)|). The median angle
+    rule and the limits are unchanged: recovered path usable only when the
+    absolute median angle to the nose is under 20 degrees and this spread is
+    under 20 degrees.
+  other: "No other tuning. Thresholds stay 20 degrees and 20 degrees."
