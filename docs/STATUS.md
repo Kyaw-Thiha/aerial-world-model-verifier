@@ -1,54 +1,48 @@
 # Status
 
-As of 27 December 2026, after the third overnight run. Its plan is `HANDOFF_night3.md`, kept in
-`data/handoffs/` on this computer. The short version is `docs/MORNING_REPORT.md`.
+As of 28 December 2026, after the fourth overnight run. The short version is `docs/MORNING_REPORT.md`.
 
 | Step | State | Main number | File |
 |---|---|---|---|
-| 0. Preflight | done | 26 commits pushed; the 28 held-out clips add up | `reports/T6_heldout_final.md` |
-| 1. Exact-error tool | done, all tests pass | horizon error at most 0.004 degrees | `src/depicted/retilt.py`, `experiments/t13_retilt.py` |
-| 2. Starting pictures | 11 real drone photos in colour, 1 greyscale | 3 for development, 8 for the test | `configs/t13_pictures.yaml` |
-| 3. Picture pilot | both models pass | default steps kept, no greyscale in the test | `results/t13/pilot.json` |
-| 4. Make the check more sensitive | done, two rounds | best check S3: 79% of 10 degree errors caught | `reports/T13_sensitivity_dev.md`, `reports/T13_sensitivity_dev_round2.md` |
-| 5. Freeze | done before any test clip was scored | all four conditions met | `configs/t13_test_frozen.yaml` |
-| 6. Test | run **once** | gentle 3.5, medium 9.0, steep over 10 degrees; 6 of 36 correct flights rejected | `reports/T13_test.md` |
-| 6C. Real flights | done, 8 windows | 6 of 8 errors of 10 degrees caught | `reports/T13_real_complete.md` |
-| 7. Second seed | done | same levels; 8 of 21 correct flights rejected | `reports/T13_test_seed43.md` |
-| 7. Existing scores | done | at 5% wrong rejections: ours 17 of 29, others at most 6 of 29 | `reports/T13_baselines.md` |
-| 7. Hard pictures | done, too few per picture | | `reports/T13_by_picture.md` |
-| 8. Film | done | | `data/viz/night3/` (not on GitHub) |
-| 9. Draft | done, claim open | | `paper/` |
+| 0. Preflight | done | 495 tests pass, push and Modal work | |
+| 1. More real windows | done, "counts only" case | 25 windows from 8 flights; measured gain 0.82 to 1.10 | `reports/T14_real_windows.md` |
+| 2. Required tilt from the video | done: only rung 3 passes | path from video with measured tilt: 23 of 23 none, 22 of 23 mirrored | `reports/T14_video_only.md` |
+| 3. Generated flights by their own path | done, exploratory | the direction of travel can't be read on turning generated clips; `s7` hardly moves | `reports/T14_own_path.md` |
+| 4. Better limits | done | 3 of 95 wrong rejections on held-out paths, last night's check 14 of 95 | `reports/T14_check_dev.md`, `reports/T14_check_dev_v2.md` |
+| 5. Blind spots | done | late tilt: a note only; constant offset: a limit of the method | `reports/T14_blind_dev.md` |
+| 6. Freeze | done, audited by a second agent | 4 mistakes in the script found and fixed before any test clip was scored | `configs/t14_test_frozen.yaml` |
+| 7. New test | scored **once** | 1 of 39 wrong rejections (last night's check 9 of 39); second seed 5 of 21 | `reports/T14_test.md` |
+| 8. One command | ready | same verdict as the test script on 6 of 6 clips | `docs/USE_THE_CHECK.md` |
+| 9. Videos and draft | done | 7 videos | `data/viz/night4/` (not on GitHub), `paper/` |
+| Extra | done | existing scores, shares, what the models do by themselves | `reports/T14_extra.md` |
 
-Earlier results: `reports/T12_two_generators.md` (night 2), `reports/T2_*` to `reports/T5_*` (25 December).
-GPU cost: 24.20 USD tonight, 43.36 USD since 25 December (`docs/COST_LEDGER.md`).
+GPU cost: 15.34 USD tonight, 58.70 USD since 25 December (`docs/COST_LEDGER.md`).
+Corrections to older results: items 5 and 6 of `docs/ERRATA.md`.
 
 ## Before the test was scored
 
-1. Rule and scripts were committed (`83d67e0`, and the fixes from the audit right after it).
-2. All tests passed (489), and the test script gave the development counts again: 1, 2, 11 and 31 of 39 at 0, 2, 5 and 10 degrees.
-3. The script refuses to run when its output exists.
-4. A second agent compared rule and scripts. It found no difference in the check. It found a possible stop in one table
-   and two small table errors, which were fixed first. Before that, I found and fixed a mistake that made the test script use the old reader view.
+1. Rule files were committed before the numbers they govern. Every later change is a dated amendment that says what had been seen.
+2. The frozen rule and the script were committed, and the development numbers came out again: 3 of 95 held out, 6 of 36 and 24 of 29 for last night's check.
+3. A second agent compared rule and script and tried to break the script with made-up data. It found 4 mistakes in tables and wording, and one more after the fix. All were fixed
+   and committed before a test clip was scored. The check and its limits did not change.
+4. The script refuses to run twice, and with changed files.
+5. After the run, a recount from the raw readings with other code gave the same counts.
 
 ## Choices made for Kevin
 
-Night 3:
+Night 4:
 
-- **Disk.** 21 GB were free, not 25. The night needed little, so it went on.
-- **Correct flight.** A generated flight counts as correct only if it is not a still picture and follows the heading
-  within 15 degrees. The numbers over all clips are always shown beside it.
-- **The crop is part of the check.** Re-tilting by 10 degrees loses the edges, and the reader reads tilt differently in the smaller
-  view. So every judged clip is first cut to the same middle part.
-- **When no check reached 80%,** the written tie rule would have picked the old rule. I used the highest share caught at 10 degrees instead,
-  and wrote that down before the second round.
-- **One UZH picture instead of three.** Real racing flights are never level, so only one near-level frame just after take-off was usable.
-- **SolarWM with 8 steps** is not possible: the release accepts 4 only.
-- **Real flights:** the check needs a level start, which real flights don't have. The measured start attitude was given. Only 8 windows fit the rule.
-- **Two runs of the real-flight table.** The first started while 2 of 32 readings were missing. Both are kept; use the complete one.
-- **SolarWM's code** was in `/tmp` and lost at a restart. It is now in `third_party/SolarWM`, same version.
-- **The 95% condition on H04.** S3 caught 28 of 32 mirrored clips and 34 of 34 without tilt (94% together). No check met 95%, so I froze S3 and wrote it down.
-- **The existing scores** were first compared with limits from the older clips, then also with limits that reject 5% of the test's own correct flights. Both are shown.
-- **Nothing was deleted.** Old renders of the film are in `data/viz/night3/old/`.
-- **`docs/ai-notes.md`** was added to `.gitignore`.
+- **Which rule was frozen.** The written choice rule asks for at most 5% wrong rejections on development clips. That made the limits wide, so the check catches fewer errors
+  than last night's. I followed the rule and did not pick a tighter one, although a variant with 5 of 39 wrong rejections and 27 of 32 errors of 10 degrees caught is shown in the report.
+- **A new still rule.** SolarWM `s7` with seed 43 hardly moves and was counted as a correct flight. The new rule (median frame change below 1.0) was chosen by a written selection rule on development clips.
+  The limits were then fitted again (amendment 1 of `configs/t14_check_prereg.yaml`).
+- **"Path not followed"** means heading error over 15 degrees or a still picture. It is counted apart, never as a wrong rejection and never as a catch.
+- **Take-off windows.** Two real windows were left out of the main result because their measured tilt doesn't fit their measured path (rule on measured data only). With them the video-only check would pass at rung 4. Both results are in the report.
+- **"Better readings once"** (step 2) had nothing to use: step 4 made new limits, not better tilt readings. So there is no `--video-only` option.
+- **Not run:** ViPE on new windows, because its stored paths were not better than those from DPVO.
+- **Four real windows** have no "10 degrees too little" version, and one SANA-WM clip has no late version: the re-tilt tool refused them. They are left out of the count, not counted as misses.
+- **The late error** is made at 0.25 seconds in the test, the offset at 8 degrees.
+- **Several clips.** The first group limits flagged too many correct groups, because they ignored the uncertainty of the centre. New limits were frozen before the test. On the new pictures they still flag 12% and 21%.
+- **Modal outputs** of the tilt reader and camera motion are in new folders `t13/read/t14_*` and `t13/motion/t14_*`, because the old jobs were reused.
 
-Earlier choices are in the git history of this file (26 December).
+Earlier choices are in the git history of this file.

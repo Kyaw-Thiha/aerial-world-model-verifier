@@ -80,3 +80,17 @@ and by **147.33 degrees** on `real_uzh_of3`. The first velocity is almost zero, 
 noise. The two clips made from these paths followed a faulty command and must not be read as
 model mistakes. The new option `hold_heading` in `experiments/x01_common_paths.py` prevents this.
 It is off by default, so the old sets still rebuild exactly as they were generated.
+
+## 5. F01 to F06: dropped video frames were read as evenly spaced
+
+The UZH frames are not evenly spaced in time. In tonight's windows 8 to 29 of 80 steps are 133 ms instead of 66 ms,
+because the recording dropped frames. `experiments/f01_stage0.py` (line 221) and `src/pathrec/pathverdict.py` (lines 257 and 314) use the
+median time step for every frame, and F02, F05 and F06 pass `1/fps`. So the speed of a recovered path jumps by a factor of 2 at each gap.
+This may explain part of the November result ("the path is the weak part"). How much was not measured. With real frame times the path from DPVO is good enough on
+25 new windows (`reports/T14_video_only.md`). The F reports are not changed.
+
+## 6. T13: one of the 21 correct flights of the second seed hardly moves
+
+SolarWM path `s7`, seed 43, was counted as a correct flight. Its scene hardly moves (median frame change 0.71), and the still rule of night 3 missed it.
+By the new rule (median frame change below 1.0) it is a "path not followed" clip. The second seed of night 3 then has 20 correct flights, and last night's check rejects 7 of 20
+instead of 8 of 21. The main test of night 3 (36 flights, 6 rejected) does not change. `reports/T13_test_seed43.md` is left as it was reported.

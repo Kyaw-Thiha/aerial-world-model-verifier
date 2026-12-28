@@ -562,3 +562,18 @@ from `modal billing report --start 2026-12-25 --end 2026-12-29 --resolution d`.
 | 2026-12-27 | 2, 3 | `awmv-t13-level`, batch checks | A10 | level test of photos, reader check | **0.06** |
 
 **Spend: 24.20 USD.** Total since 25 December: **43.36 USD**. New outputs are under `t13/` on the volume `awmv-t-results`.
+
+## Night 4: a check that others can use, T14 (2026-12-28)
+
+Ceiling for the night: **25 USD** new, no launch at 22 USD. Start: 43.36 USD already spent since 25 December. Costs are
+from `modal billing report --start 2026-12-25 --end 2026-12-31 --resolution h`.
+
+| date | step | job | GPU | what | USD |
+| --- | --- | --- | --- | --- | --- |
+| 2026-12-28 | 3, 7 | `awmv-t14-solarwm` | A100-80GB | 67 clips: test 24 + 16, second seed 24, seed 44 of three suspects | **4.37** |
+| 2026-12-28 | 7 | `awmv-t14-sana` | A100-80GB | 40 clips: test 24 + 16 | **5.23** |
+| 2026-12-28 | 1, 3, 5, 7 | `awmv-t13-read` | A10 | tilt reader on 566 clip versions | **4.82** |
+| 2026-12-28 | 1, 3, 5, 7 | `awmv-t13-motion` | A10 | 647 camera-motion runs | **0.92** |
+| 2026-12-28 | 1, 7 | `awmv-t14-uzh`, `awmv-t13-level` | CPU, A10 | 9 full UZH flights, level test of photos | **0.02** |
+
+**Spend: 15.34 USD.** Total since 25 December: **58.70 USD**. New outputs on the volume `awmv-t-results`: `t14/`, `t13/read/t14_*`, `t13/motion/t14_*`.

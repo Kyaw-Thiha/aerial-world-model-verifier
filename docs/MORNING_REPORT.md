@@ -1,69 +1,57 @@
-# Morning report, 27 December 2026
+# Morning report, 28 December 2026
 
-**1. The sentence.** On realistic generated video, the check catches 80% of tilt errors of **3.5 degrees**
-or more in gentle flights and of **9 degrees** or more in medium flights. In steep flights it catches 6 of 10
-errors of 10 degrees, so it **does not reach 80%**. It wrongly rejects **6 of 36 correct flights (17%)**, not the 5% we aimed for.
+**1. The six problems**
 
-So the claim the results support is: *the check detects missing tilt, mirrored tilt and large tilt errors.*
+| | Problem | Result | The number that decided it |
+|---|---|---|---|
+| 1 | Needs the commanded path | **Better, not solved** | On 23 real windows, the path from the video plus the measured tilt catches 23 of 23 flights without tilt and 22 of 23 mirrored ones. With the tilt also read from the video: 12 and 12 of 23 |
+| 2 | Which flights are truly correct | **Better** | A new still rule finds 5 of 99 SolarWM clips that hardly move. No suspect is a proven tilt mistake |
+| 3 | Rejects correct flights | **Better, at a price** | 1 of 39, last night's check 9 of 39 on the same clips. With a second seed: 5 of 21, last night's 8 of 21 |
+| 4 | Steep flights look harder | **Explained, not solved** | Over all flights 80% is reached at 66% of the required tilt. In steep flights 10 degrees is less than that: 3 of 10 caught |
+| 5 | Constant offset and late tilt | **Offset failed; late tilt is a note** | Offset: roll only at 10 degrees, pitch at no size. Late tilt: 80% at 0.25 to 0.5 seconds, but in the verdict it pushes wrong rejections over 5% |
+| 6 | Not easy to run | **Solved for saved readings** | Same verdict as the test script on 6 of 6 clips. Its own GPU run is not tested end to end |
 
-**2. Main table** (new flights, new pictures, run once; caught / total)
+**2. Main table** (24 new flights, 8 new drone photos, scored once; caught / total, correct flights)
 
-| Required tilt | 0 (wrongly rejected) | 1 | 2 | 3 | 5 | 7.5 | 10 degrees | 80% reached at |
+| Required tilt | Check | 0 (wrongly rejected) | 2 | 5 | 7.5 | 10 degrees | 80% at, degrees | 80% at, share of required tilt |
 |---|---|---|---|---|---|---|---|---|
-| Gentle, 5 to 10 | 2/15 | 3/15 | 7/15 | 11/15 | 15/15 | 12/12 | 8/8 | 3.5 [2.5, 4.2] |
-| Medium, 10 to 20 | 3/11 | 3/11 | 2/11 | 5/11 | 7/11 | 7/11 | 10/11 | 9.0 [2.9, 10.0] |
-| Steep, 20 to 30 | 1/10 | 2/10 | 2/10 | 2/10 | 3/10 | 5/10 | 6/10 | over 10 |
-| All | 6/36 | 8/36 | 11/36 | 18/36 | 25/36 | 24/33 | 24/29 | 9.3 [4.3, 10.0] |
+| Gentle | new | 0/15 | 2/15 | 11/15 | 12/13 | 8/8 | 5.9 | 65% |
+| | last night's | 4/15 | 10/15 | 13/15 | 13/13 | 8/8 | 4.0 | 61% |
+| Medium | new | 1/14 | 2/14 | 2/14 | 6/14 | 13/14 | 9.4 | 68% |
+| | last night's | 4/14 | 6/14 | 11/14 | 10/14 | 14/14 | 8.2 | 27% |
+| Steep | new | 0/10 | 0/10 | 1/10 | 1/10 | 3/10 | over 10 | over 100% |
+| | last night's | 1/10 | 1/10 | 2/10 | 3/10 | 6/10 | over 10 | 44% |
+| All | new | **1/39** | 4/39 | 14/39 | 19/37 | 24/32 | over 10 | **66%** [57, 82] |
+| | last night's | **9/39** | 17/39 | 26/39 | 26/37 | 28/32 | 8.9 | **54%** [35, 63] |
 
-12 of the 48 clips are left out because they did not follow the commanded heading. With them, 14 of 48 are rejected at size 0.
-The models differ: SANA-WM reaches 80% at 5.6 degrees with 0 of 14 wrong rejections; SolarWM does not reach it, with 6 of 22.
+- **This is a trade, not an improvement.** Fewer correct flights are rejected, and fewer errors are caught. With both seeds the new check rejects 6 of 60 (10%). The 1 of 39 is partly luck.
+- **Several clips work better than one.** With 5 flights of one model, a shared error of 5 degrees is found in 92 to 100% of draws. But 12% (SolarWM) and 21% (SANA-WM) of correct groups are flagged too, not 5%.
+- **Commanded errors:** no tilt 12 of 12, mirrored 7 of 10. Missed: `nm1` in both models, and `nm3` in SANA-WM, where the video ignored the command. 10 more clips did not follow the path.
+- **"Unsure" was never used:** it did not help on the development clips.
+- **Existing scores** on the same clips catch at most 2 of 32 errors of 10 degrees.
 
-**Why correct flights are rejected.** The limits were learned on simulator pictures, where the reader sees too little tilt.
-On real photos it reads almost the full tilt, and all 6 rejected flights are SolarWM flights above the upper limit. This is only part of the reason:
-correct flights centre at 0.99 for SolarWM and 0.83 for SANA-WM, so one limit doesn't fit both. Moving the middle to 1.0 would still reject 7 of 36. I did not refit.
+**3. Video alone.** It breaks at the last rung: the path from the video is good enough (direction within 0.4 degrees), but the tilt reading on real flights is too weak.
+On all 25 windows it would just pass (21 and 21 of 25), so the answer hangs on two take-off windows. There is no `--video-only` option.
+On generated clips that turn, the direction of travel can't be read at all, because the scene is far away. So the paper covers models that take a commanded path.
+**I found a time mistake** in our November code too: the UZH videos have dropped frames, and we treated them as evenly spaced. It may explain part of that failure (`docs/ERRATA.md`, item 5).
 
-**3. Which check won.** S3: camera motion for fast changes, the reader for slow drift. On the test clips it is better than
-today's rule at finding errors (gentle 3.5 against 5.0 degrees; 24 of 29 against 19 of 29 at 10 degrees), but it also rejects more
-correct flights (6 against 3 of 36). It is not a clean win. Existing scores do much worse: at 5% wrong rejections,
-ours catches 17 of 29 errors of 10 degrees, rotation error 5, camera-path score 6, picture quality 0.
+**4. The suspects.** `s7` is **not a tilt mistake**: with seeds 43 and 44 the picture hardly moves. SolarWM did this in 4 of 19 straight braking clips, SANA-WM in none of 9.
+`m1` and `s2` tilt too much in 3 of 3 seeds. Over 12 turning paths of the arc kind, SolarWM shows about 25% too much tilt [12, 35] by both methods, SANA-WM doesn't.
+I call it "unsure", because we can't check the speed: a faster flight would need more tilt.
 
-**4. Known answers** (caught / total)
+**5. Who can use the check today.** Someone with a model that takes a commanded path. They need the video, the path as a CSV file, the field of view, and a CUDA GPU for the two readings (or saved readings).
+A new model needs about 15 correct clips first. Best use: compare models with several clips each. A "pass" for one clip only means "no gross error seen".
 
-| | None | Mirrored | Half | One and a half | 5 degrees too little |
-|---|---|---|---|---|---|
-| SolarWM | 12/12 | 8/10 | 4/12 | 10/12 | 3/12 |
-| SANA-WM | 8/8 | 7/7 | 8/8 | not run | not run |
+**6. Spend.** 15.34 USD tonight, **58.70 USD** since 25 December. Nothing is running on Modal.
 
-**5. What happened in each step**
+**7. Where things are**
+- Guide: `docs/USE_THE_CHECK.md`. Command: `pixi run python -m src.tiltcheck VIDEO --path PATH.csv --fov 90 --model solarwm`
+- Videos: `/home/kevin/Documents/Projects/aerial-world-model-verifier/data/viz/night4/index.html`
+- Draft: `data/paper_draft_2026-12-28.pdf`
 
-| Step | Case | Number that decided it |
-|---|---|---|
-| 0 Preflight | push worked; the 28 clips are explained | 12 + 5 + 4 mirrored + 5 scaled + 2 partial |
-| 1 Exact errors | all tests pass | 0.004 degrees largest horizon error |
-| 2 Pictures | 11 or more kept | 11 in colour, 11 places |
-| 3 Pilot | both models pass; no greyscale | 3 of 3, and at least 2 of 3 (the third was not measured for quality) |
-| 4 Sensitivity | over 10 degrees, one more round | 79% at 10 degrees; the second round did not help (74%) |
-| 5 Freeze | all four conditions for scoring met | 489 tests; 1, 2, 11, 31 of 39 again |
-| 6 Test | weak; limits don't carry over; models differ | 16 of 21 at 10 degrees (medium and steep); 17% rejected |
-| 6C Real flights | 8 windows only | 6 of 8 errors of 10 degrees caught |
-| 7 Extras | second seed (SolarWM): same levels, more wrong rejections | gentle 4.2, medium 8.7, steep over 10; 8 of 21 rejected |
+**8. Choices, and what needs you.** All choices are in `docs/STATUS.md`. The main one: I kept the written rule (at most 5% wrong rejections in development), which gave wide limits.
 
-**6. Pictures.** The 8 test pictures are real drone photos from Wikimedia Commons, all with open licences and credits
-(`configs/t13_pictures.yaml`). None is from our own data. One UZH frame was used in the pilot only.
-
-**7. Spend.** 24.20 USD tonight, 43.36 USD since 25 December.
-
-**8. Film** (88 seconds): `/home/kevin/Documents/Projects/aerial-world-model-verifier/data/viz/night3/film.mp4`
-All videos with filters: `/home/kevin/Documents/Projects/aerial-world-model-verifier/data/viz/night3/index.html`
-
-**9. Choices, and what needs you.** All choices are in `docs/STATUS.md`. The main ones: a flight counts as correct only if it
-follows the heading; every judged clip is first cut to its middle part; the frozen check missed your 95% condition on H04 (94%), and I froze it anyway because none passed.
-
-1. **The claim.** I suggest the one in point 1.
-2. **Next step.** Learn the limits again on real photos, for each model, then test on new ones. It may give fewer wrong rejections; I have not shown that. Tonight's test pictures are now used up.
-3. **A lead.** SolarWM seems to tilt too much on two paths (`m1`, `s2`), by both methods and in both seeds. It may be a mistake the model makes by itself. We can't prove it yet.
+1. **Which trade do you want?** Another set of limits, shown but not claimed, rejected 5 of 39 and caught 27 of 32 errors of 10 degrees. Using it would need another new test.
+2. **The claim.** I suggest: "finds shared tilt errors of 5 degrees with 5 clips of one model; for one clip, only gross errors".
+3. **A lead.** Does SolarWM really overtilt in arcs? A model that also outputs its speed, or clips with near objects, would settle it.
 4. **Author names.**
-5. **Old videos.** I deleted no project files, clips or data. A rehearsal and a first version of the film are in `data/viz/night3/old/` (75 MB). Delete them if you like. The disk has 19 GB free.
-
-**Draft:** `data/paper_draft_2026-12-27.pdf`, 8 pages. **Checks at the end:** 495 tests pass; after a review pass that only made
-the code easier to read, the frozen test gives exactly the same files again; nothing is running on Modal.
