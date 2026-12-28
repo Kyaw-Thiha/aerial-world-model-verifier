@@ -30,8 +30,9 @@ from experiments.t13_test import (  # noqa: E402
     path_level)
 from experiments.t14_blind import _pose_fps, delay_s, offset_deg, s3_series  # noqa: E402
 from experiments.t14_check import (  # noqa: E402
-    OLD_LIMITS, _cross, _group_classes, _interval, bootstrap_metrics, old_verdict,
-    _load_dev_rows, share_pct as check_share_pct)
+    OLD_LIMITS, _cross, _group_classes, _interval, _load_b_rows, bootstrap_metrics,
+    choice_metrics, held_out_verdicts, old_verdict, _load_dev_rows,
+    share_pct as check_share_pct)
 from experiments.t3_common import score  # noqa: E402
 from src.depicted.retilt import target_lean  # noqa: E402
 
@@ -732,7 +733,7 @@ def dev_group_false_alarm(rows: list[dict], cfg: dict, draws: int = 2000) -> lis
         if len(paths) < 4:
             continue
         for gi, n in enumerate(cfg["groups"]):
-            if n not in limits or n > len(paths) // 2:
+            if n not in limits:
                 continue
             lim = float(limits[n])
             rng = np.random.default_rng(cfg["seed"] + 50000 * (mi + 1) + 100 * int(n))
@@ -765,10 +766,12 @@ def load_rehearsal_rows(cfg: dict) -> tuple[list[dict], list[dict]]:
     """Development rows (jobs dev, testA, testA43) with delays and offsets filled in."""
     rows = _load_dev_rows()
     reh = cfg.get("rehearsal") or {}
-    paths = load_path_arrays(reh.get("paths_npz", ROOT / "results/t13/paths.npz"))
+    paths_t13 = load_path_arrays(reh.get("paths_npz", ROOT / "results/t13/paths.npz"))
+    paths_t12 = load_path_arrays(ROOT / "results/t12/paths.npz")
     read_roots = reh.get("read_root") or {}
     motion_roots = reh.get("motion_root") or {}
     for r in rows:
+        paths = paths_t12 if str(r.get("job")) == "dev" else paths_t13
         lean = np.asarray(paths[r["path"]]["lean_req"], float)
         lean0 = np.where(np.isfinite(lean), lean, 0.0)
         r["part"] = "A"
@@ -908,7 +911,19 @@ def rehearsal_crosscheck(rows: list[dict], cfg: dict) -> dict:
     """In-sample frozen limits and held-out-by-path numbers on the development rows."""
     rate = [r for r in rows if r.get("kind") in RATE_KINDS]
     correct = [r for r in rate if r.get("correct") is True]
-    in_sample = [r.get("new_verdict") for r in correct]
+    s3 = cfg["s3_limits"]
+    variant = str(s3.get("variant", "c"))
+    alpha = float(s3.get("alpha", 0.025))
+    vs = held_out_verdicts(rate, variant, alpha, "none", False, False)
+    vs_correct = [v for r, v in zip(rate, vs) if r.get("correct") is True]
+    met = choice_metrics(correct, vs_correct)
+    held_out = {
+        "n_correct": met["n_correct"], "rejected": met["rejected"],
+        "rejected_rate": met["rejected_rate"], "unsure": met["unsure"],
+        "unsure_rate": met["unsure_rate"],
+        "smallest_share": met["smallest_share"],
+        "smallest_size_deg": met["smallest_size_deg"],
+    }
     sizes = _table_sizes(cfg, correct)
     ins = {s: [0, 0] for s in sizes}
     for r in correct:
@@ -924,6 +939,7 @@ def rehearsal_crosscheck(rows: list[dict], cfg: dict) -> dict:
              and abs(_num(r["size"]) - 10.0) < 1e-9]
     return {
         "in_sample": {str(k): {"caught": v[0], "n": v[1]} for k, v in sorted(ins.items())},
+        "held_out": held_out,
         "old_testA_zero": (sum(old_t[i] == "fail" for i in zero_a), len(zero_a)),
         "old_testA_10": (sum(old_t[i] == "fail" for i in ten_a), len(ten_a)),
     }
@@ -1049,12 +1065,23 @@ def _rate_cell(cell: dict, ci: bool = True) -> str:
     return text
 
 
-def _smallest_text(val, lo, hi) -> str:
+def _size_text(d: dict) -> str:
+    val = d.get("value")
     if val is None:
-        return "over 100%" if lo is None else "over"
+        return "over 10"
     text = f"{val:.1f}"
-    if lo is not None and hi is not None:
-        text += f" [{lo:.1f}, {hi:.1f}]"
+    if d.get("lo") is not None and d.get("hi") is not None:
+        text += f" [{d['lo']:.1f}, {d['hi']:.1f}]"
+    return text
+
+
+def _share_text(d: dict) -> str:
+    val = d.get("value")
+    if val is None:
+        return "over 100%"
+    text = f"{val:.1f}%"
+    if d.get("lo") is not None and d.get("hi") is not None:
+        text += f" [{d['lo']:.1f}, {d['hi']:.1f}]"
     return text
 
 
@@ -1078,7 +1105,7 @@ def _table_a_lines(pop: dict, sizes: list[float], title: str) -> list[str]:
                 f"| {key} | {CHECK_LABELS[check]} | "
                 f"{_rate_cell({'n': z['n'], 'caught': z['caught'], 'lo': z['lo'], 'hi': z['hi']})} | "
                 f"{z['unsure']}/{z['n']} | {z['path_not_followed']} | "
-                f"{_smallest_text(t['smallest_size'].get('value'), t['smallest_size'].get('lo'), t['smallest_size'].get('hi'))} | "
+                f"{_size_text(t['smallest_size'])} | "
                 + " | ".join(cells) + " |")
     return lines
 
@@ -1095,9 +1122,7 @@ def _share_table_lines(t: dict, title: str) -> list[str]:
              "|---|" + "---|" * (len(labels) + 1)]
     lines.append(f"| new | " + " | ".join(
         _rate_cell({"n": b["n"], "caught": b["caught"], "lo": b["lo_ci"], "hi": b["hi_ci"]})
-        for b in bins) + " | " + _smallest_text(t["smallest_share"].get("value"),
-                                                 t["smallest_share"].get("lo"),
-                                                 t["smallest_share"].get("hi")) + " |")
+        for b in bins) + " | " + _share_text(t["smallest_share"]) + " |")
     return lines
 
 
@@ -1163,12 +1188,19 @@ def render_report(summary: dict, cfg: dict) -> str:
     # rehearsal specifics
     if summary["mode"] == "rehearsal":
         rc = summary["rehearsal_check"]
+        ho = rc.get("held_out", {})
+        ho_share = _fmt_share(ho.get("smallest_share"))
+        ho_size = "over 10" if ho.get("smallest_size_deg") is None else f"{ho['smallest_size_deg']:.1f} deg"
         lines += ["## Rehearsal notes", "",
                   "The frozen limits were fitted on all development clips, so the new-check "
                   "numbers on these same clips are in-sample.", "",
                   f"In-sample caught by size (new check): "
                   + ", ".join(f"{k} deg {v['caught']}/{v['n']}"
                               for k, v in rc["in_sample"].items()) + ".", "",
+                  f"Held out by path (refit for each left-out path, as in "
+                  f"reports/T14_check_dev_v2.md): wrong rejections {ho.get('rejected')}/"
+                  f"{ho.get('n_correct')}, unsure {ho.get('unsure')}/{ho.get('n_correct')}, "
+                  f"smallest share at 80% {ho_share}, smallest size {ho_size}.", "",
                   f"Old check on night 3 test A correct flights: "
                   f"{rc['old_testA_zero'][0]} of {rc['old_testA_zero'][1]} at size 0 and "
                   f"{rc['old_testA_10'][0]} of {rc['old_testA_10'][1]} at 10 degrees.", ""]
@@ -1207,8 +1239,8 @@ def render_report(summary: dict, cfg: dict) -> str:
             f"| {CHECK_LABELS[check]} | "
             f"{_rate_cell({'n': z['n'], 'caught': z['caught'], 'lo': z['lo'], 'hi': z['hi']})} | "
             f"{z['unsure']}/{z['n']} | " + " | ".join(_rate_cell(c) for c in t["cells"])
-            + f" | {_smallest_text(t['smallest_size'].get('value'), t['smallest_size'].get('lo'), t['smallest_size'].get('hi'))}"
-            + f" | {_smallest_text(t['smallest_share'].get('value'), t['smallest_share'].get('lo'), t['smallest_share'].get('hi'))} |")
+            + f" | {_size_text(t['smallest_size'])}"
+            + f" | {_share_text(t['smallest_share'])} |")
     lines += ["", "Limits: old S3 "
               f"m {_num(cfg['variants']['old_s3']['m']):.6f} w {_num(cfg['variants']['old_s3']['w']):.6f}; "
               "S0 reader gain center between "
@@ -1306,6 +1338,32 @@ def render_report(summary: dict, cfg: dict) -> str:
                 lines.append(f"| {n} | {'—' if lim is None else f'{lim:.3f}'} | {kind} | "
                              + " | ".join(vals) + " |")
         lines.append("")
+        lines += [f"### {model}, shares of required tilt", ""]
+        bin_ids = sorted({g["share_bin"] for g in summary["groups"]
+                          if g["model"] == model and g["measure"] == "share"
+                          and g.get("share_bin") is not None})
+        if bin_ids:
+            def _bin_label(b):
+                lo_e, hi_e = cfg["share_edges"][b], cfg["share_edges"][b + 1]
+                return f"{lo_e:g}+%" if math.isinf(hi_e) else f"{lo_e:g}-{hi_e:g}%"
+            lines += ["| Group size | Limit | Kind | "
+                      + " | ".join(_bin_label(b) for b in bin_ids) + " |",
+                      "|---|---|---|" + "---|" * len(bin_ids)]
+            for n in cfg["groups"]:
+                lim = cfg["group_limits"].get(model, {}).get(n)
+                for kind in ("zero", "little", "much"):
+                    vals = []
+                    for b in bin_ids:
+                        hit = next((g for g in summary["groups"]
+                                    if g["model"] == model and g["group_size"] == n
+                                    and g["measure"] == "share" and g["kind"] == kind
+                                    and g.get("share_bin") == b), None)
+                        vals.append("—" if not hit else
+                                    f"{hit['caught']}/{hit['n_draws']} "
+                                    f"({100.0 * hit['caught_share']:.0f}%)")
+                    lines.append(f"| {n} | {'—' if lim is None else f'{lim:.3f}'} | {kind} | "
+                                 + " | ".join(vals) + " |")
+            lines.append("")
     if summary.get("dev_group_false_alarm"):
         lines += ["### False alarm on development in a held-out way", "",
                   "Centre fitted on one random half of development paths, draws from the "
@@ -1371,6 +1429,8 @@ def _check_outputs_new(out: Path, report: Path) -> None:
 
 
 def _clean_json(obj):
+    if isinstance(obj, Path):
+        return str(obj)
     if isinstance(obj, dict):
         return {str(k): _clean_json(v) for k, v in obj.items()}
     if isinstance(obj, (list, tuple)):
@@ -1438,17 +1498,32 @@ def run(cfg: dict, out: Path, report: Path, rehearsal: bool = False) -> dict:
         rows = [r for r in rows if r.get("kind") not in ("orig",)]
         for r in rows:
             _annotate_verdicts(r, cfg)
-        b_rows = []
+        b_rows = _load_b_rows()
+        for r in b_rows:
+            r["part"] = "B"
+            r["path_not_followed"] = False
+            _annotate_verdicts(r, cfg)
+            v = r["new_verdict"]
+            if v == "fail":
+                r["b_outcome"] = "caught"
+            elif v == "path not followed":
+                r["b_outcome"] = "path_not_followed"
+            elif v == "unsure":
+                r["b_outcome"] = "unsure"
+            elif r.get("camera_shows_change") is True:
+                r["b_outcome"] = "missed_shown"
+            else:
+                r["b_outcome"] = "missed_ignored"
         series_cache = {}
     else:
         path_arrays = load_path_arrays(cfg["paths_npz"])
         mad_map = compute_mad_map(a_records + b_records, cfg)
-        a_rows, a_info, a_ref, a_cache = build_config_rows(
+        _, a_rows, a_info, a_ref, a_cache = build_config_rows(
             cfg, "A", path_arrays, mad_map)
         clip_info_all.update(a_info)
         refused_all.extend(a_ref)
         series_cache = a_cache
-        b_rows_raw, b_info, b_ref, b_cache = build_config_rows(
+        _, b_rows_raw, b_info, b_ref, b_cache = build_config_rows(
             cfg, "B", path_arrays, mad_map)
         refused_all.extend(b_ref)
         clip_info_all.update(b_info)
@@ -1487,7 +1562,8 @@ def run(cfg: dict, out: Path, report: Path, rehearsal: bool = False) -> dict:
                 rows.extend(ss_rows)
                 refused_all.extend(ss_ref)
     b_summary = summarise_b(b_rows, cfg)
-    summary = evaluate(rows, cfg, clip_info_all, refused_all,
+    eval_rows = [r for r in rows if r.get("part") != "B"]
+    summary = evaluate(eval_rows, cfg, clip_info_all, refused_all,
                        "rehearsal" if rehearsal else "test", b_summary, b_rows)
     summary["reading"] = reading_statements(summary, cfg)
     out.mkdir(parents=True)
