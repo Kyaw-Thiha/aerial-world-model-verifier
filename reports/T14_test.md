@@ -287,3 +287,11 @@ Limits of the frozen claim:
 - S3 gain: centres sana 0.786441, solarwm 0.934448, shared width 0.459994.
 - Constant offset: off, a limit of the method (80% at no tested size in development).
 - Late tilt: note only, not in the verdict. Camera delay limits (centres sana -0.02 s, solarwm -0.01 s, shared width 0.20 s); 80% reached at 0.5 s in development.
+
+## Notes added after the run (nothing above was changed)
+
+- A recount straight from the raw readings, by other code, gives the same counts: 1, 4, 14, 19 and 24 for the new check and 9, 17, 26, 26 and 28 for the old one.
+- Second seed (SolarWM, seed 43): the new check rejects 5 of 21 correct flights, the old one 8 of 21. With the main test that makes 6 of 60 (10%) for the new check and 17 of 60 for the old one. So the low count of the main test (1 of 39) is partly luck.
+- Several clips. The script printed "does not hold" because it asked for 80% at 2 degrees and at 5 degrees. At 5 degrees, groups of 5 paths are caught in 92% to 100% of draws, so the smallest shared error caught in 80% of draws is between 2 and 5 degrees. But correct groups of 5 are flagged in 12% (SolarWM) and 21% (SANA-WM) of draws, not in 5%: the centre moved a little on the new pictures (SolarWM 0.93 to 0.95, SANA-WM 0.79 to 0.82).
+- nm7 is rejected because of the reader alone: on picture q02 (cliff and sea) it reads a tilt of the wrong sign, while camera motion gives a gain of 1.10. An "unsure" outcome would fit here, but it did not win on the development clips.
+- Two SolarWM braking clips hardly move: ns6 with seed 42 and nm6 with seed 43. The new still rule finds both.
