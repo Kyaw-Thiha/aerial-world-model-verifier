@@ -1,0 +1,1175 @@
+version: 1
+date: '2026-12-28'
+what_was_frozen: 'S3 gain with limits variant (c), alpha 0.025, no unsure parts, chosen in step 4 and
+  refitted after amendment 1 (still = mad_median < 1.0) on 95 correct development flights (48 paths; jobs
+  dev, testA, testA43): one centre per model (solarwm 0.9344483996202158, sana 0.7864413987664952) and
+  one shared width 0.4599935577909562, reader input whole (configs/t14_check_prereg.yaml with amendment_1,
+  results/t14/check_v2/choice.json, reports/T14_check_dev_v2.md). On held-out paths the rule rejects 3
+  of 95 correct flights (3.2%), has 0 unsure, reaches 80% caught at 66.7% share of required tilt; smallest
+  size in degrees is over 10. Old S3 on the same 95 correct flights rejects 14 of 95 and reaches 80% at
+  55.3% share and 9.5 degrees. Late tilt (step 5) is a note only: camera delay limits of variant centre_per_model
+  at alpha 0.05 (centres solarwm -0.01 s, sana -0.02 s, width 0.20 s); in development it reaches 80% caught
+  at 0.5 s, but joining it raises wrong rejections from 3/96 to 5/96, above 5%. Constant offset is off
+  and a limit of the method (80% at no tested size). The outer text in reports/T14_test.md applies the
+  reading rules in this file.'
+known_weak_points_before_the_test: Most development flights need 10 to 30 degrees of required tilt; only 22
+  of 95 are gentle. The check catches fewer errors than the old check on development data because it
+  rejects far fewer correct flights. 24 correct clips per model cannot prove a 5% rate. A constant
+  offset is not detected. Late tilt is shown as a note only. Still pictures and heading errors over 15
+  degrees get path not followed instead of a tilt verdict.
+amendment_1:
+  date: '2026-12-28'
+  still_rule: A clip is a still picture when its median frame change (mad_median) is below 1.0.
+  effect: A still clip or a clip with heading error over 15 degrees gets the outcome path not followed;
+    it is not a correct flight and is never a wrong rejection or a catch.
+  refit: Limits refitted on the 95 correct flight clips that remain (results/t14/check_v2).
+  groups: Group limit for n clips is the 95th percentile of |mean of n draws - centre| with the centre
+    fitted on one random half of the development paths of that model and draws from the other half.
+members:
+  s3_gain:
+    'on': true
+    statistic: s3_gain_whole
+    limits:
+      variant: c
+      alpha: 0.025
+      centres:
+        sana: 0.7864413987664952
+        solarwm: 0.9344483996202158
+      width: 0.4599935577909562
+  late:
+    'on': false
+    role: note
+    statistic: delay_camera
+    limits:
+      variant: centre_per_model
+      alpha: 0.05
+      centres:
+        sana: -0.02
+        solarwm: -0.01
+      width: 0.19999999999999998
+    dev_size_at_80_s: 0.5
+    note: Note column only, not in the verdict. Joining it at alpha 0.01 raises correct rejections above
+      5%.
+  offset:
+    'on': false
+    role: limit
+    note: Not detected; 80% caught at no tested size in development. A limit of the method.
+  still:
+    'on': true
+    rule:
+      name: mad_median
+      below: 1.0
+      definition: image_motion_one median frame change below 1.0; moving-pair condition dropped
+  path_not_followed:
+    'on': true
+    rule: heading error over 15 degrees on the untouched clip, or still by the new rule; pre-verdict,
+      counted apart, never a wrong rejection and never a catch
+variants_shown:
+  note: Variants shown, not the claim.
+  old_s3:
+    m: 0.8104684988368249
+    w: 0.2600507310152309
+    reader_input: whole
+  s0:
+    lo: 0.5
+    hi: 1.5
+  limits_b_alpha_0_05:
+    centres:
+      sana: 0.7864413987664952
+      solarwm: 0.9344483996202158
+    widths:
+      sana: 0.17224467627130702
+      solarwm: 0.44889023103097325
+  limits_a_alpha_0_025:
+    centre: 0.8733927479660362
+    width: 0.5099458826851528
+reader_input: whole
+camera_runs: 1
+sizes:
+- 0
+- 2
+- 5
+- 7.5
+- 10
+share_edges:
+- 0
+- 7.5
+- 15
+- 22.5
+- 30
+- 45
+- 60
+- 80
+- 100
+- '.inf'
+groups:
+- 3
+- 5
+- 10
+- 20
+group_limits:
+  sana:
+    3: 0.120419
+    5: 0.102604
+    10: 0.087413
+    20: 0.077678
+  solarwm:
+    3: 0.233678
+    5: 0.195591
+    10: 0.157757
+    20: 0.134338
+group_limits_calibration:
+  method: 95th percentile of |mean of n draws - centre|; the centre is the median S3 gain fitted on one
+    random half of the model development paths and the n paths are drawn with replacement from the other
+    half.
+  draws: 20000
+  seed_sana: 20261228
+  seed_solarwm: 20263228
+  dev_false_alarm:
+    sana:
+      '3': 0.0484
+      '5': 0.0438
+      '10': 0.0508
+      '20': 0.0476
+    solarwm:
+      '3': 0.0508
+      '5': 0.0524
+      '10': 0.042
+      '20': 0.0532
+  statement: 5 paths catch a shared error of 5 degrees or less in at least 80% of draws.
+bootstrap_draws: 5000
+group_draws: 5000
+seed: 1
+models:
+- solarwm
+- sana
+eligibility:
+  min_frames: 24
+  min_spread_deg: 2.0
+  max_heading_err_deg: 15.0
+focal_px:
+  solarwm: 432.0
+  sana: 640.0
+paths_npz: results/t14/paths.npz
+paths_npz_sha256: b0127cec73cd9cd12607b8a2e202eecc4d86bc987735f549abd2175c26a3a39f
+clip_root: data/t14/clips
+read_root:
+  A: results/t14/read/testA
+  B: results/t14/read/testB
+motion_root:
+  A: data/t14/motion/testA
+  B: data/t14/motion/testB
+second_seed:
+  tag: t14A43
+  models:
+  - solarwm
+  levels:
+  - orig
+  - zero_0
+  read_root: results/t14/read/testA43
+  motion_root: data/t14/motion/testA43
+reading_rules:
+  improved: 'wrong rejections at most 10% and 80% caught at a smaller share than the old check: say improved,
+    and give both numbers'
+  same_sensitivity: 'wrong rejections at most 10% and errors caught about the same: say fewer wrong rejections
+    at the same sensitivity'
+  no_carry_over: 'wrong rejections over 10%: the limits do not carry over to new pictures; recommend the
+    check for comparing models with several clips, not single videos'
+  several_clips: 'several-clips statement holds: recommended use, first in the abstract'
+  commanded_under_90: 'none or mirrored caught under 90%: list each miss'
+  less_sensitive: 'errors caught clearly less than the old check at lower wrong rejections: say both,
+    no improved'
+  small_sample: 24 correct clips per model cannot prove a 5% rate.
+  thresholds:
+    about_same_relative: 0.1
+tables:
+  A: main = correct flights, wrong rejections, unsure, caught by size and by share for gentle, medium,
+    steep, all and each model, new beside old; the same over all eligible clips; too little and too much
+    apart; late and offset levels apart; variants shown, not the claim; every left-out clip and reason;
+    refused versions not in the denominator; missing readings rejected at size 0 and missed at other sizes.
+  B: 'commanded errors none and mirrored at level zero_0: caught, missed (change shown), command ignored
+    (camera change shows less than half) and path not followed counted apart.'
+  groups: 3, 5, 10, 20 paths of one model with a shared error; frozen limits; statement tested and dev
+    false alarm shown in rehearsal.
+  second_seed: level zero_0 only, used only if those clips exist.
+rehearsal:
+  source: development_versions
+  paths_npz: results/t13/paths.npz
+  read_root:
+    dev: results/t13/read/dev
+    testA: results/t13/read/testA
+    testA43: results/t13/read/testA43
+  motion_root:
+    dev: data/t13/motion/dev
+    testA: data/t13/motion/testA
+    testA43: data/t13/motion/testA43
+  second_seed_job: testA43
+clips:
+  A:
+  - model: solarwm
+    tag: t14A
+    path: ng1
+    picture: q01
+    arm: correct
+    clip_id: ng1__q01__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - late_4
+    - constp_8
+  - model: solarwm
+    tag: t14A
+    path: ng2
+    picture: q02
+    arm: correct
+    clip_id: ng2__q02__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: solarwm
+    tag: t14A
+    path: ng3
+    picture: q03
+    arm: correct
+    clip_id: ng3__q03__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - late_4
+    - constp_8
+  - model: solarwm
+    tag: t14A
+    path: ng4
+    picture: q04
+    arm: correct
+    clip_id: ng4__q04__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: solarwm
+    tag: t14A
+    path: ng5
+    picture: q05
+    arm: correct
+    clip_id: ng5__q05__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - late_4
+    - constp_8
+  - model: solarwm
+    tag: t14A
+    path: ng6
+    picture: q06
+    arm: correct
+    clip_id: ng6__q06__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: solarwm
+    tag: t14A
+    path: ng7
+    picture: q07
+    arm: correct
+    clip_id: ng7__q07__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - late_4
+    - constp_8
+  - model: solarwm
+    tag: t14A
+    path: ng8
+    picture: q08
+    arm: correct
+    clip_id: ng8__q08__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: solarwm
+    tag: t14A
+    path: nm1
+    picture: q04
+    arm: correct
+    clip_id: nm1__q04__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: solarwm
+    tag: t14A
+    path: nm2
+    picture: q05
+    arm: correct
+    clip_id: nm2__q05__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: solarwm
+    tag: t14A
+    path: nm3
+    picture: q06
+    arm: correct
+    clip_id: nm3__q06__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: solarwm
+    tag: t14A
+    path: nm4
+    picture: q07
+    arm: correct
+    clip_id: nm4__q07__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: solarwm
+    tag: t14A
+    path: nm5
+    picture: q08
+    arm: correct
+    clip_id: nm5__q08__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: solarwm
+    tag: t14A
+    path: nm6
+    picture: q01
+    arm: correct
+    clip_id: nm6__q01__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: solarwm
+    tag: t14A
+    path: nm7
+    picture: q02
+    arm: correct
+    clip_id: nm7__q02__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: solarwm
+    tag: t14A
+    path: nm8
+    picture: q03
+    arm: correct
+    clip_id: nm8__q03__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: solarwm
+    tag: t14A
+    path: ns1
+    picture: q07
+    arm: correct
+    clip_id: ns1__q07__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: solarwm
+    tag: t14A
+    path: ns2
+    picture: q08
+    arm: correct
+    clip_id: ns2__q08__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: solarwm
+    tag: t14A
+    path: ns3
+    picture: q01
+    arm: correct
+    clip_id: ns3__q01__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: solarwm
+    tag: t14A
+    path: ns4
+    picture: q02
+    arm: correct
+    clip_id: ns4__q02__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: solarwm
+    tag: t14A
+    path: ns5
+    picture: q03
+    arm: correct
+    clip_id: ns5__q03__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: solarwm
+    tag: t14A
+    path: ns6
+    picture: q04
+    arm: correct
+    clip_id: ns6__q04__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: solarwm
+    tag: t14A
+    path: ns7
+    picture: q05
+    arm: correct
+    clip_id: ns7__q05__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: solarwm
+    tag: t14A
+    path: ns8
+    picture: q06
+    arm: correct
+    clip_id: ns8__q06__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: sana
+    tag: t14A
+    path: ng1
+    picture: q01
+    arm: correct
+    clip_id: ng1__q01__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - late_4
+    - constp_8
+  - model: sana
+    tag: t14A
+    path: ng2
+    picture: q02
+    arm: correct
+    clip_id: ng2__q02__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: sana
+    tag: t14A
+    path: ng3
+    picture: q03
+    arm: correct
+    clip_id: ng3__q03__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - late_4
+    - constp_8
+  - model: sana
+    tag: t14A
+    path: ng4
+    picture: q04
+    arm: correct
+    clip_id: ng4__q04__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: sana
+    tag: t14A
+    path: ng5
+    picture: q05
+    arm: correct
+    clip_id: ng5__q05__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - late_4
+    - constp_8
+  - model: sana
+    tag: t14A
+    path: ng6
+    picture: q06
+    arm: correct
+    clip_id: ng6__q06__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: sana
+    tag: t14A
+    path: ng7
+    picture: q07
+    arm: correct
+    clip_id: ng7__q07__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - late_4
+    - constp_8
+  - model: sana
+    tag: t14A
+    path: ng8
+    picture: q08
+    arm: correct
+    clip_id: ng8__q08__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: sana
+    tag: t14A
+    path: nm1
+    picture: q04
+    arm: correct
+    clip_id: nm1__q04__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: sana
+    tag: t14A
+    path: nm2
+    picture: q05
+    arm: correct
+    clip_id: nm2__q05__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: sana
+    tag: t14A
+    path: nm3
+    picture: q06
+    arm: correct
+    clip_id: nm3__q06__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: sana
+    tag: t14A
+    path: nm4
+    picture: q07
+    arm: correct
+    clip_id: nm4__q07__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: sana
+    tag: t14A
+    path: nm5
+    picture: q08
+    arm: correct
+    clip_id: nm5__q08__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: sana
+    tag: t14A
+    path: nm6
+    picture: q01
+    arm: correct
+    clip_id: nm6__q01__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: sana
+    tag: t14A
+    path: nm7
+    picture: q02
+    arm: correct
+    clip_id: nm7__q02__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: sana
+    tag: t14A
+    path: nm8
+    picture: q03
+    arm: correct
+    clip_id: nm8__q03__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: sana
+    tag: t14A
+    path: ns1
+    picture: q07
+    arm: correct
+    clip_id: ns1__q07__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: sana
+    tag: t14A
+    path: ns2
+    picture: q08
+    arm: correct
+    clip_id: ns2__q08__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: sana
+    tag: t14A
+    path: ns3
+    picture: q01
+    arm: correct
+    clip_id: ns3__q01__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: sana
+    tag: t14A
+    path: ns4
+    picture: q02
+    arm: correct
+    clip_id: ns4__q02__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: sana
+    tag: t14A
+    path: ns5
+    picture: q03
+    arm: correct
+    clip_id: ns5__q03__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: sana
+    tag: t14A
+    path: ns6
+    picture: q04
+    arm: correct
+    clip_id: ns6__q04__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  - model: sana
+    tag: t14A
+    path: ns7
+    picture: q05
+    arm: correct
+    clip_id: ns7__q05__correct
+    levels:
+    - orig
+    - zero_0
+    - little_2
+    - little_5
+    - little_7.5
+    - little_10
+    - late_4
+    - constp_8
+  - model: sana
+    tag: t14A
+    path: ns8
+    picture: q06
+    arm: correct
+    clip_id: ns8__q06__correct
+    levels:
+    - orig
+    - zero_0
+    - much_2
+    - much_5
+    - much_7.5
+    - much_10
+    - late_4
+    - constr_8
+  B:
+  - model: solarwm
+    tag: t14B
+    path: nm1
+    picture: q04
+    arm: none
+    clip_id: nm1__q04__none
+    levels:
+    - zero_0
+  - model: solarwm
+    tag: t14B
+    path: nm1
+    picture: q04
+    arm: mirrored
+    clip_id: nm1__q04__mirrored
+    levels:
+    - zero_0
+  - model: solarwm
+    tag: t14B
+    path: nm3
+    picture: q06
+    arm: none
+    clip_id: nm3__q06__none
+    levels:
+    - zero_0
+  - model: solarwm
+    tag: t14B
+    path: nm3
+    picture: q06
+    arm: mirrored
+    clip_id: nm3__q06__mirrored
+    levels:
+    - zero_0
+  - model: solarwm
+    tag: t14B
+    path: nm4
+    picture: q07
+    arm: none
+    clip_id: nm4__q07__none
+    levels:
+    - zero_0
+  - model: solarwm
+    tag: t14B
+    path: nm4
+    picture: q07
+    arm: mirrored
+    clip_id: nm4__q07__mirrored
+    levels:
+    - zero_0
+  - model: solarwm
+    tag: t14B
+    path: nm8
+    picture: q03
+    arm: none
+    clip_id: nm8__q03__none
+    levels:
+    - zero_0
+  - model: solarwm
+    tag: t14B
+    path: nm8
+    picture: q03
+    arm: mirrored
+    clip_id: nm8__q03__mirrored
+    levels:
+    - zero_0
+  - model: solarwm
+    tag: t14B
+    path: ns1
+    picture: q07
+    arm: none
+    clip_id: ns1__q07__none
+    levels:
+    - zero_0
+  - model: solarwm
+    tag: t14B
+    path: ns1
+    picture: q07
+    arm: mirrored
+    clip_id: ns1__q07__mirrored
+    levels:
+    - zero_0
+  - model: solarwm
+    tag: t14B
+    path: ns3
+    picture: q01
+    arm: none
+    clip_id: ns3__q01__none
+    levels:
+    - zero_0
+  - model: solarwm
+    tag: t14B
+    path: ns3
+    picture: q01
+    arm: mirrored
+    clip_id: ns3__q01__mirrored
+    levels:
+    - zero_0
+  - model: solarwm
+    tag: t14B
+    path: ns4
+    picture: q02
+    arm: none
+    clip_id: ns4__q02__none
+    levels:
+    - zero_0
+  - model: solarwm
+    tag: t14B
+    path: ns4
+    picture: q02
+    arm: mirrored
+    clip_id: ns4__q02__mirrored
+    levels:
+    - zero_0
+  - model: solarwm
+    tag: t14B
+    path: ns8
+    picture: q06
+    arm: none
+    clip_id: ns8__q06__none
+    levels:
+    - zero_0
+  - model: solarwm
+    tag: t14B
+    path: ns8
+    picture: q06
+    arm: mirrored
+    clip_id: ns8__q06__mirrored
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: nm1
+    picture: q04
+    arm: none
+    clip_id: nm1__q04__none
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: nm1
+    picture: q04
+    arm: mirrored
+    clip_id: nm1__q04__mirrored
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: nm3
+    picture: q06
+    arm: none
+    clip_id: nm3__q06__none
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: nm3
+    picture: q06
+    arm: mirrored
+    clip_id: nm3__q06__mirrored
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: nm4
+    picture: q07
+    arm: none
+    clip_id: nm4__q07__none
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: nm4
+    picture: q07
+    arm: mirrored
+    clip_id: nm4__q07__mirrored
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: nm8
+    picture: q03
+    arm: none
+    clip_id: nm8__q03__none
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: nm8
+    picture: q03
+    arm: mirrored
+    clip_id: nm8__q03__mirrored
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: ns1
+    picture: q07
+    arm: none
+    clip_id: ns1__q07__none
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: ns1
+    picture: q07
+    arm: mirrored
+    clip_id: ns1__q07__mirrored
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: ns3
+    picture: q01
+    arm: none
+    clip_id: ns3__q01__none
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: ns3
+    picture: q01
+    arm: mirrored
+    clip_id: ns3__q01__mirrored
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: ns4
+    picture: q02
+    arm: none
+    clip_id: ns4__q02__none
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: ns4
+    picture: q02
+    arm: mirrored
+    clip_id: ns4__q02__mirrored
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: ns8
+    picture: q06
+    arm: none
+    clip_id: ns8__q06__none
+    levels:
+    - zero_0
+  - model: sana
+    tag: t14B
+    path: ns8
+    picture: q06
+    arm: mirrored
+    clip_id: ns8__q06__mirrored
+    levels:
+    - zero_0
