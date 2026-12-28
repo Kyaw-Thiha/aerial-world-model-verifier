@@ -1,0 +1,97 @@
+# T14: more real UZH-FPV forward windows with measured tilt.
+# Written before any window of these flights was counted or read.
+# Same required lean, drag and mount as configs/t13_real_rule.yaml; nothing is refitted.
+version: 1
+date: 2026-12-28
+owner: cw-real
+
+words:
+  flight: "one of the 9 UZH-FPV forward-rig sequences in src/depicted/uzh.py"
+  window: "81 consecutive frames of one flight at the stride defined under windows"
+  required_tilt: "peak over the window of the required tilt angle, in degrees"
+  required_lean: >
+    Lean of the thrust axis implied by the measured path, exactly as in
+    configs/t13_real_rule.yaml and src/verdict/lean.py::required_lean: on the 500 Hz truth
+    table of the sequence, window 0.37 s, polyorder 3, then
+    u = unit(a + g e3 + k_d v) with g = 9.80665 and k_d = 0.295, rotated to the yaw frame and
+    sampled at the frame times t_unix - gt_t0.
+  spread: >
+    principal spread of required lean in degrees: sqrt of the largest eigenvalue of its
+    covariance, as in experiments/t13_real.py::window_stats
+  tilt_error: >
+    the largest angle over the 81 frames between the shown and the required tilt, in degrees
+  measured_lean: >
+    depicted lean from the measured truth attitude (world up in camera from truth R_bw and
+    the clip's own R_cb), as in experiments/t13_real.py::flight_leans
+  measured_gain: >
+    gain of measured lean on required lean from experiments/t3_common.py::score with
+    x = lean_req, y = truth_lean and tilt = tilt_req
+  rms_angle: >
+    root mean square over the 81 frames of the angle between the thrust axes of the measured
+    lean and the required lean, in degrees (experiments/q_common.py::ang_lean)
+  gain_ok: "true when measured_gain is between 0.8 and 1.2 inclusive"
+
+inputs:
+  flights: >
+    all nine forward-rig UZH-FPV sequences in src/depicted/uzh.py: indoor_forward_3, 5, 6, 7, 9,
+    10 and outdoor_forward_1, 3, 5.
+  frames: >
+    every frame inside the truth interval of the sequence at stride 2, as prepared under
+    /t14/uzh_full/<sequence>/ on awmv-t-results (not the 450-frame cap of data/uzh); the
+    pinhole-undistorted 640x480 greyscale frame with index k matches truth row k.
+  truth: >
+    /t14/uzh_full/<sequence>/truth.npz (t, pos, quat, t_unix, gt, gt_t0) and meta.json, with
+    the same clock offset as data/uzh/<sequence>/meta.json. The full 500 Hz gt table is the
+    same one as in data/uzh/<sequence>/truth.npz.
+  mount: >
+    the sequence's published R_cb from meta.json (kalibr_imu_cam0.T_cam_imu, transposed), used
+    everywhere: re-tilt maps, reader lean, camera lean, measured lean
+  focal_px: "meta.json intrinsics_pinhole.fx"
+  fps: "meta.json fps_measured (about 15.07)"
+
+windows:
+  length_frames: 81
+  overlap: none
+  starts: "0, 81, 162, ... while start + 81 <= number of full-flight frames"
+  eligible: >
+    peak required tilt between 5 and 45 degrees inclusive and required-lean spread at least
+    2 degrees, and all 81 frames have finite required lean.
+  choice: >
+    keep ALL eligible windows, no cap per flight. The sorted window list is all kept windows
+    ordered by (sequence name, start frame).
+
+reading:
+  use_all: "at least 30 windows from at least 7 flights: use all kept windows."
+  counts_only: "15 to 29 windows: report counts only, no rates or limits."
+  under_15: >
+    fewer than 15 windows: allow windows with half overlap (starts 0, 41, 82, ..., sharing 40
+    of 81 frames) and count flights as well as windows.
+  gain_ok_filter: >
+    if more than one quarter of the selected windows have measured gain outside 0.8 to 1.2
+    inclusive, keep only windows with measured gain inside 0.8 to 1.2 and report how many
+    windows were left out. This uses measured data only.
+  intervals: >
+    the flight is the unit for resampling intervals; there are only 9 flights, so call every
+    interval rough. The sorted window list stays ordered by (sequence name, start frame).
+
+errors:
+  sizes_deg: [0, 5, 10]
+  kind: >
+    alternate over the sorted window list: even positions (0, 2, ...) get too little tilt
+    (little_5, little_10) and odd positions get too much tilt (much_5, much_10). Size 0 is
+    zero_0 for every window.
+  tool: >
+    src/depicted/retilt.py::retilt_maps with the clip's R_cb; every size, zero included, goes
+    through the same blur, warp and centred crop.
+
+measured:
+  per_window: >
+    from the measured truth attitude only: measured_gain, rms_angle and the gain_ok flag for
+    0.8 to 1.2. No reader or camera-motion result enters this part.
+
+compute:
+  jobs:
+    - "data/t14/jobs/real_read.json for remote/t13_read.py, inputs center and whole"
+    - "data/t14/jobs/real_motion.json for remote/t13_motion.py"
+  volume_path: "/t14/real/clips/<window_id>/clip.mp4 on awmv-t-results"
+  job_name: "t14_real"
