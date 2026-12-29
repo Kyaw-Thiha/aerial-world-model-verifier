@@ -1,0 +1,16 @@
+# T16 marks: second horizon-marking page. Committed before any sheet was generated.
+version: 1
+date: '2026-12-29'
+
+rule_table: |
+  | Rule, for each model alone | Meaning |
+  |---|---|
+  | At least 4 of 5 repeated pictures agree within 2 degrees | The marks can be used |
+  | At least 9 in 10 flags confirmed: the mark is 3.5 degrees or more off sideways, or 4.5 forward | Rejections are right |
+  | At most 1 in 10 moments from approved clips are 7.5 degrees or more off | Approvals are right |
+  | Fewer than 10 flags marked for a model | Undecided for that model |
+
+kit_sha256:
+  moments.csv: 342f5d8d6bb89cf7827a16fa44d77be4acae192a50eebaa1523db3492fb00706
+  make_page.py: 8862ea8bd6a521ad15f9405d1579d3f51daa9317934e4146d3eaaa24b58f09c1
+  score_marks.py: fee1f1c21142a4ec37668c6b3af6f0443263080db6b01582594dd85f5369b4dd

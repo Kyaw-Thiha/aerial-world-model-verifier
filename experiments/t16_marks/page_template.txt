@@ -1,0 +1,36 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Mark the horizon</title><style>
+*{box-sizing:border-box}body{margin:0;background:#15181b;color:#f2f2ee;font:16px/1.5 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:16px}h1{font-size:26px;margin:0 0 4px}p{max-width:75ch;margin:4px 0 12px}
+canvas{width:100%;display:block;border-radius:6px;cursor:crosshair;touch-action:none;background:#000}
+.r{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:12px 0}button{font:inherit;min-height:44px;padding:0 16px;border:1px solid #727a80;border-radius:6px;background:#262b30;color:inherit;cursor:pointer}
+button:disabled{opacity:.4;cursor:default}button.go{background:#ffe14a;color:#15181b;border-color:#ffe14a;font-weight:600}button[aria-pressed=true]{outline:3px solid #ffe14a}
+button:focus-visible{outline:3px solid #7cc7ff}#n{min-width:9em}#bar{height:6px;background:#33393e;border-radius:3px}#bar i{display:block;height:100%;width:0;background:#ffe14a}
+textarea{width:100%;height:120px;background:#0d0f11;color:inherit;border:1px solid #727a80;font:13px monospace}</style></head><body><main>
+<h1>Mark the horizon</h1><p>Click two points, far apart, on the line where the far ground meets the sky. Drag a point to adjust it. If hills, trees or buildings hide that line, follow where the flat ground would end. Many pictures have been turned on purpose, so mark what you see, not what looks right.</p>
+<div id="bar"><i></i></div><div class="r"><b id="n" aria-live="polite"></b><span id="st"></span></div><canvas id="c" width="1120" height="600" aria-label="Picture to mark"></canvas>
+<div class="r"><button id="prev">Back</button><button id="next" class="go">Next</button><button id="undo">Clear line</button><button id="none" aria-pressed="false">Can't see the horizon</button></div>
+<div class="r"><button id="save">Download marks</button><button id="copy">Copy marks</button><span id="msg" aria-live="polite"></span></div><textarea id="out" readonly aria-label="Your marks as text" hidden></textarea>
+</main><script>{
+const F=__F__,K='horizon-marks-2',$=i=>document.getElementById(i),c=$('c'),x=c.getContext('2d'),N=F.length;
+let A=Array.from({length:N},()=>({p:[],none:false})),i=0,drag=-1;
+try{const s=JSON.parse(localStorage.getItem(K));if(s&&s.A.length===N){A=s.A;i=s.i}}catch(e){}
+const im=F.map(b=>{const m=new Image();m.onload=()=>draw();m.src='data:image/jpeg;base64,'+b;return m});
+const done=a=>a.none||a.p.length===2,keep=()=>{try{localStorage.setItem(K,JSON.stringify({A,i}))}catch(e){}};
+function draw(){const a=A[i];x.clearRect(0,0,1120,600);if(im[i].complete)x.drawImage(im[i],0,0);
+ if(a.p.length===2){const[[u,v],[w,z]]=a.p,k=3000/(Math.hypot(w-u,z-v)||1);x.strokeStyle='#ffe14a';x.lineWidth=2;x.beginPath();x.moveTo(u-(w-u)*k,v-(z-v)*k);x.lineTo(w+(w-u)*k,z+(z-v)*k);x.stroke()}
+ for(const[u,v]of a.p){x.beginPath();x.arc(u,v,9,0,7);x.lineWidth=4;x.strokeStyle='#000';x.stroke();x.lineWidth=2;x.strokeStyle='#ffe14a';x.stroke()}
+ const n=A.filter(done).length;$('n').textContent='Picture '+(i+1)+' of '+N;$('st').textContent=n+' done';document.querySelector('#bar i').style.width=100*n/N+'%';
+ $('none').setAttribute('aria-pressed',a.none);$('prev').disabled=i===0;$('next').disabled=i===N-1;$('undo').disabled=!a.p.length;
+ $('save').className=$('copy').className=n===N?'go':'';if(n===N&&!$('msg').textContent)$('msg').textContent='All done. Download or copy your marks, then send them in the chat.'}
+const at=e=>{const b=c.getBoundingClientRect(),q=(v,m)=>Math.round(10*Math.max(0,Math.min(m,v)))/10;return[q((e.clientX-b.left)*1120/b.width,1120),q((e.clientY-b.top)*600/b.height,600)]};
+c.onpointerdown=e=>{const a=A[i],q=at(e),r=22*1120/c.getBoundingClientRect().width;c.setPointerCapture(e.pointerId);
+ drag=a.p.findIndex(p=>Math.hypot(p[0]-q[0],p[1]-q[1])<r);if(drag<0&&a.p.length<2){a.p.push(q);drag=a.p.length-1;a.none=false}draw()};
+c.onpointermove=e=>{if(drag>=0){A[i].p[drag]=at(e);draw()}};c.onpointerup=c.onpointercancel=()=>{drag=-1;keep()};
+const go=d=>{i=Math.max(0,Math.min(N-1,i+d));keep();draw()};$('prev').onclick=()=>go(-1);$('next').onclick=()=>go(1);
+$('undo').onclick=()=>{A[i].p=[];keep();draw()};$('none').onclick=()=>{A[i].none=!A[i].none;if(A[i].none)A[i].p=[];keep();draw()};
+addEventListener('keydown',e=>{if(e.target.tagName!=='TEXTAREA'){if(e.key==='ArrowRight')go(1);if(e.key==='ArrowLeft')go(-1)}});
+const csv=()=>'picture,x1,y1,x2,y2,no_horizon\n'+A.map((a,j)=>[j+1,...(a.p.length===2?a.p.flat():['','','','']),a.none?1:0].join(',')).join('\n')+'\n';
+const show=()=>{$('out').hidden=false;$('out').value=csv()};
+$('save').onclick=()=>{show();const l=document.createElement('a');l.href=URL.createObjectURL(new Blob([csv()],{type:'text/csv'}));l.download='horizon-marks-2.csv';l.click();$('msg').textContent='If no file appears, copy the text below instead.'};
+$('copy').onclick=async()=>{show();try{await navigator.clipboard.writeText(csv());$('msg').textContent='Copied. Paste it in the chat.'}catch(e){$('out').select();$('msg').textContent='Select the text below and copy it.'}};
+draw()}</script></body></html>
