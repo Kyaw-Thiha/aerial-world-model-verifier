@@ -46,6 +46,20 @@ def load_path(path: Path | str) -> dict:
         arr = {c: np.array([float(r[c]) for r in rows], dtype=float) for c in REQUIRED_COLUMNS}
     except (TypeError, ValueError) as e:
         raise PathError(f"path csv has a non-numeric value: {e}") from e
+    fov_deg = None
+    if "fov_deg" in fields:
+        try:
+            fovs = np.array([float(r["fov_deg"]) for r in rows], dtype=float)
+        except (TypeError, ValueError) as e:
+            raise PathError(f"path csv has a non-numeric fov_deg value: {e}") from e
+        if not np.isfinite(fovs).all():
+            raise PathError("path column fov_deg has a non-finite value")
+        if not np.allclose(fovs, fovs[0], rtol=0.0, atol=1e-9):
+            raise PathError("path column fov_deg must hold one value for the clip")
+        fov_deg = float(fovs[0])
+        if not 0.0 < fov_deg < 180.0:
+            raise PathError(
+                "path column fov_deg must be a horizontal field of view between 0 and 180")
     t = arr["t"]
     if not np.isfinite(t).all():
         raise PathError("path times t must be finite")
@@ -60,6 +74,7 @@ def load_path(path: Path | str) -> dict:
     lean, tilt = required_lean(pos, yaw, t)
     return {
         "t": t, "pos": pos, "yaw": yaw, "heading_deg": arr["heading_deg"],
+        "fov_deg": fov_deg,
         "lean": lean, "tilt": tilt, "spread_deg": principal_spread_deg(lean),
     }
 

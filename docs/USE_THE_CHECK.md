@@ -7,13 +7,36 @@ pixi run python -m src.tiltcheck VIDEO --path PATH.csv --fov 90 --model solarwm
 ```
 
 - `VIDEO` is the clip to check.
-- `--path PATH.csv` is the commanded path. Columns: `t, x, y, z, heading_deg`. `z` is up. Heading is in degrees from `+x`, counter-clockwise. Times are in seconds.
-- `--fov` is the horizontal field of view in degrees.
+- `--path PATH.csv` is the commanded path. Columns: `t, x, y, z, heading_deg`, with an optional `fov_deg` column (one value for the clip). `z` is up. Heading is in degrees from `+x`, counter-clockwise. Times are in seconds.
+- `--fov` is the horizontal field of view in degrees. It wins over a `fov_deg` column if both are given.
 - `--model` is `solarwm` or `sana`, or use `--limits FILE` with a calibrated limits yaml.
 - `--out FILE` writes the json result. The default is `<video name>_tiltcheck.json` next to the video.
 - `--readings FOLDER|FILE` uses saved readings instead of a GPU. Pass a folder that holds the GeoCalib json and the DPVO npz, or pass both files with `--readings reader.json --readings motion.npz`.
 
 Path times and video frames are matched by time: frame `i` is at `i / fps`.
+
+## Diagnosis (experimental)
+
+Every default-reader run also compares the shown tilt with the tilt the path requires and prints where, when and how far they depart. It needs only the video and the path csv (the field of view can be the optional `fov_deg` column), with no `--model` and no DPVO: a live run uses GeoCalib alone with the `center` and `whole` inputs, or `--readings` can take just the saved reader json. With no `--model` or `--limits`, or no DPVO, the old gain check prints `gain check not run: ...` and the tool still writes the json and exits 0.
+
+Real output from a SANA-WM clip (`g3__p05__correct`), run in the GeoCalib GPU environment with a path csv that has `fov_deg 90` (no DPVO installed):
+
+```bash
+python -m src.tiltcheck data/t13/clips/sana/testA/g3__p05__correct/clip.mp4 \
+  --path g3.csv --out g3.json
+```
+
+```text
+gain check not run: no model given; pass --model solarwm or --model sana, or pass --limits FILE
+1.8 to 2.3 s: forward tilt late, needs 4.1 degrees nose down, shows 8.7 nose up
+3.6 to 4.2 s: forward tilt too large, needs 2.5 degrees nose up, shows 11.1 nose up
+1.7 to 2.1 s: sideways tilt reversed, needs 4.7 degrees right, shows 9.5 left
+2.2 to 2.7 s: sideways tilt too large, needs 3.6 degrees right, shows 21.1 right
+3.1 to 3.6 s: sideways tilt reversed, needs 4.4 degrees left, shows 9.4 right
+clip: reject (experimental)
+```
+
+The json gets the same lines under `diagnosis`. `reject`, `approve` and `can't tell` are **experimental**: they come from exploratory limits (6 degrees forward, 5 sideways) chosen on old data and have not been checked on new clips. `approve` means only that no error of about 10 degrees or more was seen, never that the clip is correct. The smallest error it finds reliably is 10 degrees lasting 1 second; smaller or shorter errors are often missed, and it can approve a clip with a small error. It also does **not yet check whether the video followed the path**, so a clip that ignores the path can still get a verdict from the tilt comparison alone. Do not treat a rejection or an approval as settled until more hand marks are scored.
 
 ## Install
 
@@ -23,7 +46,7 @@ The plain environment needs no GPU for `--readings`:
 pixi install
 ```
 
-Without `--readings`, the check runs GeoCalib and DPVO locally. It needs OpenCV, PyTorch, GeoCalib and DPVO in a GPU Python environment:
+Without `--readings`, the diagnosis runs GeoCalib locally (the `center` and `whole` inputs); it needs OpenCV, PyTorch and GeoCalib in a GPU Python environment. The old gain check also runs DPVO when a model or limits are given:
 
 - GeoCalib at commit `1dedb29f94fc11b896c5f572005978aeebccd67f`:
   `pip install git+https://github.com/cvg/GeoCalib@1dedb29f94fc11b896c5f572005978aeebccd67f`

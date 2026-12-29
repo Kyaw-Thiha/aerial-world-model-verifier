@@ -42,16 +42,39 @@ def install_hint() -> str:
     )
 
 
-def missing_stack() -> list[str]:
-    """Names of the GPU packages that are not importable here."""
+def missing_reader_stack() -> list[str]:
+    """Names of the GeoCalib reader packages that are not importable here."""
     import importlib.util
 
     out = []
     for module, label in (("cv2", "opencv"), ("torch", "torch"),
-                          ("geocalib", "GeoCalib"), ("dpvo", "DPVO")):
+                          ("geocalib", "GeoCalib")):
         if importlib.util.find_spec(module) is None:
             out.append(label)
     return out
+
+
+def missing_stack() -> list[str]:
+    """Names of the GPU packages that are not importable here."""
+    import importlib.util
+
+    out = missing_reader_stack()
+    if importlib.util.find_spec("dpvo") is None:
+        out.append("DPVO")
+    return out
+
+
+def dpvo_unavailable() -> str | None:
+    """Why DPVO cannot run here, or None when its checkout and weights look present."""
+    import importlib.util
+    root = _dpvo_root()
+    if importlib.util.find_spec("dpvo") is None and not (root / "dpvo").is_dir():
+        return "DPVO is not installed"
+    weights = Path(os.environ.get("TILTCHECK_DPVO_WEIGHTS",
+                                  str(root / "weights" / "dpvo.pth")))
+    if not weights.exists():
+        return f"DPVO weights not found at {weights}"
+    return None
 
 
 def _pick_file(files: list[Path], kind: str, video: Path) -> Path | None:
@@ -81,8 +104,8 @@ def _pick_file(files: list[Path], kind: str, video: Path) -> Path | None:
         "pass the file(s) directly with --readings")
 
 
-def find_saved(values: list[str], video: Path) -> tuple[Path, Path]:
-    """Find the reader json and DPVO npz from --readings files or folders."""
+def find_saved_parts(values: list[str], video: Path) -> tuple[Path, Path | None]:
+    """Find the reader json and, when present, the DPVO npz from --readings."""
     reader = motion = None
     for value in values:
         p = Path(value)
@@ -101,11 +124,17 @@ def find_saved(values: list[str], video: Path) -> tuple[Path, Path]:
             reader = _pick_file(files, "reader", video)
         if motion is None:
             motion = _pick_file(files, "motion", video)
-    if reader is None or motion is None:
-        missing = [name for name, got in (("reader json", reader), ("DPVO npz", motion))
-                   if got is None]
+    if reader is None:
+        raise ReadingsError("saved readings need the reader json; missing: reader json")
+    return reader, motion
+
+
+def find_saved(values: list[str], video: Path) -> tuple[Path, Path]:
+    """Find the reader json and DPVO npz from --readings files or folders."""
+    reader, motion = find_saved_parts(values, video)
+    if motion is None:
         raise ReadingsError("saved readings need both the reader json and the DPVO npz; "
-                            "missing: " + " and ".join(missing))
+                            "missing: DPVO npz")
     return reader, motion
 
 
@@ -136,12 +165,24 @@ def camera_lean_from_arrays(c2w: np.ndarray, n_input: int, n_pose: int) -> np.nd
     return depicted_lean_from_gravity(ups, R_CB)
 
 
-def load_saved(reader_path: Path, motion_path: Path) -> dict:
-    """Load saved reader json and DPVO npz into lean arrays and the raw poses."""
+def load_reader(reader_path: Path) -> dict:
+    """Load a saved reader json into lean arrays, without any camera motion."""
     try:
         record = json.loads(reader_path.read_text())
     except (OSError, ValueError, EOFError) as e:
         raise ReadingsError(f"cannot read reader json {reader_path}: {e}") from e
+    n_frames = int(record.get("frames") or len(record.get("whole") or []))
+    return {
+        "reader_record": record,
+        "reader": leans_from_record(record),
+        "camera": None,
+        "c2w": None,
+        "n_input": n_frames, "n_pose": 0, "fps": None, "t": None,
+        "reader_frames": n_frames,
+    }
+
+
+def _load_motion(motion_path: Path) -> dict:
     try:
         with np.load(motion_path) as d:
             c2w = np.asarray(d["c2w"], dtype=float)
@@ -151,14 +192,16 @@ def load_saved(reader_path: Path, motion_path: Path) -> dict:
             t = np.asarray(d["t"], dtype=float) if "t" in d.files else None
     except (OSError, ValueError, KeyError, EOFError) as e:
         raise ReadingsError(f"cannot read DPVO npz {motion_path}: {e}") from e
-    return {
-        "reader_record": record,
-        "reader": leans_from_record(record),
-        "camera": camera_lean_from_arrays(c2w, n_input, n_pose),
-        "c2w": c2w,
-        "n_input": n_input, "n_pose": n_pose, "fps": fps, "t": t,
-        "reader_frames": int(record.get("frames") or len(record.get("whole") or [])),
-    }
+    return {"c2w": c2w, "n_input": n_input, "n_pose": n_pose, "fps": fps, "t": t}
+
+
+def load_saved(reader_path: Path, motion_path: Path) -> dict:
+    """Load saved reader json and DPVO npz into lean arrays and the raw poses."""
+    out = load_reader(reader_path)
+    motion = _load_motion(motion_path)
+    out.update(motion)
+    out["camera"] = camera_lean_from_arrays(out["c2w"], out["n_input"], out["n_pose"])
+    return out
 
 
 def _center_inputs(frames, f_px: float, size: int = 224):
@@ -278,12 +321,10 @@ def _run_dpvo(frames, intr: tuple[float, float, float, float], fps: float) -> di
             "fps": float(fps), "wall_s": float(wall)}
 
 
-def run_local(video: Path, f_px: float) -> dict:
-    """Run GeoCalib and DPVO on a video file; the clip takes the judged zero-size treatment."""
+def _level_frames(video: Path, f_px: float) -> tuple[np.ndarray, dict, float]:
+    """Decode the clip and apply the judged zero-size level and crop."""
     try:
         import cv2
-        import torch
-        from geocalib import GeoCalib
     except ImportError as e:
         raise ReadingsError(install_hint()) from e
     from src.depicted.retilt import retilt_frames, retilt_maps
@@ -307,23 +348,55 @@ def run_local(video: Path, f_px: float) -> dict:
     # the judged zero-size version: identity map to the safe middle crop with the shared blur
     M = retilt_maps(np.zeros((n, 2)), "zero_0")
     lvl = retilt_frames(frames, M, f_px, crop)
+    info = {"n": n, "h": h, "w": w, "crop": crop}
+    return lvl, info, fps
+
+
+def _geo_record(lvl: np.ndarray, info: dict, f_px: float) -> dict:
+    try:
+        import torch
+        from geocalib import GeoCalib
+    except ImportError as e:
+        raise ReadingsError(install_hint()) from e
+    import time
+
     device = "cuda" if torch.cuda.is_available() else "cpu"
     gc = GeoCalib(weights="pinhole").to(device)
-    import time
     t0 = time.time()
     center_imgs, f_center = _center_inputs(lvl, f_px)
     g_center, u_center = _calibrate(gc, center_imgs, f_center, device)
     whole_imgs, f_whole = _whole_inputs(lvl, f_px)
     g_whole, u_whole = _calibrate(gc, whole_imgs, f_whole, device)
-    record = {
-        "frames": n, "center": g_center, "whole": g_whole,
+    return {
+        "frames": info["n"], "center": g_center, "whole": g_whole,
         "unc": {"center": u_center, "whole": u_whole},
         "meta": {"level": "zero_0", "f_px": float(f_px), "f_center": f_center,
-                 "f_whole": f_whole, "crop": list(crop),
-                 "size_hw": [int(h), int(w)], "inputs": ["center", "whole"],
+                 "f_whole": f_whole, "crop": list(info["crop"]),
+                 "size_hw": [int(info["h"]), int(info["w"])], "inputs": ["center", "whole"],
                  "seconds": time.time() - t0, "batch": 1,
                  "geocalib_commit": GEOCALIB_COMMIT, "camera_model": "pinhole"},
     }
+
+
+def run_reader_local(video: Path, f_px: float) -> dict:
+    """Run GeoCalib alone on a video file; no DPVO camera motion."""
+    lvl, info, fps = _level_frames(video, f_px)
+    record = _geo_record(lvl, info, f_px)
+    return {
+        "reader_record": record,
+        "reader": leans_from_record(record),
+        "camera": None, "c2w": None,
+        "n_input": info["n"], "n_pose": 0,
+        "fps": fps, "t": None, "reader_frames": info["n"],
+    }
+
+
+def run_local(video: Path, f_px: float) -> dict:
+    """Run GeoCalib and DPVO on a video file; the clip takes the judged zero-size treatment."""
+    import cv2
+
+    lvl, info, fps = _level_frames(video, f_px)
+    record = _geo_record(lvl, info, f_px)
     h_l, w_l = lvl.shape[1:3]
     intr = (f_px, f_px, w_l / 2.0, h_l / 2.0)
     grey = [cv2.cvtColor(fr, cv2.COLOR_BGR2GRAY) for fr in lvl]
@@ -334,5 +407,5 @@ def run_local(video: Path, f_px: float) -> dict:
         "camera": camera_lean_from_arrays(motion["c2w"], motion["n_input"], motion["n_pose"]),
         "c2w": motion["c2w"],
         "n_input": motion["n_input"], "n_pose": motion["n_pose"],
-        "fps": fps, "t": motion["t"], "reader_frames": n,
+        "fps": fps, "t": motion["t"], "reader_frames": info["n"],
     }

@@ -13,6 +13,7 @@ from experiments.t14_check import centre_for, verdict as frozen_verdict, width_f
 from src.depicted.retilt import error_deg
 from src.tiltcheck import limits as limits_mod
 from src.tiltcheck import readings as readings_mod
+from src.tiltcheck.diagnose import assess
 from src.tiltcheck.path import load_path, match_to_frames, path_follow_stats
 from src.tiltcheck.video import VideoError, mad_median, video_info
 
@@ -57,54 +58,19 @@ def _series_error_deg(reader: np.ndarray | None, camera: np.ndarray | None,
     return float(np.sqrt(np.mean(ang ** 2)))
 
 
-def measure_clip(video: Path | None, path_csv: Path | str, fov: float | None,
-                 readings_values: list[str] | None, limits: dict | None = None) -> dict:
-    """Load readings, match the path by time and compute the statistics for one clip."""
-    min_spread = float((limits or {}).get("min_spread_deg", MIN_SPREAD_HARD))
-    min_frames = max(MIN_FRAMES_HARD, int((limits or {}).get("min_frames", MIN_FRAMES_HARD)))
-    max_heading = float((limits or {}).get("max_heading_err_deg", 15.0))
+def _fov_or_path(fov: float | None, path_data: dict) -> float:
+    """The horizontal field of view; --fov wins over the path csv fov_deg column."""
+    if fov is None:
+        fov = path_data.get("fov_deg")
+    if fov is None:
+        raise Refusal("--fov is required: horizontal field of view in degrees "
+                      "(or a fov_deg column in the path csv)")
+    if not math.isfinite(float(fov)) or not (0.0 < float(fov) < 180.0):
+        raise Refusal("--fov must be a horizontal field of view in degrees between 0 and 180")
+    return float(fov)
 
-    path_data = load_path(path_csv)
 
-    if readings_values is not None:
-        reader_path, motion_path = readings_mod.find_saved(
-            readings_values, Path(video) if video is not None else Path("clip.mp4"))
-        readings = readings_mod.load_saved(reader_path, motion_path)
-        fallback = {"fps": readings.get("fps"),
-                    "n_frames": readings.get("n_input") or readings.get("reader_frames")}
-        if video is not None and Path(video).exists():
-            info = video_info(Path(video), fallback=fallback)
-        else:
-            info = video_info(Path(video), fallback=fallback) if video is not None else None
-            if info is None:
-                if not (fallback["fps"] and fallback["n_frames"]):
-                    raise Refusal("the saved readings do not carry a frame rate and frame "
-                                  "count; pass a readable video file")
-                info = {"fps": float(fallback["fps"]),
-                        "n_frames": int(fallback["n_frames"]), "width": 0, "height": 0}
-    else:
-        if video is None:
-            raise Refusal("no video given")
-        if fov is None:
-            raise Refusal("--fov is required (horizontal field of view in degrees)")
-        try:
-            info = video_info(Path(video))
-        except VideoError as e:
-            raise Refusal(str(e)) from e
-        if info["width"] <= 0:
-            raise Refusal(f"cannot read the frame width of {video}; --fov needs the width")
-        # pinhole focal length from the horizontal field of view
-        f_px = (float(info["width"]) / 2.0) / math.tan(math.radians(fov) / 2.0)
-        try:
-            readings = readings_mod.run_local(Path(video), f_px)
-        except readings_mod.ReadingsError as e:
-            raise Refusal(str(e)) from e
-        if readings.get("fps"):
-            info = {**info, "fps": float(readings["fps"]),
-                    "n_frames": int(readings.get("n_input") or info["n_frames"])}
-
-    fps = float(info["fps"])
-    n_frames = int(info["n_frames"])
+def _frame_times(path_data: dict, fps: float, n_frames: int) -> np.ndarray:
     frame_times = np.arange(n_frames, dtype=float) / fps
     t_end = float(path_data["t"][-1])
     t_start = float(path_data["t"][0])
@@ -116,6 +82,19 @@ def measure_clip(video: Path | None, path_csv: Path | str, fov: float | None,
         raise Refusal(
             f"the path starts at {t_start:.3f} s after the video starts at "
             f"{frame_times[0]:.3f} s; times cannot be matched")
+    return frame_times
+
+
+def _analyse(video: Path | None, path_data: dict, info: dict, readings: dict,
+             limits: dict | None) -> dict:
+    """Compute the gain-check statistics for one clip from loaded path, info and readings."""
+    min_spread = float((limits or {}).get("min_spread_deg", MIN_SPREAD_HARD))
+    min_frames = max(MIN_FRAMES_HARD, int((limits or {}).get("min_frames", MIN_FRAMES_HARD)))
+    max_heading = float((limits or {}).get("max_heading_err_deg", 15.0))
+
+    fps = float(info["fps"])
+    n_frames = int(info["n_frames"])
+    frame_times = _frame_times(path_data, fps, n_frames)
 
     lean, tilt = match_to_frames(path_data, frame_times)
     spread = float(path_data.get("spread_deg", float("nan")))
@@ -196,6 +175,51 @@ def measure_clip(video: Path | None, path_csv: Path | str, fov: float | None,
     }
 
 
+def measure_clip(video: Path | None, path_csv: Path | str, fov: float | None,
+                 readings_values: list[str] | None, limits: dict | None = None) -> dict:
+    """Load readings, match the path by time and compute the statistics for one clip."""
+    path_data = load_path(path_csv)
+
+    if readings_values is not None:
+        reader_path, motion_path = readings_mod.find_saved(
+            readings_values, Path(video) if video is not None else Path("clip.mp4"))
+        readings = readings_mod.load_saved(reader_path, motion_path)
+        fallback = {"fps": readings.get("fps"),
+                    "n_frames": readings.get("n_input") or readings.get("reader_frames")}
+        if video is not None and Path(video).exists():
+            info = video_info(Path(video), fallback=fallback)
+        else:
+            info = video_info(Path(video), fallback=fallback) if video is not None else None
+            if info is None:
+                if not (fallback["fps"] and fallback["n_frames"]):
+                    raise Refusal("the saved readings do not carry a frame rate and frame "
+                                  "count; pass a readable video file")
+                info = {"fps": float(fallback["fps"]),
+                        "n_frames": int(fallback["n_frames"]), "width": 0, "height": 0}
+    else:
+        if video is None:
+            raise Refusal("no video given")
+        if fov is None:
+            raise Refusal("--fov is required: horizontal field of view in degrees")
+        try:
+            info = video_info(Path(video))
+        except VideoError as e:
+            raise Refusal(str(e)) from e
+        if info["width"] <= 0:
+            raise Refusal(f"cannot read the frame width of {video}; --fov needs the width")
+        # pinhole focal length from the horizontal field of view
+        f_px = (float(info["width"]) / 2.0) / math.tan(math.radians(fov) / 2.0)
+        try:
+            readings = readings_mod.run_local(Path(video), f_px)
+        except readings_mod.ReadingsError as e:
+            raise Refusal(str(e)) from e
+        if readings.get("fps"):
+            info = {**info, "fps": float(readings["fps"]),
+                    "n_frames": int(readings.get("n_input") or info["n_frames"])}
+
+    return _analyse(video, path_data, info, readings, limits)
+
+
 def _sentence(verdict: str, reason: str, gain: float | None, error_deg: float | None,
               model: str, centre: float, width: float, source: str,
               note: str | None = None) -> str:
@@ -220,20 +244,92 @@ def run_check(video: Path | str, path_csv: Path | str | None, fov: float | None,
         raise Refusal(f"video file not found: {video}")
     if path_csv is None:
         raise Refusal("--path is required: the commanded path csv")
-    if fov is None:
-        raise Refusal("--fov is required: horizontal field of view in degrees")
-    if not math.isfinite(float(fov)) or not (0.0 < float(fov) < 180.0):
-        raise Refusal("--fov must be a horizontal field of view in degrees between 0 and 180")
+    try:
+        path_data = load_path(path_csv)
+    except ValueError as e:
+        raise Refusal(str(e)) from e
+    fov = _fov_or_path(fov, path_data)
     try:
         limits, model_name = limits_mod.resolve_limits(model, limits_file)
+        limits_error = None
     except limits_mod.LimitsError as e:
-        raise Refusal(str(e)) from e
-    if readings_values is None:
-        missing = readings_mod.missing_stack()
+        limits, model_name, limits_error = None, None, str(e)
+
+    readings = None
+    missing_motion = None
+    if readings_values is not None:
+        try:
+            reader_path, motion_path = readings_mod.find_saved_parts(readings_values, video)
+            readings = readings_mod.load_saved(reader_path, motion_path) if motion_path \
+                else readings_mod.load_reader(reader_path)
+            if motion_path is None:
+                missing_motion = "no DPVO npz given (the camera motion reading is missing)"
+            fallback = {"fps": readings.get("fps"),
+                        "n_frames": readings.get("n_input") or readings.get("reader_frames")}
+            try:
+                info = video_info(video, fallback=fallback)
+            except VideoError as e:
+                raise Refusal(str(e)) from e
+        except readings_mod.ReadingsError as e:
+            raise Refusal(str(e)) from e
+    else:
+        missing = readings_mod.missing_reader_stack()
         if missing:
             raise Refusal(readings_mod.install_hint())
+        try:
+            info = video_info(video)
+        except VideoError as e:
+            raise Refusal(str(e)) from e
+        if info["width"] <= 0:
+            raise Refusal(f"cannot read the frame width of {video}; --fov needs the width")
+        # pinhole focal length from the horizontal field of view
+        f_px = (float(info["width"]) / 2.0) / math.tan(math.radians(fov) / 2.0)
+        dpvo_why = readings_mod.dpvo_unavailable() if limits is not None else None
+        try:
+            if limits is not None and dpvo_why is None:
+                readings = readings_mod.run_local(video, f_px)
+            else:
+                readings = readings_mod.run_reader_local(video, f_px)
+                missing_motion = dpvo_why
+        except readings_mod.ReadingsError as e:
+            raise Refusal(str(e)) from e
+        if readings.get("fps"):
+            info = {**info, "fps": float(readings["fps"]),
+                    "n_frames": int(readings.get("n_input") or info["n_frames"])}
+
+    fps = float(info["fps"])
+    n_frames = int(info["n_frames"])
+    frame_times = _frame_times(path_data, fps, n_frames)
+    reader = readings.get("reader") or {}
+    lean_whole = reader.get("whole")
+    if lean_whole is None:
+        raise Refusal("the readings have no whole-image lean reading")
+    lean_center = reader.get("center")
+    lean_required, _ = match_to_frames(path_data, frame_times)
+    n_diag = min(n_frames, len(lean_whole), len(lean_required))
+    if lean_center is not None:
+        n_diag = min(n_diag, len(lean_center))
+    if n_diag < 1:
+        raise Refusal("the readings and the video share no frames")
+    diagnosis = assess(lean_whole[:n_diag],
+                       None if lean_center is None else lean_center[:n_diag],
+                       lean_required[:n_diag], fps)
+
+    gain_why = None
+    if limits is None:
+        gain_why = limits_error
+    elif readings.get("camera") is None:
+        gain_why = missing_motion or "the camera motion reading is missing"
+    if gain_why is not None:
+        reason = f"gain check not run: {gain_why}"
+        return {
+            "verdict": None, "reason": reason, "gain": None,
+            "estimated_error_deg": None, "sentence": reason,
+            "diagnosis": diagnosis,
+        }
+
     try:
-        ctx = measure_clip(video, path_csv, float(fov), readings_values, limits)
+        ctx = _analyse(video, path_data, info, readings, limits)
     except (readings_mod.ReadingsError, VideoError) as e:
         raise Refusal(str(e)) from e
     except ValueError as e:
@@ -322,5 +418,6 @@ def run_check(video: Path | str, path_csv: Path | str | None, fov: float | None,
             "reader_input": "whole",
         },
         "sentence": sentence, "note": note,
+        "diagnosis": diagnosis,
     }
     return result

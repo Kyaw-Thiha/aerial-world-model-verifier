@@ -35,12 +35,16 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         prog="python -m src.tiltcheck",
         description="Check whether a drone video shows the tilt its commanded path requires.")
     ap.add_argument("video", nargs="?", help="video file to check")
-    ap.add_argument("--path", help="commanded path csv (columns t, x, y, z, heading_deg)")
-    ap.add_argument("--fov", type=float, help="horizontal field of view in degrees")
-    ap.add_argument("--model", help="known model name (solarwm, sana) or name for --calibrate")
+    ap.add_argument("--path", help="commanded path csv (columns t, x, y, z, heading_deg; "
+                                   "optional fov_deg column)")
+    ap.add_argument("--fov", type=float,
+                    help="horizontal field of view in degrees; wins over a path fov_deg column")
+    ap.add_argument("--model", help="known model name (solarwm, sana) for the gain check, "
+                                    "or name for --calibrate")
     ap.add_argument("--limits", dest="limits_file", help="limits yaml file to use")
     ap.add_argument("--readings", action="append", metavar="FOLDER|FILE",
-                    help="saved readings folder or file; repeat for the reader json and DPVO npz")
+                    help="saved readings folder or file: the reader json, plus the DPVO npz "
+                         "for the gain check; repeat for both files")
     ap.add_argument("--reader", choices=["default", "camera"], default="default",
                     help="camera: tilt from camera motion, no GPU, no pass or fail")
     ap.add_argument("--start-roll", type=float, help="camera reader: roll at the first frame, deg, right wing down +")
@@ -86,6 +90,8 @@ def main(argv: list[str] | None = None) -> int:
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(_clean(result), indent=1))
     print(result["sentence"])
+    for line in (result.get("diagnosis") or {}).get("lines") or []:
+        print(line)
     return 0
 
 

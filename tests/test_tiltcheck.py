@@ -17,6 +17,8 @@ from experiments.t14_check import load_versions, verdict as t14_verdict
 from src.generation.attitude import body_rotation
 from src.perception.frames import camera_to_body_pitched
 from src.tiltcheck.__main__ import main
+from src.tiltcheck import readings as readings_mod
+from src.tiltcheck.check import _fov_or_path
 from src.tiltcheck.limits import LimitsError, PACKAGE_LIMITS, load_limits_file, resolve_limits
 from src.tiltcheck.path import PathError, load_path, match_to_frames
 from src.verdict.lean import lean_to_roll_pitch
@@ -34,14 +36,20 @@ def _make_video(path: Path, source: str = "testsrc2", frames: int = 81) -> None:
                     "-frames:v", str(frames), str(path)], check=True)
 
 
-def _write_path_csv(out: Path, t, pos, heading_deg) -> None:
+def _write_path_csv(out: Path, t, pos, heading_deg, fov_deg: float | None = None) -> None:
     with open(out, "w", newline="") as f:
         w = csv.writer(f)
-        w.writerow(["t", "x", "y", "z", "heading_deg"])
+        header = ["t", "x", "y", "z", "heading_deg"]
+        if fov_deg is not None:
+            header.append("fov_deg")
+        w.writerow(header)
         for i in range(len(t)):
-            w.writerow([repr(float(t[i])), repr(float(pos[i, 0])),
-                        repr(float(pos[i, 1])), repr(float(pos[i, 2])),
-                        repr(float(heading_deg[i]))])
+            row = [repr(float(t[i])), repr(float(pos[i, 0])),
+                   repr(float(pos[i, 1])), repr(float(pos[i, 2])),
+                   repr(float(heading_deg[i]))]
+            if fov_deg is not None:
+                row.append(repr(float(fov_deg)))
+            w.writerow(row)
 
 
 def _path_from_npz(paths_npz: Path, name: str, out: Path) -> None:
@@ -149,6 +157,12 @@ def test_worked_example_commands_run(tmp_path, capsys):
     assert res["details"]["heading_error_deg"] < 15.0
     assert res["details"]["usable_frames"] >= 24
     assert res["note"].startswith("Late-tilt note (camera delay):")
+    assert set(res) == {"verdict", "reason", "gain", "estimated_error_deg", "limits",
+                        "details", "sentence", "note", "diagnosis"}
+    assert res["diagnosis"]["experimental"] is True
+    assert res["diagnosis"]["limits_deg"] == {"forward": 6.0, "sideways": 5.0}
+    assert proc.stdout.splitlines()[0] == res["sentence"]
+    assert proc.stdout.splitlines()[1:] == res["diagnosis"]["lines"]
     # the little_10 readings of the same clip give a fail
     fail_out = tmp_path / "verdict_fail.json"
     fail_cmd = [sys.executable, "-m", "src.tiltcheck", str(video),
@@ -225,10 +239,13 @@ def test_check_refusals_exit_2_and_messages(tmp_path, capsys):
     rc, out, err = _run_main([video, "--path", pcsv, "--model", "solarwm",
                               "--readings", readings, "--out", tmp_path / "x.json"], capsys)
     assert rc == 2 and "--fov is required" in err
-    # unknown model without --limits
+    # unknown model without --limits: diagnosis still runs, gain check is not run
+    unknown_out = tmp_path / "unknown.json"
     rc, out, err = _run_main([video, "--path", pcsv, "--fov", "90", "--model", "mystery",
-                              "--readings", readings, "--out", tmp_path / "x.json"], capsys)
-    assert rc == 2 and "unknown model" in err
+                              "--readings", readings, "--out", unknown_out], capsys)
+    assert rc == 0, err
+    assert out.splitlines()[0].startswith("gain check not run: unknown model")
+    assert "unknown model" in json.loads(unknown_out.read_text())["reason"]
     # path shorter than the video
     pd = load_path(pcsv)
     short_csv = tmp_path / "short.csv"
@@ -272,11 +289,11 @@ def test_refusal_exit_code_from_real_process(tmp_path):
     _make_video(video, "testsrc2")
     proc = subprocess.run(
         [sys.executable, "-m", "src.tiltcheck", str(video),
-         "--path", "src/tiltcheck/example/path.csv", "--fov", "90",
-         "--model", "mystery", "--readings", "src/tiltcheck/example"],
+         "--path", "src/tiltcheck/example/path.csv",
+         "--model", "solarwm", "--readings", "src/tiltcheck/example"],
         cwd=ROOT, capture_output=True, text=True)
     assert proc.returncode == 2
-    assert "cannot check" in proc.stderr
+    assert "cannot check" in proc.stderr and "--fov is required" in proc.stderr
 
 
 def test_path_not_followed_for_still_picture(tmp_path, capsys):
@@ -392,6 +409,81 @@ def test_calibrate_video_only_refuses_without_gpu_stack(tmp_path, capsys):
         ["--calibrate", cal, "--model", "demo", "--fov", "90",
          "--out", tmp_path / "demo.yaml"], capsys)
     assert rc == 2 and "GeoCalib" in stderr and "DPVO" in stderr
+
+
+def test_path_fov_deg_column_and_override(tmp_path, capsys):
+    video = tmp_path / "clip.mp4"
+    _make_video(video, "testsrc2")
+    pd = load_path(EXAMPLE / "path.csv")
+    with_fov = tmp_path / "path_fov.csv"
+    _write_path_csv(with_fov, pd["t"], pd["pos"], pd["heading_deg"], fov_deg=90.0)
+    assert load_path(with_fov)["fov_deg"] == pytest.approx(90.0)
+    assert _fov_or_path(None, {"fov_deg": 90.0}) == pytest.approx(90.0)
+    assert _fov_or_path(60.0, {"fov_deg": 90.0}) == pytest.approx(60.0)
+    out = tmp_path / "fov.json"
+    rc, stdout, stderr = _run_main(
+        [video, "--path", with_fov, "--model", "solarwm",
+         "--readings", EXAMPLE, "--out", out], capsys)
+    assert rc == 0, stderr
+    assert json.loads(out.read_text())["verdict"] == "pass"
+    # a second different fov value in the column is refused
+    bad = tmp_path / "bad_fov.csv"
+    with open(bad, "w", newline="") as f:
+        w = csv.writer(f)
+        w.writerow(["t", "x", "y", "z", "heading_deg", "fov_deg"])
+        for i in range(len(pd["t"])):
+            w.writerow([pd["t"][i], pd["pos"][i, 0], pd["pos"][i, 1], pd["pos"][i, 2],
+                        pd["heading_deg"][i], 90.0 if i < 40 else 80.0])
+    with pytest.raises(PathError, match="one value"):
+        load_path(bad)
+
+
+def test_run_without_model_and_without_dpvo_npz(tmp_path, capsys):
+    video = tmp_path / "clip.mp4"
+    _make_video(video, "testsrc2")
+    out = tmp_path / "diag_only.json"
+    rc, stdout, stderr = _run_main(
+        [video, "--path", EXAMPLE / "path.csv", "--fov", "90",
+         "--readings", EXAMPLE / "reader.json", "--out", out], capsys)
+    assert rc == 0, stderr
+    lines = stdout.strip().splitlines()
+    assert lines[0].startswith("gain check not run: no model given")
+    assert lines[-1].startswith("clip: ") and "(experimental)" in lines[-1]
+    res = json.loads(out.read_text())
+    assert res["verdict"] is None and res["gain"] is None
+    assert res["diagnosis"]["experimental"] is True
+    assert res["diagnosis"]["lines"] == lines[1:]
+
+
+def test_live_run_without_model_or_dpvo_uses_geocalib_reader_only(tmp_path, capsys, monkeypatch):
+    video = tmp_path / "clip.mp4"
+    _make_video(video, "testsrc2")
+    reader_only = readings_mod.load_reader(EXAMPLE / "reader.json")
+    calls = []
+
+    def fake_reader_local(path, f_px):
+        calls.append((Path(path), f_px))
+        return reader_only
+
+    monkeypatch.setattr(readings_mod, "missing_reader_stack", lambda: [])
+    monkeypatch.setattr(readings_mod, "dpvo_unavailable", lambda: "DPVO is not installed")
+    monkeypatch.setattr(readings_mod, "run_reader_local", fake_reader_local)
+
+    no_model = tmp_path / "no_model.json"
+    rc, stdout, stderr = _run_main(
+        [video, "--path", EXAMPLE / "path.csv", "--fov", "90", "--out", no_model], capsys)
+    assert rc == 0, stderr
+    assert stdout.splitlines()[0].startswith("gain check not run: no model given")
+    assert json.loads(no_model.read_text())["diagnosis"]["experimental"] is True
+    # with a model but no DPVO, the diagnosis still runs and the gain check says why
+    with_model = tmp_path / "with_model.json"
+    rc, stdout, stderr = _run_main(
+        [video, "--path", EXAMPLE / "path.csv", "--fov", "90", "--model", "solarwm",
+         "--out", with_model], capsys)
+    assert rc == 0, stderr
+    assert stdout.splitlines()[0] == "gain check not run: DPVO is not installed"
+    assert json.loads(with_model.read_text())["diagnosis"]["experimental"] is True
+    assert len(calls) == 2 and all(f_px > 0 for _, f_px in calls)
 
 
 def test_path_csv_errors_are_plain(tmp_path):
