@@ -55,7 +55,7 @@ def missing_reader_stack() -> list[str]:
 
 
 def missing_stack() -> list[str]:
-    """Names of the GPU packages that are not importable here."""
+    """Names of the GPU packages needed for a live gain check that are not importable."""
     import importlib.util
 
     out = missing_reader_stack()
@@ -183,6 +183,7 @@ def load_reader(reader_path: Path) -> dict:
 
 
 def _load_motion(motion_path: Path) -> dict:
+    """Load DPVO poses and metadata from a saved npz."""
     try:
         with np.load(motion_path) as d:
             c2w = np.asarray(d["c2w"], dtype=float)
@@ -345,7 +346,7 @@ def _level_frames(video: Path, f_px: float) -> tuple[np.ndarray, dict, float]:
     frames = np.stack(frames)
     n, h, w = frames.shape[:3]
     crop = safe_crop(w, h, f_px)
-    # the judged zero-size version: identity map to the safe middle crop with the shared blur
+    # judged zero-size treatment: identity retilt into the safe middle crop
     M = retilt_maps(np.zeros((n, 2)), "zero_0")
     lvl = retilt_frames(frames, M, f_px, crop)
     info = {"n": n, "h": h, "w": w, "crop": crop}
@@ -353,6 +354,7 @@ def _level_frames(video: Path, f_px: float) -> tuple[np.ndarray, dict, float]:
 
 
 def _geo_record(lvl: np.ndarray, info: dict, f_px: float) -> dict:
+    """Run GeoCalib on the leveled clip and build its reading record."""
     try:
         import torch
         from geocalib import GeoCalib

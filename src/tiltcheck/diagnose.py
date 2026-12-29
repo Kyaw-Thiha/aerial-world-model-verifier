@@ -1,10 +1,4 @@
-"""Where, which way and by how much the shown tilt departs from the required tilt.
-
-Inputs to ``assess`` are unitless lean vectors as the reader and path return them;
-the comparison runs on their degree values (``np.degrees``), matching the saved
-diagnosis table. Limits are 6 degrees forward and 5 sideways, chosen on 13 indoor
-UZH windows; the diagnosis is experimental.
-"""
+"""Where, which way and by how much the shown tilt departs from the required tilt (experimental)."""
 from __future__ import annotations
 
 import numpy as np
@@ -13,7 +7,7 @@ LIM = (6.0, 5.0)  # degrees: forward, sideways
 FPS = 16.0
 AXES = ("forward", "sideways")
 
-# Window lengths are kept in seconds so other frame rates behave the same way.
+# Window lengths are in seconds, so other frame rates scale the same way.
 SMOOTH_S = 9 / 16
 MINLEN_S = 6 / 16
 GAP_S = 4 / 16
@@ -30,13 +24,10 @@ def _frames(seconds: float, fps: float) -> int:
     return max(1, int(round(seconds * fps)))
 
 
-def _odd(n: int) -> int:
-    return n if n % 2 == 1 else n + 1
-
-
 def _smooth_k(n: int, fps: float) -> int:
-    k = _odd(_frames(SMOOTH_S, fps))
-    return max(1, min(k, n if n % 2 == 1 else n - 1))
+    k = _frames(SMOOTH_S, fps)
+    k = k if k % 2 else k + 1  # odd window, capped so it fits the clip
+    return max(1, min(k, n if n % 2 else n - 1))
 
 
 def smooth(x, k=9):
@@ -48,16 +39,18 @@ def smooth(x, k=9):
 def spans(error, limit, fps=FPS):
     """Stretches (start, end) where the smoothed error stays past the limit with one sign."""
     e = smooth(np.nan_to_num(error), _smooth_k(len(error), fps))
-    f, s, out, i, n = np.abs(e) >= limit, np.sign(e), [], 0, len(e)
+    past, sign = np.abs(e) >= limit, np.sign(e)
+    out, i, n = [], 0, len(e)
     minlen, gap = _frames(MINLEN_S, fps), _frames(GAP_S, fps)
     while i < n:
-        if not f[i]:
+        if not past[i]:
             i += 1
             continue
         j = i
-        while j + 1 < n and (f[j + 1 : j + 1 + gap] & (s[j + 1 : j + 1 + gap] == s[i])).any():
+        # bridge short dips while the same sign stays past the limit
+        while j + 1 < n and (past[j + 1 : j + 1 + gap] & (sign[j + 1 : j + 1 + gap] == sign[i])).any():
             j += 1
-        while not f[j]:
+        while not past[j]:
             j -= 1
         if j - i + 1 >= minlen:
             out.append((i, j + 1))
@@ -67,22 +60,23 @@ def spans(error, limit, fps=FPS):
 
 def error_type(shown, required, a, b, fps=FPS):
     """The simplest story that fits the stretch: missing, reversed, late or too much."""
-    l, r = np.nan_to_num(shown), np.nan_to_num(required)
-    n = len(l)
+    sh, req = np.nan_to_num(shown), np.nan_to_num(required)
+    n = len(sh)
     edge = _frames(EDGE_S, fps)
     last = n - 1
     i = np.arange(max(edge, a), min(last, b))
-    lm, rm = l[i].mean(), r[i].mean()
-    mse = lambda v: np.mean((l[i] - v) ** 2)
+    sh_mean, req_mean = sh[i].mean(), req[i].mean()
+    mse = lambda v: np.mean((sh[i] - v) ** 2)
     d_lo, d_hi = _frames(DELAY_S[0], fps), _frames(DELAY_S[1], fps)
-    if abs(rm) < 3 or (lm * rm > 0 and abs(lm) > abs(rm)):
-        fits = [mse(r[i - d]) for d in range(d_lo, d_hi + 1)] if a >= _frames(LATE_MIN_A_S, fps) \
-            else [np.inf]
-        return "too much" if min(fits) > 0.25 * mse(r[i]) else "late"
-    cost = {"missing": mse(0 * i), "reversed": mse(-r[i])}
+    if abs(req_mean) < 3 or (sh_mean * req_mean > 0 and abs(sh_mean) > abs(req_mean)):
+        # shown is at least as strong as required: a delay explains it if shifting fits
+        fits = ([mse(req[i - d]) for d in range(d_lo, d_hi + 1)]
+                if a >= _frames(LATE_MIN_A_S, fps) else [np.inf])
+        return "too much" if min(fits) > 0.25 * mse(req[i]) else "late"
+    cost = {"missing": mse(0 * i), "reversed": mse(-req[i])}
     lw = _frames(LATE_EDGE_S, fps)
     w = np.arange(max(edge, a - lw), min(last, b + lw))
-    cost["late"] = min(1.5 * np.mean((l[w] - r[np.clip(w - d, edge, last)]) ** 2)
+    cost["late"] = min(1.5 * np.mean((sh[w] - req[np.clip(w - d, edge, last)]) ** 2)
                        for d in range(d_lo, d_hi + 1))
     return min(cost, key=cost.get)
 
@@ -95,31 +89,27 @@ def diagnose(shown, required, fps=FPS):
             out.append(dict(axis=axis, from_s=a / fps, to_s=b / fps,
                             type=error_type(shown[:, k], required[:, k], a, b, fps),
                             required_deg=float(np.nanmean(required[a:b, k])),
-                            shown_deg=float(shown[a:b, k].mean()),
+                            shown_deg=float(np.nanmean(shown[a:b, k])),
                             error_deg=float(np.nanmean((shown - required)[a:b, k]))))
     return out
-
-
-def _side(value: float) -> str:
-    """Sideways lean sign: reader lean y = -sin(roll), so positive is left bank."""
-    return "left" if value >= 0 else "right"
-
-
-def _nose(value: float) -> str:
-    """Forward lean sign: reader lean x = cos(roll) sin(pitch), positive is nose down."""
-    return "nose down" if value >= 0 else "nose up"
 
 
 def _line(stretch: dict) -> str:
     phrase = "too large" if stretch["type"] == "too much" else stretch["type"]
     req, shown = stretch["required_deg"], stretch["shown_deg"]
     if stretch["axis"] == "sideways":
+        # reader lean y = -sin(roll), so positive sideways lean is a left bank
+        need = "left" if req >= 0 else "right"
+        got = "left" if shown >= 0 else "right"
         return (f"{stretch['from_s']:.1f} to {stretch['to_s']:.1f} s: sideways tilt {phrase}, "
-                f"needs {abs(req):.1f} degrees {_side(req)}, "
-                f"shows {abs(shown):.1f} {_side(shown)}")
+                f"needs {abs(req):.1f} degrees {need}, "
+                f"shows {abs(shown):.1f} {got}")
+    # reader lean x = cos(roll) sin(pitch), so positive forward lean is nose down
+    need = "nose down" if req >= 0 else "nose up"
+    got = "nose down" if shown >= 0 else "nose up"
     return (f"{stretch['from_s']:.1f} to {stretch['to_s']:.1f} s: forward tilt {phrase}, "
-            f"needs {abs(req):.1f} degrees {_nose(req)}, "
-            f"shows {abs(shown):.1f} {_nose(shown)}")
+            f"needs {abs(req):.1f} degrees {need}, "
+            f"shows {abs(shown):.1f} {got}")
 
 
 def _smoothed(x: np.ndarray, fps: float) -> np.ndarray:
@@ -134,7 +124,7 @@ def assess(lean_whole, lean_center, lean_required, fps) -> dict:
     whole = np.degrees(np.asarray(lean_whole, dtype=float))
     required = np.degrees(np.asarray(lean_required, dtype=float))
     center = None if lean_center is None else np.degrees(np.asarray(lean_center, dtype=float))
-    # whole and center are compared after the same smoothing as the stretch finder
+    # compare the two readings under the same smoothing as the stretch finder
     whole_s = _smoothed(whole, fps)
     center_s = None if center is None else _smoothed(center, fps)
     stretches = []
@@ -159,11 +149,11 @@ def assess(lean_whole, lean_center, lean_required, fps) -> dict:
             diff = (np.abs(whole_s[:n] - center_s[:n]) > DISAGREE_DEG).any(axis=1)
             undecided = int(diff.sum()) >= _frames(DISAGREE_S, fps)
         n_cmp = min(len(whole), len(required))
-        n_ok = int((np.isfinite(whole[:n_cmp]).all(axis=1)
-                    & np.isfinite(required[:n_cmp]).all(axis=1)).sum())
-        sparse = n_ok < MIN_COMPARE_FRAMES
+        comparable = int((np.isfinite(whole[:n_cmp]).all(axis=1)
+                          & np.isfinite(required[:n_cmp]).all(axis=1)).sum())
+        sparse = comparable < MIN_COMPARE_FRAMES
         clip = "can't tell" if (undecided or sparse) else "approve"
-        extra = [f"only {n_ok} frames could be compared"] if sparse else []
+        extra = [f"only {comparable} frames could be compared"] if sparse else []
 
     lines = [s["line"] for s in stretches] + extra
     if clip == "approve":

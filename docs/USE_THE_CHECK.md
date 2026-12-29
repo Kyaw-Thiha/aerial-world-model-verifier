@@ -28,11 +28,11 @@ python -m src.tiltcheck data/t13/clips/sana/testA/g3__p05__correct/clip.mp4 \
 
 ```text
 gain check not run: no model given; pass --model solarwm or --model sana, or pass --limits FILE
-1.8 to 2.3 s: forward tilt late, needs 4.1 degrees nose down, shows 8.7 nose up
+1.8 to 2.3 s: forward tilt late, needs 4.1 degrees nose down, shows 8.8 nose up
 3.6 to 4.2 s: forward tilt too large, needs 2.5 degrees nose up, shows 11.1 nose up
 1.7 to 2.1 s: sideways tilt reversed, needs 4.7 degrees right, shows 9.5 left
-2.2 to 2.7 s: sideways tilt too large, needs 3.6 degrees right, shows 21.1 right
-3.1 to 3.6 s: sideways tilt reversed, needs 4.4 degrees left, shows 9.4 right
+2.2 to 2.7 s: sideways tilt too large, needs 3.6 degrees right, shows 20.7 right
+3.1 to 3.6 s: sideways tilt reversed, needs 4.4 degrees left, shows 9.2 right
 clip: reject (experimental)
 ```
 
@@ -68,11 +68,15 @@ pixi run python -m src.tiltcheck "$TMP/clip.mp4" \
   --readings src/tiltcheck/example --out "$TMP/verdict.json"
 ```
 
-The path and readings are the real saved readings of the SolarWM development clip `m3__p12__correct` (night 3 test A, level `zero_0`). We ship no video, so the `testsrc2` pattern only stands in for the video; in `--readings` mode the frames are only used for frame count, frame rate and the still-picture check. The command prints one line and writes `$TMP/verdict.json`:
+The path and readings are the real saved readings of the SolarWM development clip `m3__p12__correct` (night 3 test A, level `zero_0`). We ship no video, so the `testsrc2` pattern only stands in for the video; in `--readings` mode the frames are only used for frame count, frame rate and the still-picture check. The command prints the gain verdict, then the diagnosis lines, and writes `$TMP/verdict.json`:
 
 ```text
 pass: the gain is inside the limits; gain 0.879; estimated error 4.86 degrees; limits solarwm centre 0.934 width 0.460 (pass 0.474 to 1.394); limits source configs/t14_test_frozen.yaml; Late-tilt note (camera delay): -0.01 s, inside 0.20 s.
+1.4 to 3.2 s: sideways tilt missing, needs 4.0 degrees right, shows 3.1 left
+clip: reject (experimental)
 ```
+
+The gain verdict and the diagnosis can disagree, as here: the clip passes the gain check and the diagnosis rejects it. Neither has been shown to be the right one.
 
 The same clip's `little_10` readings (10 degrees of tilt removed, in `src/tiltcheck/example/little_10`) give a `fail`:
 
@@ -84,6 +88,9 @@ pixi run python -m src.tiltcheck "$TMP/clip.mp4" \
 
 ```text
 fail: the gain is below the lower limit 0.474; gain 0.166; estimated error 7.65 degrees; limits solarwm centre 0.934 width 0.460 (pass 0.474 to 1.394); limits source configs/t14_test_frozen.yaml; Late-tilt note (camera delay): -0.21 s, inside 0.20 s.
+3.3 to 4.6 s: forward tilt reversed, needs 5.6 degrees nose up, shows 3.7 nose down
+1.4 to 2.9 s: sideways tilt reversed, needs 5.3 degrees right, shows 4.7 left
+clip: reject (experimental)
 ```
 
 ## What the verdicts mean

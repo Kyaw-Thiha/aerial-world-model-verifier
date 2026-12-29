@@ -71,6 +71,7 @@ def _fov_or_path(fov: float | None, path_data: dict) -> float:
 
 
 def _frame_times(path_data: dict, fps: float, n_frames: int) -> np.ndarray:
+    """Frame times in seconds, refusing when the path does not cover the video."""
     frame_times = np.arange(n_frames, dtype=float) / fps
     t_end = float(path_data["t"][-1])
     t_start = float(path_data["t"][0])
@@ -186,16 +187,13 @@ def measure_clip(video: Path | None, path_csv: Path | str, fov: float | None,
         readings = readings_mod.load_saved(reader_path, motion_path)
         fallback = {"fps": readings.get("fps"),
                     "n_frames": readings.get("n_input") or readings.get("reader_frames")}
-        if video is not None and Path(video).exists():
-            info = video_info(Path(video), fallback=fallback)
-        else:
-            info = video_info(Path(video), fallback=fallback) if video is not None else None
-            if info is None:
-                if not (fallback["fps"] and fallback["n_frames"]):
-                    raise Refusal("the saved readings do not carry a frame rate and frame "
-                                  "count; pass a readable video file")
-                info = {"fps": float(fallback["fps"]),
-                        "n_frames": int(fallback["n_frames"]), "width": 0, "height": 0}
+        info = video_info(Path(video), fallback=fallback) if video is not None else None
+        if info is None:
+            if not (fallback["fps"] and fallback["n_frames"]):
+                raise Refusal("the saved readings do not carry a frame rate and frame "
+                              "count; pass a readable video file")
+            info = {"fps": float(fallback["fps"]),
+                    "n_frames": int(fallback["n_frames"]), "width": 0, "height": 0}
     else:
         if video is None:
             raise Refusal("no video given")
@@ -260,8 +258,8 @@ def run_check(video: Path | str, path_csv: Path | str | None, fov: float | None,
     if readings_values is not None:
         try:
             reader_path, motion_path = readings_mod.find_saved_parts(readings_values, video)
-            readings = readings_mod.load_saved(reader_path, motion_path) if motion_path \
-                else readings_mod.load_reader(reader_path)
+            readings = (readings_mod.load_saved(reader_path, motion_path) if motion_path
+                        else readings_mod.load_reader(reader_path))
             if motion_path is None:
                 missing_motion = "no DPVO npz given (the camera motion reading is missing)"
             fallback = {"fps": readings.get("fps"),
@@ -315,6 +313,7 @@ def run_check(video: Path | str, path_csv: Path | str | None, fov: float | None,
                        None if lean_center is None else lean_center[:n_diag],
                        lean_required[:n_diag], fps)
 
+    # the diagnosis above still runs when the gain check cannot
     gain_why = None
     if limits is None:
         gain_why = limits_error

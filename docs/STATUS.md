@@ -1,5 +1,31 @@
 # Status
 
+## T16 more checks, 29 December 2026 (0 USD)
+
+| Step | State | Main number |
+|---|---|---|
+| 1. Second marking page | built, not marked | 45 pictures from 20 clips, all places filled |
+| 2. Diagnosis in the tool | done, experimental | 571 of 571 saved stretches reproduced |
+| 3. SolarWM claim "11 of 12" | nothing to correct | not found in `paper/`, `docs/` or `reports/` |
+| 4. Full test suite | passed | 617 passed, 10 skipped |
+
+Report: `docs/MORNING_REPORT.md`. The report it replaces is `docs/archive/MORNING_REPORT_2026-12-28_T15.md`.
+
+### Choices made for Kevin
+
+- The kit arrived as `more-checks.zip` and was unpacked to `more-checks/`. Neither is committed.
+- The handoff said to work alone. Kevin asked for agents, so DeepSeek V4.1 Flash workers ran in a second herdr tab, in this one folder.
+- Nothing was deleted. The cleanup pass only listed candidates.
+- The handoff's example line has left and right swapped. In this repo positive sideways tilt is a left bank, so the nm1 stretch reads "needs 4.7 degrees right, shows 3.8 left". Checked from the camera and body frames and with a made-up left turn, not by looking at a clip.
+- "Differ for 1 second or more" means 1 second in total, on either axis. The kit note's counts match 1.5 seconds: with 1 second, 2 more clips per model read "can't tell" (correct commands with a second reading: SANA-WM 23 reject, 11 can't tell, 14 approve; SolarWM 35, 7, 6).
+- Added: with no stretch and under 24 comparable frames the clip is "can't tell", not "approve".
+- An unknown `--model` now prints the diagnosis and "gain check not run" with exit 0. It used to refuse.
+- With `--model`, a flight the old check refuses (too little tilt, under 24 frames) still refuses and gives no diagnosis.
+- `--reader camera` has no diagnosis and does not read `fov_deg`. Calibration does not read `fov_deg` either.
+- The `vision` environment already had pandas through the default feature. The line was added anyway.
+- `scipy`, `pyyaml` and `pandas` were installed in `~/.venvs/awmv-geocalib`.
+- The no-horizon list (69 of 180 numbers) is one agent's judgement from the sheets. The coordinating agent had seen the first 19 rows of `moments.csv`, verdicts included; it did not make or change the list.
+
 ## T15 quick run, 28 December 2026 (0 USD)
 
 | Step | State | Main number |
